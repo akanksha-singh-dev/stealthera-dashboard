@@ -1,0 +1,174 @@
+﻿CORE HEALTH INTELLIGENCE MODULES: MATHEMATICAL FORMULAS & ALGORITHMIC LOGIC,,,,,,
+Module Name,File Path,Core Clinical Purpose,Detailed Algorithmic Logic,Exact Formulas / Equations Used,Inputs & Outputs,Artifact & Fail-Safe Handling
+Baseline Engine (Stats & MAD),src/core/baseline-engine.js,"Calculates individual patient personal normal baseline across 14-day history, rejecting population-wide rigid cutoffs.","1. Filters NaN, nulls, and non-physiological outliers.
+2. Computes sample Mean (μ) and Standard Deviation (σ).
+3. Computes Median (P50) and Median Absolute Deviation (MAD) for robust variance.
+4. Computes P15, P85, and IQR (P75 - P25).
+5. Constructs dynamic normal band: [Median - 2.5*MAD, Median + 2.5*MAD].","• Mean: μ = (1/N) * Σ(x_i)
+• Sample Variance: s² = Σ(x_i - μ)² / (N - 1)
+• Median Absolute Deviation:
+  MAD = Median(|x_i - Median(x)|)
+• Robust Normal Range:
+  Lower = Median - (2.5 * MAD)
+  Upper = Median + (2.5 * MAD)
+• Fallback buffer if MAD == 0:
+  Buffer = max(1.5*s, 0.05*Median, 1.0)","Input:
+• timeSeries array: [{timestamp, value}]
+• Window config (default 14 days)
+
+Output:
+• BaselineProfile { stats, normalRange, circadian, latestEMA, sampleCount }","• If MAD == 0 (flatline sensor), gracefully falls back to 5% of median or 1.5*stdDev.
+• Requires N >= 30 points for full confidence flag."
+Circadian & EMA Baseline,src/core/baseline-engine.js,Models diurnal 24-hour physiological fluctuation and rolling temporal memory.,"1. Partitions longitudinal readings into 4 circadian buckets based on UTC hour:
+   - NIGHT: 00:00 - 05:59
+   - MORNING: 06:00 - 11:59
+   - AFTERNOON: 12:00 - 17:59
+   - EVENING: 18:00 - 23:59
+2. Calculates individual stats per bucket.
+3. Applies Exponential Moving Average (EMA) with smoothing factor α = 0.2 to capture gradual baseline drift.","• Exponential Moving Average (EMA):
+  EMA_t = α * x_t + (1 - α) * EMA_{t-1}
+  (where α = 0.2 by default)
+• Circadian bucket assignment:
+  Hour = Date(t).getUTCHours()
+  Bucket = Night(0-6) | Morning(6-12) | Afternoon(12-18) | Evening(18-24)","Input:
+• Historical time-series with timestamps
+
+Output:
+• Circadian breakdown: { NIGHT: stats, MORNING: stats, AFTERNOON: stats, EVENING: stats }
+• latestEMA float","• If specific circadian bucket has < 3 observations, deviation engine automatically falls back to overall 24-hr median."
+Expected Recovery Trajectory Engine,src/core/baseline-engine.js,Calculates protocol-expected daily physiological recovery curves for post-op surgical patients.,"Models biological tissue healing trajectories based on post-op day (D):
+1. Knee ROM: Sigmoidal recovery curve from 65° on Day 1 to ~115° on Day 14+.
+2. Pain Score: Exponential decay from 7.5 down to ~1.5.
+3. Gait Velocity: Asymptotic recovery curve from 0.4 m/s to 1.1 m/s.
+4. Daily Steps: Exponential progression from 800 to 6800 steps.","• Knee Flexion ROM:
+  ROM(D) = 65 + [50 / (1 + e^(-0.35 * (D - 6)))]
+  Margin = max(5, 15 - 0.5*D)
+• Pain Score (NPRS 0-10):
+  Pain(D) = 1.5 + 6.0 * e^(-0.25 * (D - 1))
+• Gait Velocity (m/s):
+  Gait(D) = 0.4 + 0.75 * (1 - e^(-0.15 * D))
+• Daily Steps:
+  Steps(D) = 800 + 6000 * (1 - e^(-0.08 * D))","Input:
+• postOpDay (1 - 90)
+• metricType string
+
+Output:
+• { expected, lowerBound, upperBound, unit }","• Day clamped to range [1, 90].
+• Prevents flagging normal early post-op stiffness as pathology."
+Deviation Detector (Acute Z-Scores),src/core/deviation-detector.js,"Classifies acute departures from personal baseline into Mild, Warning, or Critical clinical severities.","1. First filters impossible sensor spikes via physiological plausibility gate.
+2. Selects appropriate baseline median & MAD (circadian-matched if available).
+3. Computes Modified Z-Score based on median and MAD (Boris Iglewicz & David Hoaglin standard).
+4. Maps |Z| to clinical severity thresholds.","• Modified Z-Score:
+  M_i = 0.6745 * (x_i - Median) / MAD
+  (Factor 0.6745 aligns MAD with normal distribution standard deviation)
+• Severity Mapping:
+  |M_i| >= 3.5  ==> CRITICAL
+  2.5 <= |M_i| < 3.5 ==> WARNING
+  Outside [Lower, Upper] ==> MILD
+  Otherwise ==> NORMAL","Input:
+• latestValue: float
+• baselineProfile: object
+• timeOfDay: string
+
+Output:
+• { isDeviation, severity, direction, zScore, percentChange, deviationDelta }",• Non-physiological readings (e.g. HR=0 or HR=300) are flagged as ARTIFACT_NOISE with zScore=0 and suppressed from clinical alerting.
+Trend Slope & Linear Regression,src/core/deviation-detector.js,Computes multi-day directionality and rate of change per day using Ordinary Least Squares (OLS).,"1. Maps timestamps into elapsed days: x_i = (t_i - t_0) / 86,400,000 ms.
+2. Computes covariance sums: Σx, Σy, Σxy, Σx², Σy².
+3. Solves slope (m) and intercept (b) of best-fit line: y = mx + b.
+4. Computes coefficient of determination (R²) to measure trend linearity.
+5. Flags INCREASING, DECREASING, or STABLE.","• OLS Slope (Change per Day):
+  m = [N*Σ(x*y) - Σx*Σy] / [N*Σ(x²) - (Σx)²]
+• Intercept: b = (Σy - m*Σx) / N
+• Total Sum of Squares:
+  SS_tot = Σ(y_i - μ_y)²
+• Residual Sum of Squares:
+  SS_res = Σ(y_i - (m*x_i + b))²
+• Coefficient of Determination:
+  R² = 1 - (SS_res / SS_tot)","Input:
+• timeSeries array of last N readings
+
+Output:
+• { slope, rSquared, direction, changePerDay, totalDays }","• If N < 2 or variance is zero, returns slope=0, R²=0, direction='STABLE'. Prevents divide-by-zero."
+Sustained Baseline Shift Detector,src/core/deviation-detector.js,Detects insidious multi-day drifts that single-point threshold alarms miss.,"1. Evaluates rolling 3 to 7 day observation window.
+2. Checks if 3+ consecutive daily averages fall outside the baseline [Lower, Upper] bounds.
+3. Checks if trend slope indicates persistent unidirectional drift with R² >= 0.5.
+4. Identifies insidious decompensation (e.g., gradual 3 bpm/day resting HR rise indicating occult infection).","• Sustained High Condition:
+  Consecutive_Days(Daily_Mean > Upper_Bound) >= 3
+• Sustained Low Condition:
+  Consecutive_Days(Daily_Mean < Lower_Bound) >= 3
+• Drift Confirmation:
+  |Slope_per_day| > Threshold AND R² >= 0.50","Input:
+• recentReadings: 7-day window
+• baselineProfile: historic baseline
+
+Output:
+• { hasSustainedShift, shiftType, consecutiveCount, trendSlope }","• Distinguishes between acute transitory spikes (e.g., stress) vs genuine physiological deterioration."
+Contextual Signal Fuser (Multi-Signal Synergy),src/core/context-fuser.js,"Fuses multiple vitals with clinical context (post-op day, medications, exercise state) to eliminate false alarms and detect syndromes.","1. Contextual Adjustment:
+   - If inActiveExercise == true: suppresses tachycardia alert, reclassifies to NORMAL_EXERCISE_RESPONSE.
+   - If taking Beta-Blockers: notes blunted HR response, increases autonomic alert sensitivity.
+2. Evaluates Clinical Syndrome Synergy Indices:
+   - Infection Synergy: Temp + HR + HRV drop + Steps decline.
+   - Mechanical Joint Stall: ROM lag + Pain rise + Swelling score.
+   - Cardiac Decompensation: Weight gain + HR elevation + SpO2 drop.
+3. Computes Composite Risk Score (0 - 100).","• Infection Synergy Score:
+  Score = (Temp_Dev * 35) + (HR_Dev * 25) + (HRV_Drop * 20) + (Mobility_Drop * 20)
+• Mechanical Synergy Score:
+  Score = (ROM_Lag * 40) + (Pain_Elevation * 35) + (Swelling * 25)
+• Composite Risk Score:
+  Risk = min(100, max(Infection, Mechanical, Cardiac, Stall))
+• Risk Level Tiers:
+  >= 75: CRITICAL | 50-74: HIGH | 25-49: MODERATE | < 25: LOW","Input:
+• signalDeviations map
+• patientContext { postOpDay, medications, comorbidities, inActiveExercise }
+
+Output:
+• { compositeRiskScore, riskLevel, trajectoryClassification, synergyIndices }",• Prevents isolated single-signal false alarms (e.g. running for bus vs sepsis).
+Clinical Observation Generator & SBAR,src/core/observation-generator.js,Transforms multi-signal telemetry and risk scores into clinician-ready natural language and standard FHIR R4 Bundle.,"1. Generates structured SBAR Briefing:
+   - S (Situation): Primary acute deviation and urgency level.
+   - B (Background): Post-op timeline, relevant medical history, active medications.
+   - A (Assessment): Multi-signal physiological interpretation (synergy, trajectory).
+   - R (Recommendation): Evidence-based next clinical action.
+2. Compiles complete HL7 FHIR R4 Observation Bundle with standard LOINC and SNOMED-CT clinical codes.","• SBAR Assembly:
+  Situation = f(Primary_Driver, Severity, Current_Vitals)
+  Background = f(PostOpDay, Surgical_Procedure, Meds)
+  Assessment = f(CompositeRisk, SynergyBreakdown, Trajectory)
+  Recommendation = Protocol_Lookup[Clinical_Syndrome]
+• FHIR Mapping:
+  Resource: 'Bundle', Type: 'collection'
+  Entries: FHIR R4 'Observation' with LOINC codes (e.g. 8867-4 for HR, 8310-5 for Temp)","Input:
+• fuserReport: object
+• patient: object
+
+Output:
+• { clinicalSummary, sbar: { situation, background, assessment, recommendation }, fhirBundle }",• Plain English clinical synthesis; no raw code or confusing JSON shown to bedside nurses.
+Weekly Report Engine (Aggregator & Coverage),src/core/weekly-report-engine.js,"Calculates 7-day weekly telemetry rollups, daily statistics, and data coverage completeness.","1. Filters telemetry records strictly by selected patient ID and 7-day date window.
+2. Computes daily aggregates (Mean, Min, Max, Count) per signal.
+3. Calculates true Data Coverage percentage against scheduled monitoring expectations.
+4. Evaluates week-over-week trend change and slope.
+5. Exports audited summary in JSON and CSV.","• Data Coverage Percentage:
+  Coverage % = (Actual_Valid_Readings / Expected_Readings) * 100%
+• 7-Day Net Change:
+  Δ_Week = Day7_Value - Day1_Value
+• Clinical Significance Gate:
+  If |Δ_Week| < Clinical_Min_Delta ==> STABLE
+  Else ==> INCREASING or DECREASING","Input:
+• patientId: string
+• dateRange: [startDate, endDate]
+• validatedRecords: array
+
+Output:
+• WeeklyReport { dailyAggregates, trends, coverageMetrics, clinicalNotes, exportCsv }",• Explicitly reports missing signals as 'NO_DATA'; never fabricates or imputes unmeasured vitals.
+Real Data Wearable Adapter,src/data/real-data-adapter.js,"Ingests raw real-world wearable CSVs (Empatica E4, etc.), cleans timestamps, and audits signal quality.","1. Parses raw CSV rows: <unix_epoch_seconds_float>,<hr_value_float>.
+2. Validates Unix timestamps (rejects epoch zero, future timestamps, NaN).
+3. Rejects non-physiological heart rates (outside 25 - 220 bpm).
+4. Computes true recording duration, average sampling interval, and data quality flags.
+5. Maps cleaned telemetry into the internal pipeline schema.","• Unix to ISO Conversion:
+  ISO_UTC = new Date(Unix_Float * 1000).toISOString()
+• Duration Calculation:
+  Duration_Sec = Last_Unix_Ts - First_Unix_Ts
+• Average Sampling Interval:
+  Avg_Interval = Duration_Sec / (Valid_Count - 1)","Input:
+• raw CSV text string or File buffer
+
+Output:
+• { metadata, timeSeries: [{timestamp, value}], rawRows, invalidRows }",• Isolates corrupted or irregular rows into an explicit `invalidRows` audit log with exact line numbers and rejection reasons.

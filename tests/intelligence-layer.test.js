@@ -200,3 +200,46 @@ test('LongitudinalHealthIntelligenceLayer - End to End Pipeline', () => {
   assert.equal(result.clinicalObservation.patientId, 'P-99');
   assert.ok(result.clinicalObservation.recommendedActions.length > 0);
 });
+
+test('BaselineEngine - Versioning, Anti-Contamination, Sufficiency, BP Metadata & Safety Events', () => {
+  const engine = new BaselineEngine();
+  const baseReadings = Array.from({ length: 12 }, (_, i) => ({
+    timestamp: `2026-10-${String(i + 1).padStart(2, '0')}T08:00:00Z`,
+    value: 64 + (i % 3)
+  }));
+
+  const v1 = engine.buildMetricBaselineProfile(baseReadings, { signalName: 'RESTING_HR', unit: 'bpm' });
+  assert.equal(v1.version, 1);
+  assert.equal(v1.sufficiency.status, 'provisional');
+  assert.equal(v1.emaRole, 'TREND_SMOOTHING_ONLY');
+  assert.equal(v1.circadian.MORNING.isSufficient, true);
+  assert.equal(v1.circadian.NIGHT.isSufficient, false);
+
+  // Blocked update during acute illness
+  const blocked = engine.updateBaselineWithSafeguards(v1, baseReadings, { hasActiveAcuteIllness: true });
+  assert.equal(blocked.updated, false);
+  assert.equal(blocked.blocked, true);
+
+  // Allowed update increments version and preserves history
+  const v2Res = engine.updateBaselineWithSafeguards(v1, baseReadings, { coverageFraction: 0.9, updateReason: '14-day review' });
+  assert.equal(v2Res.updated, true);
+  assert.equal(v2Res.profile.version, 2);
+  assert.equal(v2Res.profile.previousVersions.length, 1);
+  assert.equal(v2Res.profile.previousVersions[0].version, 1);
+
+  // BP estimated uncalibrated flag
+  const bpEst = engine.buildMetricBaselineProfile(baseReadings.map(r => ({ ...r, value: 120 })), {
+    signalName: 'SYSTOLIC_BP',
+    measurementMethod: 'estimated',
+    calibrated: false
+  });
+  assert.equal(bpEst.bpMetadata.suitableForClinicalBaseline, false);
+
+  // Safety events kept separate from vital averages
+  const safety = engine.summarizeSafetyEvents([
+    { eventType: 'FALL', timestamp: '2026-10-12T09:00:00Z', confidence: 0.92, acknowledged: false }
+  ]);
+  assert.equal(safety.totalEvents, 1);
+  assert.equal(safety.unacknowledgedCount, 1);
+  assert.equal(safety.byType.FALL, 1);
+});

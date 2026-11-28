@@ -1,0 +1,201 @@
+{
+  "documentTitle": "StealthEra Clinical Intelligence — Delivery Summary & Roadmap",
+  "schemaVersion": "2026-11-v1",
+  "generatedAtUtc": "2026-11-28T09:53:00Z",
+  "plainEnglishOverview": "This file summarizes the 3 major architectural changes delivered to move the StealthEra dashboard away from static CSV files toward a live AWS-connected, API-driven clinical intelligence platform, along with the remaining steps needed to reach production.",
+  "deliveredChanges": [
+    {
+      "changeNumber": 1,
+      "title": "API Service Layer (Decoupling from Static CSV Files)",
+      "plainEnglishExplanation": "Created a dedicated API client that acts as the single communication bridge between the dashboard and the AWS backend, so the UI no longer depends directly on hardcoded CSV files.",
+      "primaryFile": "src/data/api.js",
+      "keySymbols": [
+        "StealthEraApiClient",
+        "apiClient",
+        "ApiError"
+      ],
+      "supportedModes": {
+        "aws": "Strict live mode — calls only real AWS REST endpoints and throws ApiError if unreachable.",
+        "hybrid": "Default smart mode — calls live AWS endpoints when baseUrl is configured, and falls back to local API-schema simulation if offline or unconfigured.",
+        "local": "Pure local simulation mode using the exact same API request/response JSON contract."
+      },
+      "endpointsIntegrated": [
+        {
+          "method": "GET",
+          "path": "/api/v1/health",
+          "clientMethod": "checkHealth()",
+          "purpose": "Verifies AWS backend reachability and service health."
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/patients?cohort=all",
+          "clientMethod": "fetchPatients()",
+          "purpose": "Fetches active patient/watch roster instead of static fleet arrays."
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/patients/{patientId}/telemetry?windowDays=14",
+          "clientMethod": "fetchPatientTelemetry()",
+          "purpose": "Pulls longitudinal vital-sign records and safety events for a selected patient."
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/patients/{patientId}/baseline/evaluate",
+          "clientMethod": "evaluateBaseline()",
+          "purpose": "Computes or retrieves versioned personal baseline profile, MAD bounds, circadian stats, and sufficiency."
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/patients/{patientId}/sbar/generate",
+          "clientMethod": "generateSbarReport()",
+          "purpose": "Generates structured SBAR handoff, risk score, clinical briefing, and FHIR R4 resource."
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/patients/{patientId}/telemetry/ingest",
+          "clientMethod": "ingestLiveTick()",
+          "purpose": "Sends live wearable telemetry packets to the backend ingestion pipeline."
+        }
+      ],
+      "features": [
+        "Configurable AWS API Gateway baseUrl and Bearer token (via VITE_AWS_API_BASE_URL or browser localStorage)",
+        "10-second AbortController request timeout",
+        "Standardized ApiError with HTTP status, endpoint, and server details"
+      ]
+    },
+    {
+      "changeNumber": 2,
+      "title": "Finalized SBAR & Baseline Request/Response JSON Schema",
+      "plainEnglishExplanation": "Defined an exact, validated JSON contract for Baseline evaluation and SBAR clinical reporting so frontend and AWS backend teams share the exact same data format.",
+      "primaryFiles": [
+        "src/core/api-schemas.js",
+        "docs/API_JSON_SCHEMA.md"
+      ],
+      "keySymbols": [
+        "API_SCHEMA_VERSION",
+        "BASELINE_REQUEST_CONTRACT",
+        "SBAR_REQUEST_CONTRACT",
+        "validateBaselineRequest",
+        "validateSbarRequest",
+        "formatBaselineApiResponse",
+        "formatSbarApiResponse"
+      ],
+      "baselineResponseStructure": {
+        "coreFields": [
+          "schemaVersion",
+          "generatedAtUtc",
+          "patientId",
+          "signalKey",
+          "unit",
+          "version",
+          "previousVersions",
+          "emaRole",
+          "latestEMA",
+          "sufficiency",
+          "normalRange",
+          "stats",
+          "circadian",
+          "lifecycle",
+          "lastUpdated"
+        ],
+        "optionalClinicalMetadata": [
+          "bpMetadata (measurementMethod: cuff vs estimated, calibrated, suitableForClinicalBaseline)"
+        ]
+      },
+      "sbarResponseStructure": {
+        "coreFields": [
+          "schemaVersion",
+          "reportId",
+          "generatedAtUtc",
+          "sourceMode",
+          "patient",
+          "riskAssessment (compositeRiskScore, riskLevel, trajectoryClassification, primaryDriver, synergyIndices)",
+          "sbar (situation, background, assessment, recommendation)",
+          "clinicalBriefing (stabilityScore, stabilityStatus, urgencyLevel, whatThisMeans, whyItMatters, bedsideChecklist, differentials, recommendedActions)",
+          "evidenceItems",
+          "baselineProfiles",
+          "fhirResource",
+          "disclaimer"
+        ]
+      }
+    },
+    {
+      "changeNumber": 3,
+      "title": "Dashboard Integration with Live AWS Backend & Real-Data Simulation",
+      "plainEnglishExplanation": "Connected the dashboard UI to the API client, added an AWS connection status button and configuration modal, and enabled live packet simulation with real-time SBAR & Baseline JSON preview.",
+      "primaryFiles": [
+        "index.html",
+        "src/ui/app.js",
+        "tests/api-and-schemas.test.js"
+      ],
+      "uiAdditions": {
+        "headerButton": "#btnAwsConnect with live status dot (#awsStatusDot) and label (#awsStatusLabel: AWS: Simulated / AWS: Live / AWS: Error)",
+        "configurationModal": "#awsConnectModal allowing runtime entry of AWS API Gateway Base URL, Bearer Token, and Mode (hybrid / aws / local)",
+        "actions": [
+          "Connect & Sync Roster/Telemetry (#btnAwsSaveSync)",
+          "Simulate Live Telemetry + SBAR JSON (#btnAwsSimPacket)"
+        ],
+        "liveJsonPreview": "#awsSchemaPreview displays the exact finalized SBAR and Baseline JSON responses in real time"
+      },
+      "appMethodsAdded": [
+        "_initAwsApiIntegration()",
+        "_refreshAwsStatusBadge()",
+        "_syncDashboardFromApi()",
+        "_simulateAwsLivePacket()"
+      ]
+    }
+  ],
+  "verification": {
+    "testCommand": "npm test",
+    "testResult": {
+      "totalTests": 175,
+      "passed": 175,
+      "failed": 0,
+      "newTestFile": "tests/api-and-schemas.test.js"
+    },
+    "buildCommand": "npm run build",
+    "buildResult": {
+      "tool": "vite build",
+      "modulesTransformed": 29,
+      "status": "success"
+    }
+  },
+  "nextStepsForEndGoalExcludingLiveDataAccess": [
+    {
+      "priority": 1,
+      "area": "AWS Backend Endpoint Implementation",
+      "description": "Implement the 6 REST endpoints defined in docs/API_JSON_SCHEMA.md on AWS (API Gateway + Lambda or ECS/FastAPI/Node) so the frontend can switch from hybrid fallback to strict aws mode."
+    },
+    {
+      "priority": 2,
+      "area": "Persistent Database & Baseline Version Store",
+      "description": "Set up DynamoDB or Amazon RDS (PostgreSQL/TimescaleDB) to persist patient onboarding context, raw/aggregated telemetry, versioned baseline snapshots (v1, v2, previousVersions audit trail), and anti-contamination freeze flags."
+    },
+    {
+      "priority": 3,
+      "area": "Production Authentication & RBAC",
+      "description": "Replace the local demo AuthManager login with AWS Cognito / OAuth2 JWT authentication and role-based access control (clinician, nurse, caregiver, admin), passing real JWTs into apiClient.configure({ authToken })."
+    },
+    {
+      "priority": 4,
+      "area": "Alert Lifecycle & Escalation Workflow",
+      "description": "Persist alert states (OPEN, ACKNOWLEDGED, RESOLVED, FALSE_POSITIVE) for SBAR alerts, falls, SOS triggers, and geofence exits, and connect caregiver notification/escalation (SMS/Push/Email via AWS SNS/SES)."
+    },
+    {
+      "priority": 5,
+      "area": "Device Firmware Metadata & Quality Reason Codes",
+      "description": "Map real smartwatch firmware fields (contact_quality, imu_quality, wear_state, missing-data reason codes, BP cuff vs estimated calibration flag, and ECG-derived features) into the ingestion pipeline without encoding missing values as zero."
+    },
+    {
+      "priority": 6,
+      "area": "Automated Policy Compliance & Clinical Validation",
+      "description": "Add strict unit tests asserting exact policy constants (e.g., emaAlpha = 0.2, madMultiplier = 2.5, 14-day window) and validate the end-to-end SBAR/baseline outputs against clinician-reviewed patient timelines."
+    },
+    {
+      "priority": 7,
+      "area": "Frontend Performance & Code Splitting",
+      "description": "Split src/ui/app.js and Chart.js bundles using Vite manualChunks/dynamic imports to reduce the 848 kB production JS chunk size, and add pagination/date-range windowing for multi-month patient histories."
+    }
+  ]
+}
+

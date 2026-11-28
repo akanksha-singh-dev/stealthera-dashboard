@@ -1,0 +1,14 @@
+{
+  "version": "2.0",
+  "seed": 20261102,
+  "participants": 10,
+  "days": 90,
+  "minute_records": 1296000,
+  "cadence": "1 minute",
+  "timezone": "Asia/Kolkata + UTC",
+  "data_provenance": "simulated test data",
+  "daily_aggregates_derived_from_minute_stream": true,
+  "raw_ecg_payload_included": false,
+  "event_log_rows": 16,
+  "threshold_episode_rows": 19
+}

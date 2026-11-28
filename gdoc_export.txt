@@ -1,0 +1,145 @@
+﻿PERSONAL BASELINE & LONGITUDINAL INTELLIGENCE
+Working framework and proposed scope for Spline AI collaboration
+1. Objective
+Build a patient-specific reference profile by combining onboarding context with reliable wearable observations. Identify meaningful changes from that person's usual pattern and track whether they are improving, stable or moving further from baseline. Outputs support caregiver/clinical review; they do not diagnose a condition.
+2. Recommended baseline lifecycle
+Use the 14-day initial observation window already present in our platform's policy. A 10–15-day period can produce an initial/provisional baseline only when enough valid observations are available. Fourteen calendar days do not automatically equal fourteen days of usable data.
+Period
+	Activity
+	Output
+	Day 1–3 | Onboarding
+	Capture medical context, medication, routine, mobility, fall history, goals and device-quality checks.
+	Patient context + initial data-quality status
+	Day 4–14 | Baseline build
+	Calculate per-signal reference values and variability from valid readings; stratify by time/activity only where sample size supports it.
+	Provisional or established personal baseline
+	Day 15 onward | Monitoring
+	Compare new observations and daily patterns against baseline; measure magnitude, duration and direction of change.
+	Deviation, stability, improvement or deterioration observations
+	Ongoing | Controlled update
+	Update only under agreed safeguards; retain previous versions and avoid absorbing temporary deterioration into normal.
+	Versioned baseline + audit trail
+	3. Existing our platform configuration
+The supplied Baseline Configuration Policy records: 14-day historical window; mean, median and standard deviation; MAD, IQR, P15 and P85; MAD threshold 2.5; EMA smoothing with alpha 0.2; UTC timestamps; Night/Morning/Afternoon/Evening categories; and patient-specific comparison. These are the current configuration snapshot. Minimum valid sample count, coverage, exact MAD implementation, EMA usage, circadian sample sufficiency, update cadence and prolonged-missing-data handling are explicitly flagged for code confirmation.
+4. Signals and baseline treatment
+Signal / input
+	How it should contribute
+	Useful trend
+	Caveat
+	HR
+	Resting/low-activity distribution; median and variability; context by time/activity if supported.
+	Persistent change in resting HR from personal pattern.
+	Separate rest from exercise and motion artefact.
+	HRV
+	Consistent metric and window; median/variability.
+	Change alongside sleep, activity, symptoms and recovery.
+	Confirm OEM metric, window and method.
+	SpO₂
+	Quality-gated distribution, coverage and sustained episodes.
+	Change in valid oxygen readings from personal pattern.
+	Contact, motion and perfusion affect quality.
+	Respiratory rate
+	Valid estimates; comparable rest/sleep windows.
+	Persistent change in resting/sleeping rate.
+	Confirm whether direct, PPG-derived or algorithm-estimated.
+	BP
+	Keep systolic/diastolic and measurement method separate; baseline only with suitable validated measurements.
+	Repeated comparable readings moving from personal range.
+	Identify estimate vs cuff reading, calibration and reference.
+	Sleep
+	Nightly duration, regularity, awakenings and available measures.
+	Change in duration/regularity and return to usual pattern.
+	Sleep stages are estimates unless reference-validated.
+	Activity / steps
+	Daily totals, active minutes and distribution; compare comparable days.
+	Declining or recovering movement relative to usual.
+	Wear time, device position and routine affect totals.
+	Mobility / IMU
+	Consistent walking/movement features with units and algorithm defined.
+	Change in mobility or walking behaviour over days.
+	Confirm exact feature and OEM/firmware derivation.
+	Skin temperature
+	Personal trend and deviation with wear/ambient context if available.
+	Persistent change from personal skin-temperature pattern.
+	Wrist skin temperature is not core temperature.
+	ECG
+	Baseline defined ECG-derived features, not raw waveform as a scalar.
+	Change in validated ECG features over time.
+	Need actual OEM waveform format and validated processing.
+	Stress / fatigue
+	Treat as algorithmic proxies; retain method, quality and confidence.
+	Proxy trends alongside sleep, HRV, activity and self-report.
+	Not direct clinical measurements or diagnoses.
+	Falls / SOS / geofence
+	Separate event history, event frequency and context—not vital-sign averages.
+	Recurrence, event timing and response patterns.
+	Preserve confidence and human-review outcome.
+	5. Patient onboarding and check-in
+Collect only fields relevant to the agreed care pathway. Record answer source and last-updated date.
+* Basic context: age band, usual routine, sleep/wake timing, living arrangement and caregiver role/contact reference.
+* Medical context: relevant known conditions, recent hospitalisation/discharge, symptoms and clinician-defined monitoring instructions.
+* Medication: current medicines and timing where appropriate; recent start/stop/dose changes and date of change. Confirm with patient/caregiver or approved clinical record.
+* Safety and mobility: previous falls and approximate dates, walking aid, usual mobility, assistance required, balance/dizziness concerns and safe-zone preferences.
+* Current state: energy, fatigue, sleep and general well-being today; any new symptom or unusual change from usual.
+* Recovery context (if relevant): reason for monitoring, event/procedure date, activity restrictions, recovery goals and clinician-approved milestones.
+* Care preferences: alert recipient, contact method, escalation order and operating hours.
+Questionnaire options for clinical-partner selection: PROMIS Fatigue, PROMIS Sleep Disturbance, or an appropriate mobility/function measure. Use only an agreed validated version and scoring protocol; check language/version, licensing and clinical oversight. A brief daily check-in is usually more practical than repeating long questionnaires.
+6. Calculation and monitoring rules to agree
+* Quality gate first: validate timestamp/time zone, units, device status, duplicates, plausible values, contact quality, motion artefacts and missingness. Retain quality flags for traceability.
+* Calculate each patient's baseline independently for each signal. Store median, mean, standard deviation, MAD, IQR and P15/P85 where sample size supports them.
+* Compare like with like: rest vs activity, sleep vs awake and time-of-day where enough observations exist. Do not create four circadian baselines if sample count is inadequate.
+* Define minimum valid sample count and coverage per signal. Until met, label baseline insufficient or provisional.
+* Each deviation should include current value, reference, absolute/percentage change, direction, duration/persistence, data quality and confidence. A single noisy point should not automatically become a high-priority alert.
+* EMA alpha 0.2 exists in the current policy. Confirm which metrics use it and whether it smooths the displayed trend or updates the reference baseline. Do not assume one rule fits all signals.
+* Prevent acute illness, recovery deterioration, poor-quality data or prolonged gaps from silently updating the normal baseline. Version every update.
+* Assess recovery across relevant domains and sustained return toward baseline. Do not create a single composite recovery score until its weights and clinical meaning are validated.
+7. Proposed Spline AI scope of work
+Workstream
+	Spline AI deliverable
+	output
+	Data contract
+	Required fields, units, timestamp, cadence, quality flags, event schema and interface format.
+	Input schema + sample payload
+	Baseline engine
+	Per-signal method, minimum coverage, warm-up period, context stratification and provisional/established state.
+	Written method + reproducible calculation
+	Longitudinal engine
+	Sustained deviation, direction, persistence, trend and return toward baseline; noise/gap handling.
+	Explainable patient timeline
+	Patient context
+c:\Users\Dell\AppData\Local\Packages\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\LocalState\sessions\E8347E74975DE03214CC9DBCD78B4660F59716E8\transfers\2026-46\README_DATA_DICTIONARY.md	Exact onboarding fields and rules for medication/history/routine context.
+	Questionnaire + data dictionary
+	Actionable outputs
+	Structured observations with evidence, confidence, completeness, reason and human-review pathway.
+	API response + dashboard example
+	Validation
+	Test agreed data, edge cases and clinician-reviewed examples when available.
+	Test report, limitations and open issues
+	8. Hardware, firmware and data requirements from our platform
+* For every parameter, identify whether raw waveform, sampled value or device-derived estimate is available; provide exact field names and units.
+* Confirm measurement cadence, sensor sampling rate, aggregation window and transmission/upload cadence separately. State whether data is periodic or event-triggered.
+* Expose timestamp, timezone/UTC conversion, device ID, firmware version, sensor status, wear/contact quality, motion quality and confidence where supported.
+* Provide missing-data reason codes: off-wrist, charging, low battery, network outage, poor contact or sensor unavailable. Do not encode missing values as zero.
+* PPG: document raw access/sample rate if available, sensor configuration, quality indicator and derivation method. IMU: sample rate, axes, units, orientation and fall/activity feature source.
+* ECG: obtain waveform format, sample rate, lead count/configuration, units, segment duration and signal-quality indicator before ECG-derived longitudinal analysis.
+* BP: identify measurement method, calibration/reference process, frequency and whether each value is estimated or measured.
+* Keep fall/near-fall, SOS, geofence exit/re-entry and threshold episodes in separate event records with occurred/detected/ingested times, confidence, status and acknowledgement.
+9. Questions to close with Spline AI
+1. Which exact signals/features can your current engine process today, and which require development?
+2. What minimum history and valid-data coverage do you recommend per signal? Is 10–15 days enough for a provisional baseline, and what blocks activation?
+3. How will medication changes, recent hospitalisation, new symptoms and routine changes affect interpretation?
+4. How will you separate persistent deviation from noise, missingness, motion and circadian variation?
+5. Can the baseline update automatically? What prevents deterioration from becoming the new normal?
+6. What exact output schema will you return: baseline, deviation, duration, confidence, data quality, explanation and review status?
+7. What hardware metadata and data fields do you need from us to avoid assumptions about sampling and sensor accuracy?
+8. Can we first demonstrate the method on a small agreed signal set, then expand?
+10. Recommended first POC
+Start with HR, HRV, SpO₂, respiratory rate, sleep and activity/mobility, subject to actual device availability and quality. Use one participant timeline with onboarding context, a 14-day baseline window and a subsequent 2–4-week monitoring period. Demonstrate: (1) baseline creation; (2) a sustained deviation; (3) a noisy/low-quality episode correctly rejected or down-weighted; (4) a fall/SOS event alongside the timeline; and (5) a recovery trend returning toward baseline. Add BP and ECG after measurement method, reference/calibration and OEM data formats are confirmed.
+Success is not a large number of generated insights. It is a small number of traceable, explainable and clinically reviewable observations that a care team can interpret and act upon.
+Implementation status and boundaries
+The 14-day window, MAD 2.5, EMA alpha 0.2, UTC handling and four time-of-day categories are transcribed from the supplied our platform Baseline Configuration Policy. Minimum sample/coverage rules, exact per-metric application, EMA use, circadian sufficiency, outlier handling and update cadence remain to be confirmed in code. Recommendations here are proposed design decisions, not claims of validated clinical performance or confirmed hardware capabilities.
+11. Recommendations for Stealthera's HealthSense project
+* Real-time streaming vs batch processing integration strategy: Define clear boundaries between streaming high-priority alerts (e.g., fall/SOS events) and batching low-frequency longitudinal data to manage latency and processing costs effectively.
+* Strict missing data handling and noise filtering protocols: Implement robust missingness validation and sensor artefact detection to prevent false-positive alarms during temporary connection loss or off-wrist periods.
+* Edge versus cloud intelligence configuration: Evaluate on-device feature extraction for immediate response and privacy compliance, reserving cloud compute for heavy trend analysis and baseline aggregation.
+* Enhanced explainability (XAI) and confidence score breakdowns: Include actionable context, signal completeness metrics, and confidence intervals in clinical outputs to streamline physician review and build trust.

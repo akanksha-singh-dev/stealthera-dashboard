@@ -1,0 +1,36 @@
+﻿STEALTHERA — EXISTING WORK & PROJECT PROGRESS TRACKER,,,,,,
+"Master progress tracker covering core algorithms, AI-driven real-world noise simulation, and path to Longitudinal Health Intelligence.",,,,,,
+Overall Progress,Core Intelligence Modules,Automated Test Suite,Synthetic Data Validation,AI Noisy Data Generation,Current Step,Final Destination
+80% (Advanced Pipeline),5 / 5 Completed,136 / 136 Passed (100%),100% Validated,In Progress (Sprint Active),AI-Driven Real Wearable Noise Testing,Longitudinal Health Intelligence
+Module / Component,Category,Existing Work Completed,Formula / Logic Implemented,Status,Progress %,Test & Verification Evidence
+Baseline Engine,Core Intelligence,Computes personalized baseline instead of rigid normal bands. Models 4-slot circadian cycles (Night/Morning/Afternoon/Evening) and 14-day exponential moving average.,"• Mean, Median, StdDev, MAD, IQR
+• Circadian bucket partitions
+• Robust bounds: Median ± (2.5 * MAD)
+• EMA: α*x_t + (1-α)*EMA_{t-1}",COMPLETED,100%,Unit tested in tests/intelligence-layer.test.js
+Deviation Detector,Core Intelligence,"Detects acute anomalies using Modified Z-scores, multi-day sustained shifts, physiological artifact noise rejection, and OLS linear regression trend slopes.","• Modified Z = 0.6745*(x - Med)/MAD
+• OLS slope: m = (NΣxy - ΣxΣy)/(NΣx² - (Σx)²)
+• Sustained shift: 3 consecutive days out of bounds
+• Noise filter bounds for 10 vital signs",COMPLETED,100%,Unit tested in tests/intelligence-layer.test.js
+Contextual Signal Fuser,Core Intelligence,"Fuses multiple vital signs with clinical context (post-op day, medications, exercise state). Suppresses false alarms during exercise; computes multi-signal synergies.","• Infection Synergy = 35% Temp + 25% HR + 20% HRV Drop + 20% Steps Drop
+• Exercise context suppression
+• Beta-blocker blunted HR compensation",COMPLETED,100%,Unit tested in tests/intelligence-layer.test.js
+Clinical Observation NLG,Core Intelligence,"Automated Natural Language Generation transforming mathematical deviations into clinical summaries, SBAR format for nurses/doctors, and HL7 FHIR R4 Bundle.","• SBAR structure: Situation, Background, Assessment, Recommendation
+• FHIR R4 Bundle format with LOINC & SNOMED CT codes",COMPLETED,100%,Unit tested in tests/intelligence-layer.test.js
+Weekly Health Report Engine,Clinical Analytics,"7-day rolling report engine. Aggregates daily telemetry, calculates true coverage %, trends, missingness honesty (never fabricating data), JSON/CSV export.","• Coverage % = (Valid Received / Scheduled Expected) * 100%
+• Clinical significance delta gates (e.g. Δ >= 2.0 bpm for HR)",COMPLETED,100%,9 dedicated unit tests passing (tests/weekly-report-engine.test.js)
+Synthetic Scenarios Simulation,Validation,"4 longitudinal clinical rehabilitation scenarios (Knee Replacement Post-op Day 1-14, Congestive Heart Failure, Early Infection, Stable Recovery) tested end-to-end.",• 14-day synthetic multi-signal trajectories validated across all 5 intelligence engines.,COMPLETED,100%,Full end-to-end pipeline execution verified
+Wearable CSV Data Adapter,Data Ingestion,"Parses raw Unix-timestamped wearable CSV streams (Empatica HR.csv). Handles irregular sampling, cleans corrupt rows, validates physiological limits.","• Unix timestamp float to ISO-8601 UTC
+• Quality audit trail: rejects <25 or >220 bpm, rejects epoch zero/future timestamps",COMPLETED,100%,28 unit tests passing (tests/real-data-adapter.test.js)
+Empatica E4 Multi-Stream,Data Ingestion,"Multi-signal alignment across HR, Temperature, BVP, EDA, IBI, and ACC. Synchronizes streams into internal pipeline format.","• Multi-frequency alignment
+• Hourly and daily rollups",COMPLETED,100%,Tested on PhysioNet Wearable Exam Stress dataset
+Telecare Cohort Ingestion,Data Ingestion,"Ingestion for 7-day multi-patient telecare cohort with MAC address, device serial number validation, and patient record isolation.","• Hardware MAC verification
+• Patient data leakage prevention",COMPLETED,100%,12 unit tests passing (tests/dr-prasun-adapter.test.js)
+Clinical Dashboard UI,User Interface,"Dual-mode clinical dashboard: Mode A (Synthetic Demo Cohort) and Mode B (Real Wearable Dataset Audits). Shift briefing, Chart.js trends, role-based auth.","• Dual-mode separation (never mixing synthetic with real data)
+• Role-based access (Nurse, Physician, Operator)",COMPLETED,100%,Live in index.html and src/ui/app.js
+AI Real-World Data Generation,AI Simulation & Noise,"Engineered prompt framework instructing AI to generate 14-30+ day longitudinal telemetry with realistic wearable noise: motion artifacts, sensor jitter, charging dropouts, and subtle clinical events.","• Gaussian jitter N(0, σ²)
+• Bernoulli missingness masks (charging & off-wrist)
+• Optical PPG motion spikes
+• Diurnal circadian drift equations",IN PROGRESS,65%,Prompt template & noise injection generator ready
+Model Stress-Testing on Noisy Data,Model Calibration,"Stress-testing our Baseline, Deviation, and Context Fuser engines against AI-generated real-world noisy telemetry to ensure noise rejection and accurate longitudinal deviation capture.","• Benchmarking Z-score sensitivity against real sensor jitter
+• False alarm rate evaluation (<5% target)
+• Verifying longitudinal baseline stability",ACTIVE SPRINT,45%,Noise stress-testing pipeline in execution

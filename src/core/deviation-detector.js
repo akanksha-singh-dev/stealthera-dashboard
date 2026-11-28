@@ -5,6 +5,8 @@
  * trajectory lags, and filters artifact noise.
  */
 
+import { BASELINE_POLICY_CONFIG, isSignalArtifact } from './baseline-config.js';
+
 export class DeviationDetector {
   /**
    * @param {Object} [options]
@@ -13,9 +15,9 @@ export class DeviationDetector {
    * @param {number} [options.minSustainedDays=3] - Days required to declare sustained baseline shift
    */
   constructor(options = {}) {
-    this.modifiedZWarning = options.modifiedZWarning || 2.5;
-    this.modifiedZCritical = options.modifiedZCritical || 3.5;
-    this.minSustainedDays = options.minSustainedDays || 3;
+    this.modifiedZWarning = options.modifiedZWarning || BASELINE_POLICY_CONFIG.modifiedZWarning;
+    this.modifiedZCritical = options.modifiedZCritical || BASELINE_POLICY_CONFIG.modifiedZCritical;
+    this.minSustainedDays = options.minSustainedDays || BASELINE_POLICY_CONFIG.minSustainedDays;
   }
 
   /**
@@ -43,26 +45,7 @@ export class DeviationDetector {
    * @returns {boolean} True if artifact noise
    */
   isArtifactNoise(value, signalName) {
-    if (value === null || value === undefined || isNaN(value)) return true;
-    
-    // Physiological sanity checks
-    const bounds = {
-      'RESTING_HR': { min: 25, max: 220 },
-      'HRV': { min: 2, max: 250 },
-      'SPO2': { min: 50, max: 100 },
-      'TEMPERATURE': { min: 32.0, max: 43.0 },
-      'SYSTOLIC_BP': { min: 40, max: 280 },
-      'DIASTOLIC_BP': { min: 20, max: 160 },
-      'KNEE_FLEXION_ROM': { min: -10, max: 160 },
-      'PAIN_SCORE': { min: 0, max: 10 }
-    };
-
-    const normKey = Object.keys(bounds).find(k => signalName.toUpperCase().includes(k));
-    if (normKey) {
-      const b = bounds[normKey];
-      if (value < b.min || value > b.max) return true;
-    }
-    return false;
+    return isSignalArtifact(signalName, value);
   }
 
   /**
@@ -79,19 +62,27 @@ export class DeviationDetector {
         severity: 'ARTIFACT_NOISE',
         direction: 'NONE',
         zScore: 0,
+        dataQuality: 'REJECTED_ARTIFACT',
         message: `Reading ${value} rejected as non-physiological artifact.`,
         baselineValue: baselineProfile.stats.median,
         deviationValue: value
       };
     }
 
-    // Determine baseline median & mad (circadian-adjusted if available)
+    // Determine baseline median & mad (circadian-adjusted if sufficient observations exist)
     let median = baselineProfile.stats.median;
     let mad = baselineProfile.stats.mad;
+    let circadianUsed = false;
 
-    if (timeOfDay && baselineProfile.circadian && baselineProfile.circadian[timeOfDay] && baselineProfile.circadian[timeOfDay].count >= 3) {
+    if (
+      timeOfDay &&
+      baselineProfile.circadian &&
+      baselineProfile.circadian[timeOfDay] &&
+      baselineProfile.circadian[timeOfDay].count >= BASELINE_POLICY_CONFIG.minCircadianSamples
+    ) {
       median = baselineProfile.circadian[timeOfDay].median;
       mad = baselineProfile.circadian[timeOfDay].mad;
+      circadianUsed = true;
     }
 
     const zScore = this.calculateModifiedZScore(value, median, mad);
@@ -122,6 +113,8 @@ export class DeviationDetector {
       percentChange: median !== 0 ? Number((((value - median) / median) * 100).toFixed(1)) : 0,
       baselineMedian: median,
       observedValue: value,
+      circadianUsed,
+      dataQuality: 'VALID',
       normalRange: baselineProfile.normalRange,
       message: isDeviation 
         ? `${baselineProfile.signalName} is significantly ${direction.toLowerCase()} (${value} vs baseline ${median}, Z=${zScore.toFixed(1)})`
@@ -271,5 +264,125 @@ export class DeviationDetector {
       deltaFromExpected: Number(delta.toFixed(2)),
       unit: expected.unit
     };
+  }
+
+  /**
+   * Classifies longitudinal multi-day persistence according to clinical telemetry specification:
+   * - 'sustained': at least 3 consecutive affected days AND >= 5 qualified comparison days
+   * - 'repeated': at least 2 affected days without consecutive 3-day streak
+   * - 'one_off': exactly 1 affected day
+   * - 'none': 0 affected days
+   * - 'insufficient': fewer than 5 valid comparison days
+   * @param {Array<{ affected: boolean, valid: boolean, date: string }>} dailyHistory 
+   * @param {number} [minConsecutive=3]
+   * @param {number} [minQualified=5]
+   * @returns {{ persistenceClass: string, affectedDays: number, validDays: number, consecutiveAffected: number, isSustained: boolean }}
+   */
+  classifyPersistence(dailyHistory = [], minConsecutive = 3, minQualified = 5) {
+    if (!dailyHistory || dailyHistory.length === 0) {
+      return {
+        persistenceClass: 'insufficient',
+        affectedDays: 0,
+        validDays: 0,
+        consecutiveAffected: 0,
+        isSustained: false,
+        explanation: 'No daily comparison history available.'
+      };
+    }
+
+    const validDays = dailyHistory.filter(d => d.valid !== false);
+    const validCount = validDays.length;
+
+    let longestStreak = 0;
+    let currentStreak = 0;
+    let totalAffected = 0;
+
+    dailyHistory.forEach(d => {
+      if (d.valid !== false && d.affected) {
+        totalAffected++;
+        currentStreak++;
+        if (currentStreak > longestStreak) longestStreak = currentStreak;
+      } else {
+        currentStreak = 0;
+      }
+    });
+
+    if (validCount < minQualified) {
+      return {
+        persistenceClass: 'insufficient',
+        affectedDays: totalAffected,
+        validDays: validCount,
+        consecutiveAffected: longestStreak,
+        isSustained: false,
+        explanation: `Insufficient qualified comparison periods: ${validCount}/${minQualified} days.`
+      };
+    }
+
+    if (longestStreak >= minConsecutive) {
+      return {
+        persistenceClass: 'sustained',
+        affectedDays: totalAffected,
+        validDays: validCount,
+        consecutiveAffected: longestStreak,
+        isSustained: true,
+        explanation: `Sustained multi-day shift: ${longestStreak} consecutive affected days across ${validCount} valid days.`
+      };
+    }
+
+    if (totalAffected >= 2) {
+      return {
+        persistenceClass: 'repeated',
+        affectedDays: totalAffected,
+        validDays: validCount,
+        consecutiveAffected: longestStreak,
+        isSustained: false,
+        explanation: `Repeated deviation: ${totalAffected} affected days observed without sustained consecutive streak.`
+      };
+    }
+
+    if (totalAffected === 1) {
+      return {
+        persistenceClass: 'one_off',
+        affectedDays: 1,
+        validDays: validCount,
+        consecutiveAffected: 1,
+        isSustained: false,
+        explanation: 'Isolated one-off fluctuation; no multi-day persistence observed.'
+      };
+    }
+
+    return {
+      persistenceClass: 'none',
+      affectedDays: 0,
+      validDays: validCount,
+      consecutiveAffected: 0,
+      isSustained: false,
+      explanation: 'All readings remained within expected personal baseline band.'
+    };
+  }
+
+  /**
+   * Distinguishes technical data-quality states from physiological patient deterioration.
+   * Charging, off-wrist, poor contact, or network offline are treated as reliability states.
+   * @param {Object} record - Wearable minute telemetry row
+   * @returns {{ isQualityIssue: boolean, qualityState: string, reason: string }}
+   */
+  evaluateOperationalQuality(record = {}) {
+    if (record.charging === true) {
+      return { isQualityIssue: true, qualityState: 'CHARGING', reason: 'Device connected to charger. Vitals excluded.' };
+    }
+    if (record.wear_state === 'not_worn' || record.wear_status === 'off_wrist' || record.is_on_wrist === false) {
+      return { isQualityIssue: true, qualityState: 'OFF_WRIST', reason: 'Device off-wrist. Excluded from physiological baseline.' };
+    }
+    if (record.poor_contact === true || (record.contact_quality !== undefined && record.contact_quality < 0.5)) {
+      return { isQualityIssue: true, qualityState: 'POOR_CONTACT', reason: 'Poor optical sensor contact. Reading unreliable.' };
+    }
+    if (record.motion_artifact === true || (record.imu_quality !== undefined && record.imu_quality < 0.4)) {
+      return { isQualityIssue: true, qualityState: 'MOTION_ARTIFACT', reason: 'High motion artifact detected during measurement.' };
+    }
+    if (record.network_state === 'offline' || record.is_offline === true) {
+      return { isQualityIssue: true, qualityState: 'OFFLINE_TRANSPORT', reason: 'Device offline. Delivery latency delayed; locally buffered.' };
+    }
+    return { isQualityIssue: false, qualityState: 'VALID_TELEMETRY', reason: 'Quality checks passed.' };
   }
 }

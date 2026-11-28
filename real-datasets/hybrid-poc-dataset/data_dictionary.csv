@@ -1,0 +1,11 @@
+field,unit,interpretation
+heart_rate_bpm,bpm,wearable-style estimate; quality-gated
+hrv_rmssd_ms,ms,simulated RMSSD-like feature; not raw ECG-derived
+spo2_pct,%,wearable-style estimate; quality-gated
+respiratory_rate_bpm,breaths/min,estimated
+wrist_skin_temperature_c,°C,"skin temperature, not core temperature"
+signal_quality_score,0-1,quality indicator
+missing_reason,category,charging/device_removed/network_offline/poor_contact/none
+threshold_*_flag,0/1,"configurable POC flag, not diagnosis"
+fall_event_flag,0/1,event flag linked to event_log
+data_latency_seconds,seconds,simulated transmission latency

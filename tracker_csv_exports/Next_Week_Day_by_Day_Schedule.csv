@@ -1,0 +1,16 @@
+﻿NEXT WEEK SPRINT: DAY-BY-DAY EXECUTION ROADMAP,,,,,
+Day,Scheduled Date / Milestone,Core Daily Objective,Specific Actions & Coding Deliverables,End-of-Day Output,Review & Verification
+Monday,Day 1: Ingestion Gateway & Architecture,Universal Wearable Ingestion Gateway,"• Write `wearable-gateway-adapter.js` to support multi-device format parsing.
+• Create schema normalizer for timestamps, sampling rates, and multi-sensor streams.",Unified wearable adapter code ready for batch & streaming ingestion.,Run adapter unit tests on sample CSV formats.
+Tuesday,Day 2: Off-Wrist & Noise Rejection,Build Real-World Artifact Filters,"• Implement 'Off-Wrist' detection logic combining optical flatlines and temperature drop.
+• Add automated tagging of non-wear periods (device charging / removal).",Sensor artifact rejection module integrated into ingestion adapter.,Verify zero false alarms during simulated 4-hour watch removal.
+Wednesday,Day 3: Live Wearable Streamer,Build Live Streaming Ingestion Pipeline,"• Implement in-memory rolling ring buffer in `live-telemetry-streamer.js`.
+• Connect live packet receiver that recalculates baseline & alerts on each second/minute reading.",Live streaming ingestion engine capable of processing real-time packets.,Simulate live continuous wearable stream at 1 packet/sec.
+Thursday,Day 4: Multi-Week Missingness,Implement Data Sufficiency & Missingness,"• Upgrade `baseline-engine.js` with wear-time sufficiency calculation (>=10 hrs/day).
+• Generate honest 'Provisional Baseline' labels when data coverage is sparse.",Confidence scoring algorithm integrated into baseline profile.,Pass 10 automated test cases with varying data completeness (20% to 100%).
+Friday,Day 5: AI Prompt & Noisy Data Generation,AI Prompts for Real-World Noisy Telemetry,"• Design clinical AI prompt template to generate 14-30 day noisy wearable telemetry.
+• Inject optical motion spikes, battery charging gaps, circadian drift, and subtle infection trajectory.",Production AI Prompt suite + Generated 14-day noisy wearable dataset.,Verify generated dataset contains realistic human noise and physiological limits.
+Saturday,Day 6: Model Stress-Testing & Calibration,Stress-Test Intelligence Model on Noisy Data,"• Run generated AI noisy telemetry through Baseline Engine, Deviation Detector, Context Fuser.
+• Tune Modified Z-Score thresholds ($Z=2.5, 3.5$) and evaluate noise filtering efficiency.",Full Stress-Testing & Threshold Calibration Benchmark Report.,Document false-positive rate < 5% and true deviation sensitivity > 90%.
+Sunday,Day 7: Sprint Review & Demonstration,End-of-Week Sprint Validation,"• Run full automated regression test suite across all engines.
+• Package updated tracker, stress-test results, and live demo for team & mentors.",Milestone demo ready showcasing robust Longitudinal Health Intelligence on noisy data.,100% automated test suite passing; platform validated against real-world imperfections.

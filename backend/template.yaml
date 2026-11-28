@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: StealthEra Clinical Intelligence API (API Gateway HTTP API + AWS Lambda)
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 15
+    MemorySize: 512
+
+Resources:
+  StealthEraHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+
+  StealthEraApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../
+      Handler: backend/lambda.handler
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StealthEraHttpApi
+            Path: /api/v1/health
+            Method: GET
+        Patients:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StealthEraHttpApi
+            Path: /api/v1/patients
+            Method: GET
+        PatientTelemetry:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StealthEraHttpApi
+            Path: /api/v1/patients/{patientId}/telemetry
+            Method: GET
+        EvaluateBaseline:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StealthEraHttpApi
+            Path: /api/v1/patients/{patientId}/baseline/evaluate
+            Method: POST
+        GenerateSbar:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StealthEraHttpApi
+            Path: /api/v1/patients/{patientId}/sbar/generate
+            Method: POST
+        IngestTelemetry:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StealthEraHttpApi
+            Path: /api/v1/patients/{patientId}/telemetry/ingest
+            Method: POST
+
+Outputs:
+  ApiEndpoint:
+    Description: Invoke URL for StealthEra AWS API Gateway
+    Value: !Sub "https://${StealthEraHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+

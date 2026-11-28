@@ -1,0 +1,337 @@
+timestamp,patient_id,post_op_day,resting_hr,temperature,hrv,spo2,daily_steps,wearing_state,notes
+2026-10-15T00:00:00Z,PT-REAL-NOISY-09,1,59.5,36.24,41.3,97.3,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T01:00:00Z,PT-REAL-NOISY-09,1,58.1,36.38,43.2,97.6,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T02:00:00Z,PT-REAL-NOISY-09,1,59.4,36.34,41.1,97.2,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T03:00:00Z,PT-REAL-NOISY-09,1,60.8,36.35,41.6,97.6,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T04:00:00Z,PT-REAL-NOISY-09,1,62.9,36.55,41.6,97.5,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T05:00:00Z,PT-REAL-NOISY-09,1,60.4,36.63,39.0,97.6,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T06:00:00Z,PT-REAL-NOISY-09,1,64.2,36.6,35.0,97.4,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T07:00:00Z,PT-REAL-NOISY-09,1,66.9,36.66,38.3,97.4,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T08:00:00Z,PT-REAL-NOISY-09,1,65.8,36.85,33.9,97.5,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T09:00:00Z,PT-REAL-NOISY-09,1,65.1,36.77,29.5,97.5,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T10:00:00Z,PT-REAL-NOISY-09,1,66.1,36.8,38.1,97.9,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T11:00:00Z,PT-REAL-NOISY-09,1,92.4,36.73,33.8,97.1,600,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+24.3 bpm) during wrist movement.
+2026-10-15T12:00:00Z,PT-REAL-NOISY-09,1,68.1,36.75,32.6,97.3,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T13:00:00Z,PT-REAL-NOISY-09,1,65.0,36.87,35.1,97.5,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T14:00:00Z,PT-REAL-NOISY-09,1,69.7,36.8,37.7,97.9,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T15:00:00Z,PT-REAL-NOISY-09,1,69.7,36.71,35.5,96.4,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T16:00:00Z,PT-REAL-NOISY-09,1,95.3,36.77,36.2,97.3,600,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+30.8 bpm) during wrist movement.
+2026-10-15T17:00:00Z,PT-REAL-NOISY-09,1,65.4,36.67,36.9,96.4,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T18:00:00Z,PT-REAL-NOISY-09,1,65.6,36.51,37.4,98.1,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T19:00:00Z,PT-REAL-NOISY-09,1,,24.04,,,600,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-15T20:00:00Z,PT-REAL-NOISY-09,1,,23.1,,,600,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-15T21:00:00Z,PT-REAL-NOISY-09,1,63.6,36.27,42.8,97.0,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T22:00:00Z,PT-REAL-NOISY-09,1,59.8,36.55,45.0,97.6,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-15T23:00:00Z,PT-REAL-NOISY-09,1,55.8,36.42,45.6,97.3,600,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T00:00:00Z,PT-REAL-NOISY-09,2,56.2,36.41,45.8,97.6,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T01:00:00Z,PT-REAL-NOISY-09,2,56.5,36.27,42.8,96.8,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T02:00:00Z,PT-REAL-NOISY-09,2,60.7,36.38,43.3,96.9,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T03:00:00Z,PT-REAL-NOISY-09,2,62.8,36.68,44.2,97.0,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T04:00:00Z,PT-REAL-NOISY-09,2,58.2,36.46,40.6,97.4,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T05:00:00Z,PT-REAL-NOISY-09,2,61.2,36.65,37.7,97.2,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T06:00:00Z,PT-REAL-NOISY-09,2,63.6,36.61,40.0,97.2,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T07:00:00Z,PT-REAL-NOISY-09,2,66.6,36.65,40.0,97.0,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T08:00:00Z,PT-REAL-NOISY-09,2,63.6,36.81,36.0,97.8,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T09:00:00Z,PT-REAL-NOISY-09,2,66.9,36.71,35.9,96.9,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T10:00:00Z,PT-REAL-NOISY-09,2,65.8,36.95,33.9,96.7,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T11:00:00Z,PT-REAL-NOISY-09,2,67.0,36.79,35.1,96.8,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T12:00:00Z,PT-REAL-NOISY-09,2,70.8,36.77,35.2,97.0,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T13:00:00Z,PT-REAL-NOISY-09,2,68.9,36.85,33.2,97.3,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T14:00:00Z,PT-REAL-NOISY-09,2,68.8,36.8,34.5,97.4,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T15:00:00Z,PT-REAL-NOISY-09,2,64.8,36.77,39.0,97.6,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T16:00:00Z,PT-REAL-NOISY-09,2,101.1,36.63,38.3,96.8,1175,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+34.1 bpm) during wrist movement.
+2026-10-16T17:00:00Z,PT-REAL-NOISY-09,2,69.9,36.67,30.9,97.3,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T18:00:00Z,PT-REAL-NOISY-09,2,89.1,36.5,38.2,97.8,1175,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+27.8 bpm) during wrist movement.
+2026-10-16T19:00:00Z,PT-REAL-NOISY-09,2,,24.0,,,1175,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-16T20:00:00Z,PT-REAL-NOISY-09,2,,23.52,,,1175,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-16T21:00:00Z,PT-REAL-NOISY-09,2,59.5,36.49,37.3,97.3,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T22:00:00Z,PT-REAL-NOISY-09,2,58.1,36.44,42.3,97.4,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-16T23:00:00Z,PT-REAL-NOISY-09,2,60.2,36.48,39.5,96.3,1175,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T00:00:00Z,PT-REAL-NOISY-09,3,58.3,36.4,41.4,97.8,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T01:00:00Z,PT-REAL-NOISY-09,3,61.7,36.36,42.7,96.7,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T02:00:00Z,PT-REAL-NOISY-09,3,61.6,36.45,42.0,97.1,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T03:00:00Z,PT-REAL-NOISY-09,3,61.7,36.6,40.3,97.3,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T04:00:00Z,PT-REAL-NOISY-09,3,59.1,36.45,36.6,96.8,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T05:00:00Z,PT-REAL-NOISY-09,3,63.4,36.49,36.1,97.2,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T06:00:00Z,PT-REAL-NOISY-09,3,62.2,36.56,38.6,97.3,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T07:00:00Z,PT-REAL-NOISY-09,3,64.1,36.54,38.1,96.8,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T08:00:00Z,PT-REAL-NOISY-09,3,68.0,36.68,33.2,97.6,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T09:00:00Z,PT-REAL-NOISY-09,3,66.2,36.65,35.9,96.8,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T10:00:00Z,PT-REAL-NOISY-09,3,69.7,36.76,34.8,96.6,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T11:00:00Z,PT-REAL-NOISY-09,3,69.6,36.79,35.6,97.0,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T12:00:00Z,PT-REAL-NOISY-09,3,69.4,36.84,30.9,97.4,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T13:00:00Z,PT-REAL-NOISY-09,3,65.4,36.95,34.2,97.0,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T14:00:00Z,PT-REAL-NOISY-09,3,66.2,36.97,34.9,96.4,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T15:00:00Z,PT-REAL-NOISY-09,3,68.4,36.66,36.2,96.9,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T16:00:00Z,PT-REAL-NOISY-09,3,66.3,36.68,38.3,98.6,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T17:00:00Z,PT-REAL-NOISY-09,3,66.3,36.63,35.4,97.4,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T18:00:00Z,PT-REAL-NOISY-09,3,65.7,36.61,40.8,97.4,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T19:00:00Z,PT-REAL-NOISY-09,3,,23.96,,,1623,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-17T20:00:00Z,PT-REAL-NOISY-09,3,,23.89,,,1623,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-17T21:00:00Z,PT-REAL-NOISY-09,3,62.5,36.51,39.2,97.2,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T22:00:00Z,PT-REAL-NOISY-09,3,56.9,36.47,39.1,97.6,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-17T23:00:00Z,PT-REAL-NOISY-09,3,60.2,36.45,41.6,97.2,1623,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T00:00:00Z,PT-REAL-NOISY-09,4,57.9,36.29,43.0,97.5,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T01:00:00Z,PT-REAL-NOISY-09,4,58.3,36.22,41.7,97.2,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T02:00:00Z,PT-REAL-NOISY-09,4,55.4,36.37,43.1,97.9,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T03:00:00Z,PT-REAL-NOISY-09,4,59.2,36.24,41.0,96.8,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T04:00:00Z,PT-REAL-NOISY-09,4,64.4,36.58,42.5,97.7,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T05:00:00Z,PT-REAL-NOISY-09,4,60.0,36.47,37.0,97.1,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T06:00:00Z,PT-REAL-NOISY-09,4,64.2,36.53,39.4,96.7,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T07:00:00Z,PT-REAL-NOISY-09,4,62.8,36.62,35.7,97.2,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T08:00:00Z,PT-REAL-NOISY-09,4,67.0,36.79,34.3,97.5,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T09:00:00Z,PT-REAL-NOISY-09,4,67.8,36.75,30.0,97.3,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T10:00:00Z,PT-REAL-NOISY-09,4,71.0,36.8,32.8,96.4,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T11:00:00Z,PT-REAL-NOISY-09,4,69.3,36.85,32.7,97.0,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T12:00:00Z,PT-REAL-NOISY-09,4,101.0,36.86,36.5,97.0,1971,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+31.8 bpm) during wrist movement.
+2026-10-18T13:00:00Z,PT-REAL-NOISY-09,4,70.8,36.82,36.5,97.7,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T14:00:00Z,PT-REAL-NOISY-09,4,69.8,36.83,35.7,96.6,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T15:00:00Z,PT-REAL-NOISY-09,4,65.4,36.71,37.7,97.0,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T16:00:00Z,PT-REAL-NOISY-09,4,67.3,36.69,30.4,96.4,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T17:00:00Z,PT-REAL-NOISY-09,4,64.9,36.7,36.0,97.4,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T18:00:00Z,PT-REAL-NOISY-09,4,64.4,36.44,34.3,96.2,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T19:00:00Z,PT-REAL-NOISY-09,4,,23.04,,,1971,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-18T20:00:00Z,PT-REAL-NOISY-09,4,,23.78,,,1971,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-18T21:00:00Z,PT-REAL-NOISY-09,4,61.2,36.64,40.8,96.1,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T22:00:00Z,PT-REAL-NOISY-09,4,57.8,36.26,38.6,97.5,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-18T23:00:00Z,PT-REAL-NOISY-09,4,58.9,36.42,46.7,97.3,1971,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T00:00:00Z,PT-REAL-NOISY-09,5,62.6,36.32,41.6,96.8,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T01:00:00Z,PT-REAL-NOISY-09,5,59.2,36.25,40.7,97.0,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T02:00:00Z,PT-REAL-NOISY-09,5,59.5,36.42,41.5,96.8,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T03:00:00Z,PT-REAL-NOISY-09,5,62.7,36.41,41.8,97.6,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T04:00:00Z,PT-REAL-NOISY-09,5,60.1,36.38,41.0,97.1,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T05:00:00Z,PT-REAL-NOISY-09,5,61.1,36.64,36.9,97.4,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T06:00:00Z,PT-REAL-NOISY-09,5,64.1,36.59,36.6,97.6,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T07:00:00Z,PT-REAL-NOISY-09,5,65.7,36.57,37.3,97.4,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T08:00:00Z,PT-REAL-NOISY-09,5,68.9,36.83,38.7,97.1,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T09:00:00Z,PT-REAL-NOISY-09,5,63.4,36.86,37.0,97.5,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T10:00:00Z,PT-REAL-NOISY-09,5,70.9,36.98,38.5,98.0,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T11:00:00Z,PT-REAL-NOISY-09,5,67.3,36.86,32.5,97.8,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T12:00:00Z,PT-REAL-NOISY-09,5,69.6,36.8,36.3,97.2,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T13:00:00Z,PT-REAL-NOISY-09,5,72.9,36.66,31.5,97.2,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T14:00:00Z,PT-REAL-NOISY-09,5,65.1,36.82,33.2,98.3,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T15:00:00Z,PT-REAL-NOISY-09,5,70.5,36.72,33.4,97.2,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T16:00:00Z,PT-REAL-NOISY-09,5,70.9,36.72,34.6,97.0,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T17:00:00Z,PT-REAL-NOISY-09,5,64.1,36.68,37.3,97.4,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T18:00:00Z,PT-REAL-NOISY-09,5,64.2,36.58,39.4,97.7,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T19:00:00Z,PT-REAL-NOISY-09,5,,23.24,,,2243,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-19T20:00:00Z,PT-REAL-NOISY-09,5,,24.22,,,2243,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-19T21:00:00Z,PT-REAL-NOISY-09,5,63.1,36.57,39.8,97.3,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T22:00:00Z,PT-REAL-NOISY-09,5,57.5,36.43,43.0,97.1,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-19T23:00:00Z,PT-REAL-NOISY-09,5,59.1,36.37,40.4,97.9,2243,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T00:00:00Z,PT-REAL-NOISY-09,6,58.3,36.23,40.8,98.0,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T01:00:00Z,PT-REAL-NOISY-09,6,63.9,36.43,44.4,96.9,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T02:00:00Z,PT-REAL-NOISY-09,6,58.6,36.38,37.7,97.1,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T03:00:00Z,PT-REAL-NOISY-09,6,57.5,36.63,41.6,96.2,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T04:00:00Z,PT-REAL-NOISY-09,6,62.6,36.74,39.7,97.1,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T05:00:00Z,PT-REAL-NOISY-09,6,62.4,36.56,44.9,97.0,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T06:00:00Z,PT-REAL-NOISY-09,6,63.2,36.58,39.1,98.0,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T07:00:00Z,PT-REAL-NOISY-09,6,66.4,36.5,37.6,96.5,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T08:00:00Z,PT-REAL-NOISY-09,6,66.2,36.75,35.3,97.4,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T09:00:00Z,PT-REAL-NOISY-09,6,69.5,36.79,34.4,97.4,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T10:00:00Z,PT-REAL-NOISY-09,6,66.5,36.81,30.9,97.8,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T11:00:00Z,PT-REAL-NOISY-09,6,68.7,36.91,33.4,97.3,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T12:00:00Z,PT-REAL-NOISY-09,6,67.6,36.7,28.9,97.3,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T13:00:00Z,PT-REAL-NOISY-09,6,68.1,36.72,32.8,97.9,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T14:00:00Z,PT-REAL-NOISY-09,6,65.6,36.74,36.8,97.1,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T15:00:00Z,PT-REAL-NOISY-09,6,66.8,36.79,34.9,97.4,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T16:00:00Z,PT-REAL-NOISY-09,6,64.2,36.74,33.3,97.3,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T17:00:00Z,PT-REAL-NOISY-09,6,64.8,36.67,37.9,97.1,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T18:00:00Z,PT-REAL-NOISY-09,6,60.5,36.62,38.2,97.5,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T19:00:00Z,PT-REAL-NOISY-09,6,,23.48,,,2455,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-20T20:00:00Z,PT-REAL-NOISY-09,6,,24.03,,,2455,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-20T21:00:00Z,PT-REAL-NOISY-09,6,63.2,36.42,37.8,97.5,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T22:00:00Z,PT-REAL-NOISY-09,6,62.6,36.41,41.9,97.8,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-20T23:00:00Z,PT-REAL-NOISY-09,6,60.0,36.48,39.3,97.8,2455,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T00:00:00Z,PT-REAL-NOISY-09,7,58.7,36.31,39.0,95.9,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T01:00:00Z,PT-REAL-NOISY-09,7,57.0,36.48,40.3,97.5,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T02:00:00Z,PT-REAL-NOISY-09,7,58.6,36.28,42.9,97.8,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T03:00:00Z,PT-REAL-NOISY-09,7,61.4,36.43,41.1,97.5,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T04:00:00Z,PT-REAL-NOISY-09,7,62.3,36.56,38.5,97.9,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T05:00:00Z,PT-REAL-NOISY-09,7,64.8,36.54,38.0,97.9,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T06:00:00Z,PT-REAL-NOISY-09,7,64.0,36.76,40.5,97.1,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T07:00:00Z,PT-REAL-NOISY-09,7,64.6,36.66,34.2,97.2,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T08:00:00Z,PT-REAL-NOISY-09,7,65.7,36.76,38.4,97.9,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T09:00:00Z,PT-REAL-NOISY-09,7,71.2,36.78,31.3,96.6,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T10:00:00Z,PT-REAL-NOISY-09,7,69.2,36.74,35.0,97.3,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T11:00:00Z,PT-REAL-NOISY-09,7,69.3,36.67,30.6,97.0,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T12:00:00Z,PT-REAL-NOISY-09,7,68.3,36.87,33.9,97.3,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T13:00:00Z,PT-REAL-NOISY-09,7,71.9,36.91,38.2,97.1,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T14:00:00Z,PT-REAL-NOISY-09,7,66.4,36.58,34.0,96.9,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T15:00:00Z,PT-REAL-NOISY-09,7,68.8,36.76,35.8,97.6,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T16:00:00Z,PT-REAL-NOISY-09,7,66.3,36.72,34.5,97.0,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T17:00:00Z,PT-REAL-NOISY-09,7,65.7,36.61,35.3,97.9,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T18:00:00Z,PT-REAL-NOISY-09,7,65.9,36.57,36.6,96.9,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T19:00:00Z,PT-REAL-NOISY-09,7,,23.34,,,2619,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-21T20:00:00Z,PT-REAL-NOISY-09,7,,23.78,,,2619,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-21T21:00:00Z,PT-REAL-NOISY-09,7,61.9,36.53,43.0,97.0,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T22:00:00Z,PT-REAL-NOISY-09,7,54.9,36.38,41.1,96.7,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-21T23:00:00Z,PT-REAL-NOISY-09,7,58.9,36.46,44.9,97.7,2619,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T00:00:00Z,PT-REAL-NOISY-09,8,61.8,36.43,41.6,96.9,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T01:00:00Z,PT-REAL-NOISY-09,8,58.3,36.43,39.9,97.6,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T02:00:00Z,PT-REAL-NOISY-09,8,61.5,36.29,39.4,97.0,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T03:00:00Z,PT-REAL-NOISY-09,8,59.9,36.45,36.7,97.3,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T04:00:00Z,PT-REAL-NOISY-09,8,61.4,36.48,39.7,97.5,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T05:00:00Z,PT-REAL-NOISY-09,8,65.0,36.46,37.6,97.2,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T06:00:00Z,PT-REAL-NOISY-09,8,66.6,36.57,39.2,96.5,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T07:00:00Z,PT-REAL-NOISY-09,8,64.5,36.72,37.8,97.5,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T08:00:00Z,PT-REAL-NOISY-09,8,67.5,36.71,35.1,97.6,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T09:00:00Z,PT-REAL-NOISY-09,8,91.6,36.74,38.3,96.6,2748,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+24.2 bpm) during wrist movement.
+2026-10-22T10:00:00Z,PT-REAL-NOISY-09,8,68.9,36.75,37.5,97.2,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T11:00:00Z,PT-REAL-NOISY-09,8,69.4,36.75,32.3,96.9,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T12:00:00Z,PT-REAL-NOISY-09,8,71.2,36.95,32.8,96.5,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T13:00:00Z,PT-REAL-NOISY-09,8,67.0,36.78,32.3,97.4,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T14:00:00Z,PT-REAL-NOISY-09,8,69.0,36.67,31.4,98.0,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T15:00:00Z,PT-REAL-NOISY-09,8,67.0,36.87,36.9,97.1,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T16:00:00Z,PT-REAL-NOISY-09,8,65.8,36.65,34.6,97.4,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T17:00:00Z,PT-REAL-NOISY-09,8,63.2,36.75,34.7,97.1,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T18:00:00Z,PT-REAL-NOISY-09,8,66.5,36.45,41.8,97.1,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T19:00:00Z,PT-REAL-NOISY-09,8,,23.15,,,2748,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-22T20:00:00Z,PT-REAL-NOISY-09,8,,23.4,,,2748,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-22T21:00:00Z,PT-REAL-NOISY-09,8,57.2,36.53,38.0,97.3,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T22:00:00Z,PT-REAL-NOISY-09,8,59.0,36.27,40.3,96.9,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-22T23:00:00Z,PT-REAL-NOISY-09,8,59.8,36.57,39.4,97.3,2748,ON_WRIST_NORMAL,Physiological reading within normal diurnal rhythm.
+2026-10-23T00:00:00Z,PT-REAL-NOISY-09,9,60.0,36.57,38.9,96.5,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T01:00:00Z,PT-REAL-NOISY-09,9,60.6,36.62,38.8,97.3,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T02:00:00Z,PT-REAL-NOISY-09,9,65.5,36.48,39.7,96.3,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T03:00:00Z,PT-REAL-NOISY-09,9,63.8,36.62,39.7,96.8,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T04:00:00Z,PT-REAL-NOISY-09,9,63.8,36.72,38.4,97.6,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T05:00:00Z,PT-REAL-NOISY-09,9,66.5,36.84,35.0,97.5,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T06:00:00Z,PT-REAL-NOISY-09,9,67.6,36.69,35.3,97.1,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T07:00:00Z,PT-REAL-NOISY-09,9,67.5,36.82,34.5,96.3,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T08:00:00Z,PT-REAL-NOISY-09,9,95.2,36.74,35.7,96.7,2450,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+24.8 bpm) during wrist movement.
+2026-10-23T09:00:00Z,PT-REAL-NOISY-09,9,66.0,36.95,32.5,96.2,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T10:00:00Z,PT-REAL-NOISY-09,9,65.9,37.02,35.0,97.1,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T11:00:00Z,PT-REAL-NOISY-09,9,74.2,37.0,32.6,96.9,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T12:00:00Z,PT-REAL-NOISY-09,9,69.4,36.97,32.7,96.8,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T13:00:00Z,PT-REAL-NOISY-09,9,72.1,37.08,30.0,97.0,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T14:00:00Z,PT-REAL-NOISY-09,9,68.8,36.88,34.1,96.6,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T15:00:00Z,PT-REAL-NOISY-09,9,69.2,36.98,35.2,96.8,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T16:00:00Z,PT-REAL-NOISY-09,9,68.7,36.81,34.1,96.9,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T17:00:00Z,PT-REAL-NOISY-09,9,69.2,36.69,32.5,97.1,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T18:00:00Z,PT-REAL-NOISY-09,9,91.7,36.83,36.4,96.8,2450,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+25.6 bpm) during wrist movement.
+2026-10-23T19:00:00Z,PT-REAL-NOISY-09,9,,24.23,,,2450,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-23T20:00:00Z,PT-REAL-NOISY-09,9,,23.78,,,2450,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-23T21:00:00Z,PT-REAL-NOISY-09,9,63.5,36.52,37.5,97.3,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T22:00:00Z,PT-REAL-NOISY-09,9,62.0,36.58,37.7,96.8,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-23T23:00:00Z,PT-REAL-NOISY-09,9,61.8,36.66,40.7,97.6,2450,ON_WRIST_NORMAL,"Post-op Day 9: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T00:00:00Z,PT-REAL-NOISY-09,10,65.7,36.89,35.1,96.1,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T01:00:00Z,PT-REAL-NOISY-09,10,65.2,36.78,37.6,96.3,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T02:00:00Z,PT-REAL-NOISY-09,10,62.9,36.68,39.9,97.1,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T03:00:00Z,PT-REAL-NOISY-09,10,65.7,36.79,39.4,96.8,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T04:00:00Z,PT-REAL-NOISY-09,10,66.9,36.79,38.8,96.8,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T05:00:00Z,PT-REAL-NOISY-09,10,66.8,36.96,38.2,96.6,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T06:00:00Z,PT-REAL-NOISY-09,10,67.8,37.04,35.7,96.0,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T07:00:00Z,PT-REAL-NOISY-09,10,71.8,36.86,32.1,96.5,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T08:00:00Z,PT-REAL-NOISY-09,10,69.1,37.08,31.6,96.7,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T09:00:00Z,PT-REAL-NOISY-09,10,72.2,37.02,30.8,97.3,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T10:00:00Z,PT-REAL-NOISY-09,10,104.3,37.17,33.0,96.6,1900,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+33.9 bpm) during wrist movement.
+2026-10-24T11:00:00Z,PT-REAL-NOISY-09,10,72.1,37.08,31.2,95.9,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T12:00:00Z,PT-REAL-NOISY-09,10,72.6,37.26,30.0,97.0,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T13:00:00Z,PT-REAL-NOISY-09,10,72.0,37.19,29.1,96.2,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T14:00:00Z,PT-REAL-NOISY-09,10,73.2,37.22,27.2,96.7,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T15:00:00Z,PT-REAL-NOISY-09,10,105.3,37.1,29.1,96.3,1900,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+30.8 bpm) during wrist movement.
+2026-10-24T16:00:00Z,PT-REAL-NOISY-09,10,96.2,37.03,30.0,96.8,1900,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+23.7 bpm) during wrist movement.
+2026-10-24T17:00:00Z,PT-REAL-NOISY-09,10,69.6,37.05,34.9,96.5,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T18:00:00Z,PT-REAL-NOISY-09,10,66.8,37.08,33.0,96.8,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T19:00:00Z,PT-REAL-NOISY-09,10,,23.02,,,1900,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-24T20:00:00Z,PT-REAL-NOISY-09,10,,24.1,,,1900,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-24T21:00:00Z,PT-REAL-NOISY-09,10,62.2,36.86,33.9,96.5,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T22:00:00Z,PT-REAL-NOISY-09,10,64.6,36.83,35.2,96.8,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-24T23:00:00Z,PT-REAL-NOISY-09,10,63.2,36.73,34.0,96.3,1900,ON_WRIST_NORMAL,"Post-op Day 10: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T00:00:00Z,PT-REAL-NOISY-09,11,67.0,37.0,39.7,96.1,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T01:00:00Z,PT-REAL-NOISY-09,11,64.8,37.0,34.8,95.3,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T02:00:00Z,PT-REAL-NOISY-09,11,65.3,37.04,33.8,96.1,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T03:00:00Z,PT-REAL-NOISY-09,11,66.0,37.18,29.9,95.8,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T04:00:00Z,PT-REAL-NOISY-09,11,67.1,37.18,32.0,96.0,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T05:00:00Z,PT-REAL-NOISY-09,11,69.0,37.08,33.0,96.0,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T06:00:00Z,PT-REAL-NOISY-09,11,69.4,37.07,31.0,96.2,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T07:00:00Z,PT-REAL-NOISY-09,11,70.6,37.26,27.1,95.9,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T08:00:00Z,PT-REAL-NOISY-09,11,70.9,37.28,29.0,95.2,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T09:00:00Z,PT-REAL-NOISY-09,11,71.9,37.36,29.5,95.9,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T10:00:00Z,PT-REAL-NOISY-09,11,75.8,37.31,27.1,96.7,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T11:00:00Z,PT-REAL-NOISY-09,11,76.4,37.39,28.9,96.3,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T12:00:00Z,PT-REAL-NOISY-09,11,77.6,37.32,26.5,96.6,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T13:00:00Z,PT-REAL-NOISY-09,11,78.0,37.25,28.3,96.4,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T14:00:00Z,PT-REAL-NOISY-09,11,74.8,37.31,28.9,96.0,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T15:00:00Z,PT-REAL-NOISY-09,11,102.6,37.26,28.0,96.7,1350,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+30.8 bpm) during wrist movement.
+2026-10-25T16:00:00Z,PT-REAL-NOISY-09,11,74.0,37.31,29.3,95.9,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T17:00:00Z,PT-REAL-NOISY-09,11,71.1,37.13,31.1,96.2,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T18:00:00Z,PT-REAL-NOISY-09,11,70.2,37.17,33.4,96.2,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T19:00:00Z,PT-REAL-NOISY-09,11,,23.84,,,1350,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-25T20:00:00Z,PT-REAL-NOISY-09,11,,23.92,,,1350,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-25T21:00:00Z,PT-REAL-NOISY-09,11,66.4,36.93,35.2,95.8,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T22:00:00Z,PT-REAL-NOISY-09,11,69.0,37.05,34.7,95.7,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-25T23:00:00Z,PT-REAL-NOISY-09,11,63.0,37.0,33.4,95.5,1350,ON_WRIST_NORMAL,"Post-op Day 11: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T00:00:00Z,PT-REAL-NOISY-09,12,66.8,37.17,30.3,96.5,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T01:00:00Z,PT-REAL-NOISY-09,12,67.4,37.09,32.5,96.0,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T02:00:00Z,PT-REAL-NOISY-09,12,68.1,37.22,31.0,96.4,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T03:00:00Z,PT-REAL-NOISY-09,12,67.9,37.16,31.4,96.5,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T04:00:00Z,PT-REAL-NOISY-09,12,71.7,37.13,33.6,95.8,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T05:00:00Z,PT-REAL-NOISY-09,12,74.1,37.26,30.2,96.0,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T06:00:00Z,PT-REAL-NOISY-09,12,75.1,37.56,33.0,95.5,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T07:00:00Z,PT-REAL-NOISY-09,12,74.6,37.42,24.0,96.0,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T08:00:00Z,PT-REAL-NOISY-09,12,71.6,37.37,27.8,96.2,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T09:00:00Z,PT-REAL-NOISY-09,12,77.0,37.51,26.3,95.8,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T10:00:00Z,PT-REAL-NOISY-09,12,75.9,37.49,25.8,95.9,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T11:00:00Z,PT-REAL-NOISY-09,12,74.2,37.65,22.2,96.5,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T12:00:00Z,PT-REAL-NOISY-09,12,80.7,37.55,26.3,95.8,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T13:00:00Z,PT-REAL-NOISY-09,12,76.9,37.48,24.8,96.1,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T14:00:00Z,PT-REAL-NOISY-09,12,75.5,37.7,23.9,95.8,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T15:00:00Z,PT-REAL-NOISY-09,12,77.0,37.52,25.7,95.7,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T16:00:00Z,PT-REAL-NOISY-09,12,73.3,37.53,27.2,95.5,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T17:00:00Z,PT-REAL-NOISY-09,12,73.6,37.48,23.0,96.1,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T18:00:00Z,PT-REAL-NOISY-09,12,75.8,37.4,26.6,96.1,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T19:00:00Z,PT-REAL-NOISY-09,12,,24.17,,,800,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-26T20:00:00Z,PT-REAL-NOISY-09,12,,23.01,,,800,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-26T21:00:00Z,PT-REAL-NOISY-09,12,68.0,37.23,35.4,96.2,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T22:00:00Z,PT-REAL-NOISY-09,12,69.1,37.27,32.2,95.5,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-26T23:00:00Z,PT-REAL-NOISY-09,12,71.6,37.1,33.6,95.8,800,ON_WRIST_NORMAL,"Post-op Day 12: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T00:00:00Z,PT-REAL-NOISY-09,13,70.4,37.32,31.9,95.2,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T01:00:00Z,PT-REAL-NOISY-09,13,70.8,37.36,26.9,95.6,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T02:00:00Z,PT-REAL-NOISY-09,13,69.1,37.22,30.9,95.3,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T03:00:00Z,PT-REAL-NOISY-09,13,72.1,37.32,26.4,95.6,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T04:00:00Z,PT-REAL-NOISY-09,13,73.3,37.46,27.0,95.5,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T05:00:00Z,PT-REAL-NOISY-09,13,72.2,37.39,31.4,95.7,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T06:00:00Z,PT-REAL-NOISY-09,13,74.0,37.53,28.7,95.9,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T07:00:00Z,PT-REAL-NOISY-09,13,75.8,37.55,24.9,95.5,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T08:00:00Z,PT-REAL-NOISY-09,13,77.6,37.66,23.7,95.8,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T09:00:00Z,PT-REAL-NOISY-09,13,78.4,37.7,26.2,96.2,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T10:00:00Z,PT-REAL-NOISY-09,13,79.5,37.66,20.6,95.6,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T11:00:00Z,PT-REAL-NOISY-09,13,104.9,37.74,26.7,96.2,800,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+24.2 bpm) during wrist movement.
+2026-10-27T12:00:00Z,PT-REAL-NOISY-09,13,78.5,37.73,22.1,95.0,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T13:00:00Z,PT-REAL-NOISY-09,13,79.8,37.68,18.8,95.6,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T14:00:00Z,PT-REAL-NOISY-09,13,80.7,37.59,24.5,95.6,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T15:00:00Z,PT-REAL-NOISY-09,13,77.2,37.72,25.9,95.5,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T16:00:00Z,PT-REAL-NOISY-09,13,75.5,37.57,24.5,95.4,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T17:00:00Z,PT-REAL-NOISY-09,13,74.9,37.64,24.1,96.0,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T18:00:00Z,PT-REAL-NOISY-09,13,76.3,37.67,27.7,95.4,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T19:00:00Z,PT-REAL-NOISY-09,13,,23.96,,,800,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-27T20:00:00Z,PT-REAL-NOISY-09,13,,23.38,,,800,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-27T21:00:00Z,PT-REAL-NOISY-09,13,69.7,37.4,28.5,96.1,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T22:00:00Z,PT-REAL-NOISY-09,13,70.5,37.39,26.8,96.8,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-27T23:00:00Z,PT-REAL-NOISY-09,13,69.8,37.3,29.4,95.9,800,ON_WRIST_NORMAL,"Post-op Day 13: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T00:00:00Z,PT-REAL-NOISY-09,14,72.8,37.6,28.9,94.9,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T01:00:00Z,PT-REAL-NOISY-09,14,70.3,37.38,30.4,96.0,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T02:00:00Z,PT-REAL-NOISY-09,14,73.6,37.51,29.5,95.2,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T03:00:00Z,PT-REAL-NOISY-09,14,72.2,37.46,27.2,95.9,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T04:00:00Z,PT-REAL-NOISY-09,14,77.5,37.6,24.2,95.0,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T05:00:00Z,PT-REAL-NOISY-09,14,78.1,37.62,28.3,95.6,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T06:00:00Z,PT-REAL-NOISY-09,14,77.8,37.78,31.6,95.5,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T07:00:00Z,PT-REAL-NOISY-09,14,77.7,37.76,23.9,95.5,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T08:00:00Z,PT-REAL-NOISY-09,14,81.3,37.94,25.1,94.9,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T09:00:00Z,PT-REAL-NOISY-09,14,79.7,38.05,21.7,95.5,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T10:00:00Z,PT-REAL-NOISY-09,14,81.3,37.86,21.1,95.0,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T11:00:00Z,PT-REAL-NOISY-09,14,82.2,37.96,20.6,95.5,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T12:00:00Z,PT-REAL-NOISY-09,14,84.2,37.97,23.0,95.1,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T13:00:00Z,PT-REAL-NOISY-09,14,79.4,37.88,19.4,95.9,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T14:00:00Z,PT-REAL-NOISY-09,14,79.7,37.87,23.9,95.4,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T15:00:00Z,PT-REAL-NOISY-09,14,78.8,37.97,21.0,96.0,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T16:00:00Z,PT-REAL-NOISY-09,14,79.1,37.69,23.5,95.5,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T17:00:00Z,PT-REAL-NOISY-09,14,77.2,37.79,20.2,95.8,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T18:00:00Z,PT-REAL-NOISY-09,14,77.1,37.59,24.4,95.6,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T19:00:00Z,PT-REAL-NOISY-09,14,,24.24,,,800,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-28T20:00:00Z,PT-REAL-NOISY-09,14,,24.07,,,800,DEVICE_OFF_BODY_CHARGING,Daily device recharge window. Ambient room temperature.
+2026-10-28T21:00:00Z,PT-REAL-NOISY-09,14,74.5,37.51,25.6,94.8,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T22:00:00Z,PT-REAL-NOISY-09,14,72.9,37.48,26.9,95.6,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."
+2026-10-28T23:00:00Z,PT-REAL-NOISY-09,14,72.5,37.63,26.1,95.0,800,ON_WRIST_NORMAL,"Post-op Day 14: Progressive systemic inflammatory drift (elevated HR & Temp, depressed HRV)."

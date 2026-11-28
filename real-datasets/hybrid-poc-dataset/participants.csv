@@ -1,0 +1,11 @@
+participant_id,age_years,sex,height_cm,weight_kg,bmi,baseline_resting_hr_bpm,baseline_hrv_rmssd_ms,baseline_spo2_pct,baseline_respiratory_rate_bpm,baseline_wrist_skin_temp_c,typical_sleep_hours,typical_daily_steps,wrist_side,routine_profile,simulation_profile_note
+P001,81,Female,158.9,71.4,28.3,72,23,96.6,13.3,33.13,7.5,5669,Left,morning_active,fictional profile for technical POC
+P002,84,Male,173.7,63.9,21.2,68,33,96.1,13.6,33.39,7.9,4055,Right,late_sleeper,fictional profile for technical POC
+P003,83,Female,162.3,79.0,30.0,60,26,97.3,16.5,32.48,6.4,5937,Left,low_activity,fictional profile for technical POC
+P004,67,Male,180.5,50.8,15.6,77,41,97.8,13.9,33.0,6.2,4725,Right,regular_walker,fictional profile for technical POC
+P005,77,Female,170.9,57.9,19.8,69,35,96.2,13.2,32.97,5.6,2495,Left,variable_routine,fictional profile for technical POC
+P006,77,Male,168.6,71.8,25.3,61,28,97.5,16.8,33.33,6.8,3338,Right,morning_active,fictional profile for technical POC
+P007,66,Female,160.8,50.8,19.6,64,52,97.1,13.4,33.22,8.0,2676,Left,late_sleeper,fictional profile for technical POC
+P008,80,Male,178.7,67.5,21.1,74,24,96.1,16.7,33.24,6.9,2087,Right,low_activity,fictional profile for technical POC
+P009,67,Female,161.7,76.9,29.4,59,35,95.8,14.5,33.12,7.2,3738,Left,regular_walker,fictional profile for technical POC
+P010,86,Male,174.4,45.0,14.8,62,24,96.4,12.8,32.95,7.1,4053,Right,variable_routine,fictional profile for technical POC

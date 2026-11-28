@@ -9,6 +9,8 @@ import { BaselineEngine } from './baseline-engine.js';
 import { DeviationDetector } from './deviation-detector.js';
 import { ContextualSignalFuser } from './context-fuser.js';
 import { ClinicalObservationGenerator } from './observation-generator.js';
+import { DailyReportEngine } from './daily-report-engine.js';
+import { RecoveryIntelligenceEngine } from './recovery-intelligence.js';
 
 export class LongitudinalHealthIntelligenceLayer {
   /**
@@ -17,12 +19,16 @@ export class LongitudinalHealthIntelligenceLayer {
    * @param {Object} [config.deviationOptions]
    * @param {Object} [config.fuserOptions]
    * @param {Object} [config.observationOptions]
+   * @param {Object} [config.dailyReportOptions]
+   * @param {Object} [config.recoveryOptions]
    */
   constructor(config = {}) {
     this.baselineEngine = new BaselineEngine(config.baselineOptions);
     this.deviationDetector = new DeviationDetector(config.deviationOptions);
     this.contextFuser = new ContextualSignalFuser(config.fuserOptions);
     this.observationGenerator = new ClinicalObservationGenerator(config.observationOptions);
+    this.dailyReportEngine = new DailyReportEngine(config.dailyReportOptions);
+    this.recoveryEngine = new RecoveryIntelligenceEngine(config.recoveryOptions);
   }
 
   /**
@@ -119,5 +125,23 @@ export class LongitudinalHealthIntelligenceLayer {
       fuserReport,
       clinicalObservation
     };
+  }
+
+  /**
+   * Generates comprehensive Patient Daily Health Intelligence Report.
+   * @param {Object} params
+   * @returns {Object} Daily Report
+   */
+  generateDailyReport(params) {
+    return this.dailyReportEngine.generateDailyReport(params);
+  }
+
+  /**
+   * Evaluates longitudinal multi-domain recovery trajectories.
+   * @param {Object} params
+   * @returns {Object} Recovery trajectory report
+   */
+  evaluateRecovery(params) {
+    return this.recoveryEngine.evaluateComprehensiveRecovery(params);
   }
 }

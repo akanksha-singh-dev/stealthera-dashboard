@@ -1,0 +1,124 @@
+{
+  "A": {
+    "category": "Physiological observations and deviations",
+    "findings": {
+      "01": "heart_rate_observation",
+      "02": "sustained_hr_above_personal_baseline",
+      "03": "sustained_hr_below_personal_baseline",
+      "04": "resting_hr_upward_trend",
+      "05": "resting_hr_downward_trend",
+      "06": "increased_resting_hr_variability",
+      "07": "heart_rate_variability_observation",
+      "08": "sustained_hrv_below_personal_baseline",
+      "09": "sustained_hrv_above_personal_baseline",
+      "10": "reduced_sleep_context_hrv",
+      "11": "hrv_downward_trend",
+      "12": "hrv_upward_trend",
+      "13": "oxygen_saturation_observation",
+      "14": "sustained_spo2_below_personal_baseline",
+      "15": "recurrent_spo2_below_baseline_episodes",
+      "16": "respiratory_rate_observation",
+      "17": "sustained_respiratory_rate_above_personal_baseline",
+      "18": "sustained_respiratory_rate_below_personal_baseline",
+      "19": "wrist_skin_temperature_observation",
+      "20": "sustained_skin_temperature_above_personal_baseline",
+      "21": "sustained_skin_temperature_below_personal_baseline",
+      "22": "blunted_nocturnal_hr_dip",
+      "23": "acute_spo2_desaturation_under_90",
+      "24": "compound_autonomic_stress_synergy"
+    }
+  },
+  "B": {
+    "category": "Sleep, activity and mobility",
+    "findings": {
+      "01": "nightly_sleep_duration_observation",
+      "02": "nightly_sleep_regularity_observation",
+      "03": "nightly_awakenings_observation",
+      "04": "sleep_duration_below_personal_baseline",
+      "05": "sleep_duration_above_personal_baseline",
+      "06": "increased_sleep_fragmentation",
+      "07": "sleep_timing_shift_from_personal_baseline",
+      "08": "daily_step_count_observation",
+      "09": "daily_active_minutes_observation",
+      "10": "daily_activity_below_personal_baseline",
+      "11": "daily_activity_above_personal_baseline",
+      "12": "sustained_activity_decline",
+      "13": "mobility_feature_observation",
+      "14": "sustained_mobility_change_from_personal_baseline",
+      "15": "gait_instability_detected",
+      "16": "unassisted_ambulation_context"
+    }
+  },
+  "C": {
+    "category": "Events and threshold episodes",
+    "findings": {
+      "01": "device_reported_possible_fall",
+      "02": "device_reported_near_fall",
+      "03": "review_confirmed_fall",
+      "04": "review_rejected_fall_event",
+      "05": "sos_activated",
+      "06": "geofence_exit_detected",
+      "07": "geofence_reentry_detected",
+      "08": "recurrent_device_reported_fall_events",
+      "09": "device_reported_threshold_episode",
+      "10": "configured_absolute_threshold_breach"
+    }
+  },
+  "D": {
+    "category": "Baseline state, longitudinal change and context",
+    "findings": {
+      "01": "baseline_insufficient_data",
+      "02": "baseline_provisional",
+      "03": "baseline_established",
+      "04": "context_specific_baseline_unavailable",
+      "05": "baseline_update_blocked",
+      "06": "baseline_version_updated",
+      "07": "baseline_revalidation_required",
+      "08": "stable_relative_to_personal_baseline",
+      "09": "sustained_return_toward_personal_baseline",
+      "10": "sustained_movement_away_from_personal_baseline",
+      "11": "return_to_personal_baseline",
+      "12": "medication_change_context",
+      "13": "new_symptom_context",
+      "14": "recent_hospitalisation_context",
+      "15": "routine_change_context",
+      "16": "recovery_trajectory_stalled"
+    }
+  },
+  "E": {
+    "category": "Missingness and data quality",
+    "findings": {
+      "01": "missing_data_episode",
+      "02": "prolonged_missing_data",
+      "03": "signal_quality_insufficient",
+      "04": "motion_artifact_suspected",
+      "05": "measurement_rejected_by_quality_gate",
+      "06": "device_low_battery",
+      "07": "device_network_disconnected",
+      "08": "data_stream_resumed",
+      "09": "late_arriving_telemetry",
+      "10": "device_on_charger",
+      "11": "device_off_wrist",
+      "12": "poor_optical_contact_detected"
+    }
+  },
+  "F": {
+    "category": "Conditional extensions",
+    "findings": {
+      "01": "systolic_blood_pressure_observation",
+      "02": "diastolic_blood_pressure_observation",
+      "03": "sustained_systolic_bp_above_personal_baseline",
+      "04": "sustained_diastolic_bp_above_personal_baseline",
+      "05": "sustained_systolic_bp_below_personal_baseline",
+      "06": "sustained_diastolic_bp_below_personal_baseline",
+      "07": "ecg_feature_observation",
+      "08": "sustained_ecg_feature_change_from_personal_baseline",
+      "09": "device_stress_proxy_observation",
+      "10": "device_fatigue_proxy_observation",
+      "11": "sustained_stress_proxy_change",
+      "12": "sustained_fatigue_proxy_change",
+      "13": "bp_cuff_reference_observation",
+      "14": "bp_device_estimate_calibration_expired"
+    }
+  }
+}

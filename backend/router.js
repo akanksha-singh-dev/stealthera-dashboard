@@ -1,0 +1,236 @@
+/**
+ * @file router.js
+ * @description Framework-agnostic REST router implementing all 6 StealthEra AWS Backend endpoints
+ * matching docs/API_JSON_SCHEMA.md (2026-11-v1). Shared by AWS Lambda (API Gateway) and ECS/Node server.
+ */
+
+import { LongitudinalHealthIntelligenceLayer } from '../src/core/health-intelligence-layer.js';
+import { StreamingBaselineEngine } from '../src/core/streaming-baseline.js';
+import {
+  API_SCHEMA_VERSION,
+  validateBaselineRequest,
+  validateSbarRequest,
+  formatBaselineApiResponse,
+  formatSbarApiResponse
+} from '../src/core/api-schemas.js';
+import { BLANK_TEST_FLEET } from '../src/data/dr-prasun-adapter.js';
+import { buildInitialTelemetryRegistry } from '../src/data/all-patients-telemetry.js';
+
+const CORS_HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type,Authorization'
+};
+
+export function createBackendStore() {
+  const registry = buildInitialTelemetryRegistry();
+  const streamingEngines = new Map();
+  const safetyEventsByPatient = new Map();
+  const patients = [...BLANK_TEST_FLEET];
+
+  return {
+    patients,
+    registry,
+    streamingEngines,
+    safetyEventsByPatient,
+    intelligenceLayer: new LongitudinalHealthIntelligenceLayer()
+  };
+}
+
+function jsonResponse(statusCode, body) {
+  return {
+    statusCode,
+    headers: CORS_HEADERS,
+    body: JSON.stringify(body)
+  };
+}
+
+function getOrCreateStreamer(store, patientId) {
+  if (!store.streamingEngines.has(patientId)) {
+    store.streamingEngines.set(patientId, new StreamingBaselineEngine());
+  }
+  return store.streamingEngines.get(patientId);
+}
+
+/**
+ * Handles an incoming HTTP request across all 6 StealthEra API v1 endpoints.
+ * @param {Object} req
+ * @param {string} req.method
+ * @param {string} req.path
+ * @param {Object} [req.query]
+ * @param {Object} [req.headers]
+ * @param {Object|string|null} [req.body]
+ * @param {Object} [store]
+ * @returns {Promise<{ statusCode: number, headers: Object, body: string }>}
+ */
+export async function handleApiRequest(req, store = createBackendStore()) {
+  const method = (req.method || 'GET').toUpperCase();
+  const path = (req.path || '/').replace(/\/+$/, '') || '/';
+  const query = req.query || {};
+  const headers = req.headers || {};
+
+  if (method === 'OPTIONS') {
+    return { statusCode: 204, headers: CORS_HEADERS, body: '' };
+  }
+
+  // Optional Bearer token enforcement when STEALTHERA_API_TOKEN is configured
+  const requiredToken = process.env.STEALTHERA_API_TOKEN || '';
+  if (requiredToken && path !== '/api/v1/health') {
+    const authHeader = headers.authorization || headers.Authorization || '';
+    if (authHeader !== `Bearer ${requiredToken}`) {
+      return jsonResponse(401, { error: 'UNAUTHORIZED', message: 'Valid Bearer token required.' });
+    }
+  }
+
+  let parsedBody = req.body;
+  if (typeof parsedBody === 'string' && parsedBody.trim()) {
+    try {
+      parsedBody = JSON.parse(parsedBody);
+    } catch {
+      return jsonResponse(400, { error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+    }
+  }
+
+  // 0. GET / (root info endpoint for browser/load-balancer checks)
+  if (method === 'GET' && path === '/') {
+    return jsonResponse(200, {
+      ok: true,
+      service: 'stealthera-clinical-api',
+      version: API_SCHEMA_VERSION,
+      message: 'StealthEra Clinical API is running. Open the dashboard via Vite (npm run dev) and connect it to this base URL.',
+      endpoints: [
+        'GET /api/v1/health',
+        'GET /api/v1/patients',
+        'GET /api/v1/patients/{patientId}/telemetry',
+        'POST /api/v1/patients/{patientId}/baseline/evaluate',
+        'POST /api/v1/patients/{patientId}/sbar/generate',
+        'POST /api/v1/patients/{patientId}/telemetry/ingest'
+      ]
+    });
+  }
+
+  // 1. GET /api/v1/health
+  if (method === 'GET' && path === '/api/v1/health') {
+    return jsonResponse(200, {
+      ok: true,
+      service: 'stealthera-clinical-api',
+      version: API_SCHEMA_VERSION,
+      timestampUtc: new Date().toISOString()
+    });
+  }
+
+  // 2. GET /api/v1/patients
+  if (method === 'GET' && path === '/api/v1/patients') {
+    const cohort = (query.cohort || 'all').toLowerCase();
+    const filtered = cohort === 'all'
+      ? store.patients
+      : store.patients.filter(p => (p.category || '').toLowerCase().includes(cohort));
+    return jsonResponse(200, {
+      schemaVersion: API_SCHEMA_VERSION,
+      count: filtered.length,
+      patients: filtered
+    });
+  }
+
+  // Match /api/v1/patients/:patientId/...
+  const patientMatch = path.match(/^\/api\/v1\/patients\/([^/]+)\/(telemetry|baseline\/evaluate|sbar\/generate|telemetry\/ingest)$/);
+  if (!patientMatch) {
+    return jsonResponse(404, { error: 'NOT_FOUND', message: `Route not found: ${method} ${path}` });
+  }
+
+  const patientId = decodeURIComponent(patientMatch[1]);
+  const action = patientMatch[2];
+
+  // 3. GET /api/v1/patients/:patientId/telemetry
+  if (method === 'GET' && action === 'telemetry') {
+    const bucket = store.registry.patients?.[patientId]
+      || (patientId === 'DR001' ? store.registry.patients?.['EHS-PT-9041'] : null);
+    let records = bucket?.records ? [...bucket.records] : [];
+
+    if (query.from) {
+      const fromMs = new Date(query.from).getTime();
+      if (!Number.isNaN(fromMs)) records = records.filter(r => new Date(r.timestamp).getTime() >= fromMs);
+    }
+    if (query.to) {
+      const toMs = new Date(query.to).getTime();
+      if (!Number.isNaN(toMs)) records = records.filter(r => new Date(r.timestamp).getTime() <= toMs);
+    }
+
+    const safetyEvents = store.safetyEventsByPatient.get(patientId) || [];
+    return jsonResponse(200, {
+      schemaVersion: API_SCHEMA_VERSION,
+      patientId,
+      recordCount: records.length,
+      records,
+      safetyEvents
+    });
+  }
+
+  // 4. POST /api/v1/patients/:patientId/baseline/evaluate
+  if (method === 'POST' && action === 'baseline/evaluate') {
+    const payload = { ...(parsedBody || {}), patientId: parsedBody?.patientId || patientId };
+    const validation = validateBaselineRequest(payload);
+    if (!validation.valid) {
+      return jsonResponse(400, { error: 'VALIDATION_ERROR', message: validation.errors.join(' ') });
+    }
+
+    const profile = store.intelligenceLayer.baselineEngine.buildMetricBaselineProfile(payload.readings, {
+      signalName: payload.signalKey,
+      unit: payload.unit,
+      measurementMethod: payload.measurementMethod,
+      calibrated: payload.calibrated
+    });
+    const lifecycle = payload.context?.lifecycleParams
+      ? store.intelligenceLayer.baselineEngine.evaluateLifecycleState(payload.context.lifecycleParams)
+      : null;
+
+    return jsonResponse(200, formatBaselineApiResponse(patientId, profile, lifecycle));
+  }
+
+  // 5. POST /api/v1/patients/:patientId/sbar/generate
+  if (method === 'POST' && action === 'sbar/generate') {
+    const payload = {
+      ...(parsedBody || {}),
+      patient: { ...(parsedBody?.patient || {}), id: parsedBody?.patient?.id || patientId }
+    };
+    const validation = validateSbarRequest(payload);
+    if (!validation.valid) {
+      return jsonResponse(400, { error: 'VALIDATION_ERROR', message: validation.errors.join(' ') });
+    }
+
+    const analysis = store.intelligenceLayer.analyzePatient(payload);
+    return jsonResponse(200, formatSbarApiResponse(analysis, { sourceMode: 'AWS_LIVE' }));
+  }
+
+  // 6. POST /api/v1/patients/:patientId/telemetry/ingest
+  if (method === 'POST' && action === 'telemetry/ingest') {
+    if (!parsedBody || !parsedBody.signals || typeof parsedBody.signals !== 'object') {
+      return jsonResponse(400, { error: 'VALIDATION_ERROR', message: 'Packet must include signals object.' });
+    }
+
+    const timestamp = parsedBody.timestamp || new Date().toISOString();
+    const streamer = getOrCreateStreamer(store, patientId);
+    const evaluation = streamer.ingestTick({ patientId, timestamp, signals: parsedBody.signals });
+
+    if (!store.registry.patients[patientId]) {
+      store.registry.patients[patientId] = { patientId, records: [] };
+    }
+    store.registry.patients[patientId].records.push({
+      timestamp,
+      signals: parsedBody.signals,
+      quality: { wear_state: evaluation.status === 'DEVICE_OFF_BODY' ? 'not_worn' : 'worn' }
+    });
+
+    return jsonResponse(200, {
+      accepted: true,
+      mode: 'aws',
+      patientId,
+      ingestedAtUtc: new Date().toISOString(),
+      evaluation
+    });
+  }
+
+  return jsonResponse(405, { error: 'METHOD_NOT_ALLOWED', message: `${method} not allowed on ${path}` });
+}
+

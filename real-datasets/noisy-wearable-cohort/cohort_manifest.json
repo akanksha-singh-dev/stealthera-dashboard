@@ -1,0 +1,42 @@
+[
+  {
+    "patient_id": "PT-01-ORTHO",
+    "patient_name": "Martha Jenkins",
+    "filename": "patient_01_orthopedic_rehab_infection.csv",
+    "records_count": 332,
+    "days": 14,
+    "clinical_scenario": "Post-Op Knee Replacement (TKA) with Day 9 Occult Infection"
+  },
+  {
+    "patient_id": "PT-02-CARDIAC",
+    "patient_name": "Robert Chen",
+    "filename": "patient_02_cardiac_chf_decompensation.csv",
+    "records_count": 500,
+    "days": 21,
+    "clinical_scenario": "Congestive Heart Failure with Day 13 Fluid Overload Decompensation"
+  },
+  {
+    "patient_id": "PT-03-FRAILTY",
+    "patient_name": "Evelyn Vance",
+    "filename": "patient_03_geriatric_frailty_fall_risk.csv",
+    "records_count": 330,
+    "days": 14,
+    "clinical_scenario": "Senior Telecare Resident with Severe Frailty, High Fatigue & Fall Risk"
+  },
+  {
+    "patient_id": "PT-04-COPD",
+    "patient_name": "Arthur Kowalski",
+    "filename": "patient_04_copd_respiratory_distress.csv",
+    "records_count": 332,
+    "days": 14,
+    "clinical_scenario": "COPD Stage III with Day 7 Acute Respiratory Exacerbation"
+  },
+  {
+    "patient_id": "PT-05-ACTIVE",
+    "patient_name": "David Miller",
+    "filename": "patient_05_healthy_active_recovery.csv",
+    "records_count": 334,
+    "days": 14,
+    "clinical_scenario": "Athletic Knee Meniscectomy with Optimal Physiological Adaptation"
+  }
+]

@@ -1,0 +1,11 @@
+participant_id,hr_high_bpm,hr_low_bpm,spo2_low_pct,respiratory_rate_high_bpm,skin_temp_deviation_high_c,activity_drop_pct_7d,device_offline_minutes,threshold_source
+P001,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P002,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P003,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P004,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P005,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P006,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P007,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P008,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P009,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval
+P010,110,45,92,24,1.0,35,30,POC configurable example; requires clinician/programme approval

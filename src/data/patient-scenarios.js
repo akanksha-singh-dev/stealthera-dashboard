@@ -45,6 +45,14 @@ export function getPatientScenarios() {
         'DAILY_STEPS': dates.map((t, i) => ({
           timestamp: t,
           value: i < 6 ? 1200 + i * 350 : Math.max(400, 3100 - (i - 5) * 600) // Steps dropped
+        })),
+        'STRESS_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: i < 6 ? 28 + (i % 4) * 2 : 45 + Math.round((i - 5) * 8.5) // Infection stress flare 28 -> 88
+        })),
+        'FATIGUE_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: i < 6 ? 22 + (i % 3) * 3 : 40 + Math.round((i - 5) * 7.0) // Post-op fatigue accumulation 22 -> 75
         }))
       }
     },
@@ -79,6 +87,14 @@ export function getPatientScenarios() {
         'DAILY_STEPS': dates.map((t, i) => ({
           timestamp: t,
           value: 1500 + (i % 3) * 100
+        })),
+        'STRESS_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: 48 + (i % 5) * 2
+        })),
+        'FATIGUE_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: 52 + (i % 4) * 3
         }))
       }
     },
@@ -113,6 +129,14 @@ export function getPatientScenarios() {
         'DAILY_STEPS': dates.map((t, i) => ({
           timestamp: t,
           value: i < 7 ? 2400 : Math.max(600, 2400 - (i - 6) * 300)
+        })),
+        'STRESS_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: i < 7 ? 35 + (i % 3) * 2 : 42 + (i - 6) * 6 // Decompensation autonomic stress spike to 78
+        })),
+        'FATIGUE_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: i < 7 ? 32 + (i % 3) * 2 : 45 + (i - 6) * 7 // Exhaustion spike to 87
         }))
       }
     },
@@ -143,6 +167,14 @@ export function getPatientScenarios() {
         'DAILY_STEPS': dates.map((t, i) => ({
           timestamp: t,
           value: 3000 + i * 400
+        })),
+        'STRESS_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: i === 13 ? 72 : 30 + (i % 4) * 2 // PT session physiological exertion stress
+        })),
+        'FATIGUE_SCORE': dates.map((t, i) => ({
+          timestamp: t,
+          value: i === 13 ? 65 : 25 + (i % 3) * 3
         }))
       }
     }

@@ -1,0 +1,331 @@
+timestamp,patient_id,patient_name,post_op_day,resting_hr,temperature,hrv,spo2,stress_score,fatigue_score,daily_steps,device_model,wearing_state,notes
+2026-10-09T23:59:48Z,PT-03-FRAILTY,Evelyn Vance,1,69.9,36.03,23.8,94.3,34.3,53.9,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T01:00:11Z,PT-03-FRAILTY,Evelyn Vance,1,66.4,36.14,25.9,94.0,31.9,52.8,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T02:00:12Z,PT-03-FRAILTY,Evelyn Vance,1,69.3,36.27,26.5,93.8,33.3,55.0,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T03:00:03Z,PT-03-FRAILTY,Evelyn Vance,1,67.1,36.26,24.0,94.2,34.1,56.8,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T04:00:00Z,PT-03-FRAILTY,Evelyn Vance,1,69.1,36.27,23.8,93.5,38.5,56.7,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T04:59:58Z,PT-03-FRAILTY,Evelyn Vance,1,71.3,36.2,24.9,94.2,32.8,57.3,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T05:59:53Z,PT-03-FRAILTY,Evelyn Vance,1,71.6,36.27,21.4,94.2,44.0,60.6,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T07:00:04Z,PT-03-FRAILTY,Evelyn Vance,1,72.9,36.51,21.6,94.0,37.7,59.3,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T08:00:03Z,PT-03-FRAILTY,Evelyn Vance,1,74.3,36.49,18.5,94.6,41.8,62.1,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T09:00:08Z,PT-03-FRAILTY,Evelyn Vance,1,75.7,36.53,19.8,94.2,44.0,62.3,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T09:59:58Z,PT-03-FRAILTY,Evelyn Vance,1,72.9,36.66,16.9,93.9,45.3,61.2,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T11:00:13Z,PT-03-FRAILTY,Evelyn Vance,1,77.9,36.58,20.2,94.0,43.8,63.9,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T11:59:50Z,PT-03-FRAILTY,Evelyn Vance,1,76.7,36.65,22.6,94.1,48.1,58.4,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T12:59:52Z,PT-03-FRAILTY,Evelyn Vance,1,,24.51,,,,,1500,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-10T14:00:09Z,PT-03-FRAILTY,Evelyn Vance,1,,23.63,,,,,1500,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-10T14:59:51Z,PT-03-FRAILTY,Evelyn Vance,1,75.3,36.64,17.7,94.4,44.1,59.8,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T16:00:08Z,PT-03-FRAILTY,Evelyn Vance,1,73.3,36.42,22.3,94.1,47.1,62.0,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T16:59:56Z,PT-03-FRAILTY,Evelyn Vance,1,99.9,36.44,21.5,94.1,55.2,61.3,1500,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+28.8 bpm) during daytime physical movement.
+2026-10-10T18:00:10Z,PT-03-FRAILTY,Evelyn Vance,1,70.9,36.43,21.7,94.2,43.4,61.1,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T18:59:54Z,PT-03-FRAILTY,Evelyn Vance,1,69.9,36.42,23.8,94.3,38.2,53.3,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T20:00:11Z,PT-03-FRAILTY,Evelyn Vance,1,,23.35,,,,,1500,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-10T21:00:02Z,PT-03-FRAILTY,Evelyn Vance,1,,24.26,,,,,1500,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-10T21:59:54Z,PT-03-FRAILTY,Evelyn Vance,1,66.3,36.06,23.6,93.9,34.5,56.8,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-10T22:59:52Z,PT-03-FRAILTY,Evelyn Vance,1,67.2,36.16,24.1,94.5,32.1,56.1,1500,BP100CH-PRO,ON_WRIST_NORMAL,Day 1: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T00:00:02Z,PT-03-FRAILTY,Evelyn Vance,2,69.3,36.2,20.7,94.1,37.2,60.3,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T00:59:56Z,PT-03-FRAILTY,Evelyn Vance,2,65.5,36.15,23.7,94.5,32.9,59.3,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T02:00:10Z,PT-03-FRAILTY,Evelyn Vance,2,66.2,36.23,24.9,93.4,35.2,59.5,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T02:59:54Z,PT-03-FRAILTY,Evelyn Vance,2,70.5,36.21,22.5,93.9,36.9,60.3,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T03:59:49Z,PT-03-FRAILTY,Evelyn Vance,2,71.8,36.38,25.6,93.7,36.4,59.7,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T04:59:54Z,PT-03-FRAILTY,Evelyn Vance,2,71.4,36.25,23.6,93.9,37.3,58.3,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T05:59:51Z,PT-03-FRAILTY,Evelyn Vance,2,72.5,36.34,23.6,94.2,42.4,61.3,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T07:00:11Z,PT-03-FRAILTY,Evelyn Vance,2,74.6,36.48,20.8,94.4,46.1,61.1,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T08:00:13Z,PT-03-FRAILTY,Evelyn Vance,2,76.5,36.54,20.9,94.0,40.5,62.7,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T08:59:54Z,PT-03-FRAILTY,Evelyn Vance,2,74.1,36.49,18.5,94.0,48.1,61.0,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T10:00:13Z,PT-03-FRAILTY,Evelyn Vance,2,77.7,36.5,20.1,94.5,46.5,64.8,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T11:00:11Z,PT-03-FRAILTY,Evelyn Vance,2,75.2,36.71,18.3,94.3,46.1,62.2,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T12:00:08Z,PT-03-FRAILTY,Evelyn Vance,2,75.6,36.6,17.4,93.7,46.7,65.8,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T12:59:49Z,PT-03-FRAILTY,Evelyn Vance,2,,24.24,,,,,1405,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-11T14:00:07Z,PT-03-FRAILTY,Evelyn Vance,2,,24.32,,,,,1405,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-11T14:59:51Z,PT-03-FRAILTY,Evelyn Vance,2,104.0,36.52,17.5,93.8,59.9,65.5,1405,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+29.5 bpm) during daytime physical movement.
+2026-10-11T15:59:49Z,PT-03-FRAILTY,Evelyn Vance,2,76.6,36.57,24.4,94.2,46.4,64.5,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T16:59:57Z,PT-03-FRAILTY,Evelyn Vance,2,96.2,36.49,17.7,93.8,56.8,57.4,1405,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+22.6 bpm) during daytime physical movement.
+2026-10-11T18:00:13Z,PT-03-FRAILTY,Evelyn Vance,2,73.4,36.6,20.2,94.0,39.2,58.9,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T19:00:03Z,PT-03-FRAILTY,Evelyn Vance,2,69.9,36.32,23.6,93.8,40.9,61.3,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T20:00:05Z,PT-03-FRAILTY,Evelyn Vance,2,,23.35,,,,,1405,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-11T21:00:03Z,PT-03-FRAILTY,Evelyn Vance,2,,23.39,,,,,1405,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-11T21:59:51Z,PT-03-FRAILTY,Evelyn Vance,2,69.0,36.29,23.1,94.3,41.4,59.2,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-11T22:59:56Z,PT-03-FRAILTY,Evelyn Vance,2,68.9,36.18,27.3,94.1,33.8,61.9,1405,BP100CH-PRO,ON_WRIST_NORMAL,Day 2: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T00:00:06Z,PT-03-FRAILTY,Evelyn Vance,3,67.5,36.29,23.7,94.2,35.4,57.6,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T00:59:56Z,PT-03-FRAILTY,Evelyn Vance,3,67.3,36.29,24.4,94.4,33.5,59.4,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T01:59:48Z,PT-03-FRAILTY,Evelyn Vance,3,67.4,36.21,25.2,94.2,38.8,59.1,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T02:59:53Z,PT-03-FRAILTY,Evelyn Vance,3,69.0,36.24,26.4,94.1,38.4,62.0,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T03:59:50Z,PT-03-FRAILTY,Evelyn Vance,3,69.7,36.24,23.0,94.1,39.1,58.7,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T05:00:07Z,PT-03-FRAILTY,Evelyn Vance,3,69.4,36.44,24.2,94.9,41.4,64.3,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T06:00:05Z,PT-03-FRAILTY,Evelyn Vance,3,72.8,36.46,19.8,93.8,37.1,65.8,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T06:59:54Z,PT-03-FRAILTY,Evelyn Vance,3,72.2,36.43,24.1,93.8,43.2,69.2,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T07:59:59Z,PT-03-FRAILTY,Evelyn Vance,3,74.2,36.41,21.3,93.9,44.4,62.2,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T08:59:57Z,PT-03-FRAILTY,Evelyn Vance,3,78.3,36.58,17.5,93.6,50.1,65.8,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T10:00:12Z,PT-03-FRAILTY,Evelyn Vance,3,78.0,36.53,21.4,94.2,50.5,68.1,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T10:59:52Z,PT-03-FRAILTY,Evelyn Vance,3,75.0,36.54,17.5,94.1,46.4,67.6,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T11:59:59Z,PT-03-FRAILTY,Evelyn Vance,3,77.5,36.54,17.9,94.4,50.3,66.5,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T12:59:55Z,PT-03-FRAILTY,Evelyn Vance,3,,23.83,,,,,1310,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-12T14:00:00Z,PT-03-FRAILTY,Evelyn Vance,3,,23.92,,,,,1310,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-12T15:00:06Z,PT-03-FRAILTY,Evelyn Vance,3,75.6,36.54,17.2,93.4,48.5,67.5,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T15:59:48Z,PT-03-FRAILTY,Evelyn Vance,3,75.5,36.51,19.8,94.4,47.0,66.2,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T17:00:11Z,PT-03-FRAILTY,Evelyn Vance,3,73.4,36.46,19.9,94.0,44.4,66.5,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T18:00:13Z,PT-03-FRAILTY,Evelyn Vance,3,70.0,36.44,19.1,94.2,43.2,61.7,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T19:00:08Z,PT-03-FRAILTY,Evelyn Vance,3,72.9,36.33,22.5,94.4,39.1,62.8,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T20:00:07Z,PT-03-FRAILTY,Evelyn Vance,3,,23.61,,,,,1310,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-12T21:00:12Z,PT-03-FRAILTY,Evelyn Vance,3,,24.35,,,,,1310,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-12T21:59:50Z,PT-03-FRAILTY,Evelyn Vance,3,71.7,36.4,24.5,94.5,39.9,61.0,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-12T23:00:02Z,PT-03-FRAILTY,Evelyn Vance,3,69.3,36.2,28.9,94.0,39.2,60.5,1310,BP100CH-PRO,ON_WRIST_NORMAL,Day 3: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T00:00:12Z,PT-03-FRAILTY,Evelyn Vance,4,66.9,36.16,26.9,94.3,37.6,65.8,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T00:59:51Z,PT-03-FRAILTY,Evelyn Vance,4,66.6,36.04,25.8,93.8,39.5,62.0,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T02:00:09Z,PT-03-FRAILTY,Evelyn Vance,4,68.5,36.26,25.6,94.4,37.6,63.4,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T03:00:06Z,PT-03-FRAILTY,Evelyn Vance,4,70.1,36.22,22.8,94.0,39.7,65.2,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T04:00:09Z,PT-03-FRAILTY,Evelyn Vance,4,69.2,36.4,25.7,94.0,40.2,63.1,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T04:59:50Z,PT-03-FRAILTY,Evelyn Vance,4,72.3,36.43,19.3,94.4,35.9,70.6,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T06:00:02Z,PT-03-FRAILTY,Evelyn Vance,4,70.8,36.4,20.3,94.1,43.6,63.9,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T07:00:06Z,PT-03-FRAILTY,Evelyn Vance,4,74.3,36.57,19.8,93.8,46.0,66.8,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T07:59:59Z,PT-03-FRAILTY,Evelyn Vance,4,75.7,36.45,18.9,93.5,49.2,72.7,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T09:00:13Z,PT-03-FRAILTY,Evelyn Vance,4,78.2,36.49,20.1,93.8,40.0,69.8,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T09:59:51Z,PT-03-FRAILTY,Evelyn Vance,4,78.2,36.63,18.9,93.9,47.9,70.4,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T11:00:13Z,PT-03-FRAILTY,Evelyn Vance,4,75.0,36.65,19.8,94.2,46.5,71.7,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T11:59:56Z,PT-03-FRAILTY,Evelyn Vance,4,77.2,36.61,20.2,94.3,50.4,72.3,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T13:00:09Z,PT-03-FRAILTY,Evelyn Vance,4,,23.21,,,,,1215,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-13T13:59:56Z,PT-03-FRAILTY,Evelyn Vance,4,,24.25,,,,,1215,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-13T14:59:55Z,PT-03-FRAILTY,Evelyn Vance,4,75.6,36.44,19.0,93.8,51.1,65.2,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T17:00:03Z,PT-03-FRAILTY,Evelyn Vance,4,75.4,36.46,22.0,93.5,46.3,68.3,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T18:00:09Z,PT-03-FRAILTY,Evelyn Vance,4,75.8,36.51,23.0,94.0,47.5,67.2,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T18:59:52Z,PT-03-FRAILTY,Evelyn Vance,4,71.0,36.4,21.3,94.0,40.2,66.6,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T20:00:00Z,PT-03-FRAILTY,Evelyn Vance,4,,24.4,,,,,1215,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-13T20:59:48Z,PT-03-FRAILTY,Evelyn Vance,4,,24.34,,,,,1215,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-13T22:00:00Z,PT-03-FRAILTY,Evelyn Vance,4,66.1,36.22,24.4,95.0,38.6,62.9,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T23:00:09Z,PT-03-FRAILTY,Evelyn Vance,4,66.9,36.18,26.7,94.1,37.3,63.0,1215,BP100CH-PRO,ON_WRIST_NORMAL,Day 4: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-13T23:59:57Z,PT-03-FRAILTY,Evelyn Vance,5,68.6,36.11,26.5,94.4,37.4,67.6,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T01:00:14Z,PT-03-FRAILTY,Evelyn Vance,5,67.8,36.19,25.5,93.8,38.5,66.9,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T02:00:06Z,PT-03-FRAILTY,Evelyn Vance,5,70.8,36.3,23.7,93.7,38.9,68.6,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T03:00:08Z,PT-03-FRAILTY,Evelyn Vance,5,68.3,36.29,25.6,94.2,44.2,70.2,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T04:00:06Z,PT-03-FRAILTY,Evelyn Vance,5,71.6,36.3,23.5,94.6,38.4,66.5,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T05:00:04Z,PT-03-FRAILTY,Evelyn Vance,5,72.5,36.53,20.1,93.5,42.6,67.2,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T05:59:57Z,PT-03-FRAILTY,Evelyn Vance,5,71.1,36.45,21.9,94.3,45.3,70.9,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T07:00:09Z,PT-03-FRAILTY,Evelyn Vance,5,71.4,36.58,19.6,94.2,46.4,73.3,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T08:00:02Z,PT-03-FRAILTY,Evelyn Vance,5,75.5,36.64,16.2,93.9,46.6,70.0,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T08:59:58Z,PT-03-FRAILTY,Evelyn Vance,5,76.6,36.49,23.1,94.3,49.5,74.8,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T10:00:07Z,PT-03-FRAILTY,Evelyn Vance,5,78.3,36.67,17.3,94.0,47.6,73.6,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T10:59:50Z,PT-03-FRAILTY,Evelyn Vance,5,102.1,36.76,21.0,93.2,67.7,72.5,1120,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+27.2 bpm) during daytime physical movement.
+2026-10-14T11:59:52Z,PT-03-FRAILTY,Evelyn Vance,5,79.3,36.63,20.8,94.8,50.2,73.2,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T12:59:51Z,PT-03-FRAILTY,Evelyn Vance,5,,24.07,,,,,1120,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-14T13:59:53Z,PT-03-FRAILTY,Evelyn Vance,5,,23.81,,,,,1120,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-14T15:00:09Z,PT-03-FRAILTY,Evelyn Vance,5,74.3,36.53,20.1,93.4,48.6,71.9,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T16:00:05Z,PT-03-FRAILTY,Evelyn Vance,5,76.5,36.6,18.3,93.6,51.0,70.5,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T16:59:56Z,PT-03-FRAILTY,Evelyn Vance,5,75.2,36.4,21.2,93.5,46.2,70.9,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T18:00:00Z,PT-03-FRAILTY,Evelyn Vance,5,101.3,36.31,17.9,93.2,59.8,70.9,1120,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+28.9 bpm) during daytime physical movement.
+2026-10-14T18:59:48Z,PT-03-FRAILTY,Evelyn Vance,5,70.5,36.44,22.8,94.4,40.7,68.1,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T20:00:14Z,PT-03-FRAILTY,Evelyn Vance,5,,24.23,,,,,1120,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-14T21:00:03Z,PT-03-FRAILTY,Evelyn Vance,5,,24.22,,,,,1120,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-14T22:00:07Z,PT-03-FRAILTY,Evelyn Vance,5,67.8,36.15,25.4,93.7,41.8,68.9,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-14T23:00:04Z,PT-03-FRAILTY,Evelyn Vance,5,70.6,36.26,23.2,93.7,39.9,67.5,1120,BP100CH-PRO,ON_WRIST_NORMAL,Day 5: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T00:00:00Z,PT-03-FRAILTY,Evelyn Vance,6,67.7,36.14,22.9,93.6,41.7,68.0,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T01:00:04Z,PT-03-FRAILTY,Evelyn Vance,6,67.9,36.12,26.3,94.3,40.3,68.8,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T01:59:49Z,PT-03-FRAILTY,Evelyn Vance,6,68.1,36.2,24.7,93.7,43.0,68.5,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T02:59:52Z,PT-03-FRAILTY,Evelyn Vance,6,71.0,36.17,27.4,94.0,43.4,67.6,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T04:00:08Z,PT-03-FRAILTY,Evelyn Vance,6,70.1,36.32,22.9,94.7,45.0,74.6,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T05:00:10Z,PT-03-FRAILTY,Evelyn Vance,6,72.7,36.3,22.9,93.4,43.8,73.6,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T05:59:58Z,PT-03-FRAILTY,Evelyn Vance,6,73.1,36.41,21.7,93.7,47.3,71.4,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T07:00:03Z,PT-03-FRAILTY,Evelyn Vance,6,74.5,36.45,21.2,93.8,47.8,74.4,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T08:00:02Z,PT-03-FRAILTY,Evelyn Vance,6,77.9,36.44,20.0,93.9,46.9,73.1,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T09:00:06Z,PT-03-FRAILTY,Evelyn Vance,6,106.1,36.6,20.2,93.8,65.9,82.2,1025,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+30.4 bpm) during daytime physical movement.
+2026-10-15T10:00:06Z,PT-03-FRAILTY,Evelyn Vance,6,77.3,36.6,19.5,94.1,51.1,78.4,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T10:59:59Z,PT-03-FRAILTY,Evelyn Vance,6,80.9,36.7,16.9,94.1,54.5,78.4,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T11:59:52Z,PT-03-FRAILTY,Evelyn Vance,6,79.0,36.7,19.4,93.9,52.5,76.1,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T13:00:11Z,PT-03-FRAILTY,Evelyn Vance,6,,23.81,,,,,1025,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-15T14:00:02Z,PT-03-FRAILTY,Evelyn Vance,6,,24.23,,,,,1025,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-15T14:59:49Z,PT-03-FRAILTY,Evelyn Vance,6,79.4,36.49,18.6,93.5,50.1,73.8,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T16:00:00Z,PT-03-FRAILTY,Evelyn Vance,6,106.0,36.49,21.9,93.5,66.3,75.0,1025,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+31.9 bpm) during daytime physical movement.
+2026-10-15T16:59:59Z,PT-03-FRAILTY,Evelyn Vance,6,71.9,36.44,20.6,93.8,45.6,72.5,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T18:00:03Z,PT-03-FRAILTY,Evelyn Vance,6,103.7,36.5,24.7,94.0,64.2,74.8,1025,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+30.9 bpm) during daytime physical movement.
+2026-10-15T18:59:57Z,PT-03-FRAILTY,Evelyn Vance,6,75.4,36.49,22.3,93.8,43.5,69.6,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T19:59:52Z,PT-03-FRAILTY,Evelyn Vance,6,,23.26,,,,,1025,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-15T21:00:05Z,PT-03-FRAILTY,Evelyn Vance,6,,23.32,,,,,1025,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-15T22:00:11Z,PT-03-FRAILTY,Evelyn Vance,6,66.1,36.12,26.1,93.9,41.6,69.2,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-15T22:59:59Z,PT-03-FRAILTY,Evelyn Vance,6,67.2,36.27,26.9,93.3,43.2,68.2,1025,BP100CH-PRO,ON_WRIST_NORMAL,Day 6: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T00:00:07Z,PT-03-FRAILTY,Evelyn Vance,7,65.0,36.17,25.4,94.4,44.4,71.5,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T01:00:11Z,PT-03-FRAILTY,Evelyn Vance,7,67.6,36.13,19.4,93.4,40.7,73.3,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T02:00:11Z,PT-03-FRAILTY,Evelyn Vance,7,68.4,36.26,25.8,93.8,43.0,72.4,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T03:00:11Z,PT-03-FRAILTY,Evelyn Vance,7,71.7,36.16,20.2,93.7,44.3,70.4,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T03:59:54Z,PT-03-FRAILTY,Evelyn Vance,7,70.3,36.27,24.1,93.6,46.1,74.0,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T04:59:59Z,PT-03-FRAILTY,Evelyn Vance,7,71.1,36.25,25.3,93.3,45.0,74.8,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T05:59:57Z,PT-03-FRAILTY,Evelyn Vance,7,74.7,36.42,23.7,94.4,47.1,75.0,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T07:00:11Z,PT-03-FRAILTY,Evelyn Vance,7,73.4,36.47,19.6,93.4,50.2,76.3,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T07:59:48Z,PT-03-FRAILTY,Evelyn Vance,7,77.5,36.52,22.6,93.6,50.6,79.8,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T08:59:50Z,PT-03-FRAILTY,Evelyn Vance,7,77.6,36.58,23.3,93.7,54.0,78.0,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T10:00:12Z,PT-03-FRAILTY,Evelyn Vance,7,78.5,36.65,17.4,94.2,55.9,79.2,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T12:00:01Z,PT-03-FRAILTY,Evelyn Vance,7,78.3,36.58,23.2,93.5,55.1,80.1,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T12:59:54Z,PT-03-FRAILTY,Evelyn Vance,7,,24.14,,,,,930,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-16T13:59:49Z,PT-03-FRAILTY,Evelyn Vance,7,,24.17,,,,,930,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-16T14:59:50Z,PT-03-FRAILTY,Evelyn Vance,7,76.1,36.51,18.0,94.4,52.2,76.9,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T15:59:57Z,PT-03-FRAILTY,Evelyn Vance,7,77.5,36.49,22.2,94.0,50.3,79.1,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T17:00:05Z,PT-03-FRAILTY,Evelyn Vance,7,76.3,36.45,22.2,94.0,44.7,76.1,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T17:59:48Z,PT-03-FRAILTY,Evelyn Vance,7,71.4,36.43,19.5,93.8,43.6,76.8,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T19:00:05Z,PT-03-FRAILTY,Evelyn Vance,7,71.9,36.37,23.5,93.8,47.8,75.3,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T19:59:50Z,PT-03-FRAILTY,Evelyn Vance,7,,24.57,,,,,930,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-16T20:59:51Z,PT-03-FRAILTY,Evelyn Vance,7,,24.42,,,,,930,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-16T22:00:00Z,PT-03-FRAILTY,Evelyn Vance,7,67.8,36.18,23.0,94.0,42.4,70.4,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T23:00:00Z,PT-03-FRAILTY,Evelyn Vance,7,67.3,36.21,27.0,93.7,43.3,69.3,930,BP100CH-PRO,ON_WRIST_NORMAL,Day 7: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-16T23:59:54Z,PT-03-FRAILTY,Evelyn Vance,8,65.3,36.15,29.2,93.6,43.7,74.6,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T01:00:09Z,PT-03-FRAILTY,Evelyn Vance,8,67.9,36.21,26.9,93.9,40.6,73.1,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T01:59:50Z,PT-03-FRAILTY,Evelyn Vance,8,70.7,36.25,23.5,93.5,40.8,76.4,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T02:59:48Z,PT-03-FRAILTY,Evelyn Vance,8,66.0,36.31,23.5,93.7,45.1,79.6,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T04:00:01Z,PT-03-FRAILTY,Evelyn Vance,8,72.2,36.28,25.5,93.8,44.7,76.2,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T05:00:10Z,PT-03-FRAILTY,Evelyn Vance,8,71.3,36.47,21.4,93.4,47.8,77.0,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T06:00:11Z,PT-03-FRAILTY,Evelyn Vance,8,75.2,36.42,22.5,93.6,50.1,81.1,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T06:59:49Z,PT-03-FRAILTY,Evelyn Vance,8,73.4,36.53,22.4,93.9,53.2,81.5,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T08:00:08Z,PT-03-FRAILTY,Evelyn Vance,8,76.0,36.44,21.5,93.4,56.2,76.5,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T08:59:48Z,PT-03-FRAILTY,Evelyn Vance,8,76.6,36.49,20.9,93.0,52.2,82.3,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T09:59:56Z,PT-03-FRAILTY,Evelyn Vance,8,79.2,36.55,19.8,93.2,53.2,82.9,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T11:00:11Z,PT-03-FRAILTY,Evelyn Vance,8,77.1,36.6,21.5,93.5,56.5,80.6,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T11:59:59Z,PT-03-FRAILTY,Evelyn Vance,8,111.5,36.55,19.2,93.5,71.9,84.8,835,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+32.3 bpm) during daytime physical movement.
+2026-10-17T12:59:52Z,PT-03-FRAILTY,Evelyn Vance,8,,24.46,,,,,835,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-17T13:59:48Z,PT-03-FRAILTY,Evelyn Vance,8,,24.22,,,,,835,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-17T15:00:10Z,PT-03-FRAILTY,Evelyn Vance,8,79.4,36.59,15.6,93.8,57.4,83.7,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T16:00:11Z,PT-03-FRAILTY,Evelyn Vance,8,78.2,36.45,18.6,93.9,54.8,83.3,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T16:59:58Z,PT-03-FRAILTY,Evelyn Vance,8,75.0,36.42,22.4,94.5,51.1,79.5,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T19:00:03Z,PT-03-FRAILTY,Evelyn Vance,8,75.6,36.32,24.2,94.3,55.5,77.9,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T19:59:49Z,PT-03-FRAILTY,Evelyn Vance,8,,24.45,,,,,835,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-17T21:00:06Z,PT-03-FRAILTY,Evelyn Vance,8,,23.22,,,,,835,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-17T21:59:51Z,PT-03-FRAILTY,Evelyn Vance,8,73.2,36.15,23.4,94.8,51.0,75.2,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-17T22:59:54Z,PT-03-FRAILTY,Evelyn Vance,8,64.5,36.25,26.8,94.0,45.4,72.6,835,BP100CH-PRO,ON_WRIST_NORMAL,Day 8: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T00:00:09Z,PT-03-FRAILTY,Evelyn Vance,9,68.8,36.18,24.1,94.4,50.0,79.0,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T00:59:52Z,PT-03-FRAILTY,Evelyn Vance,9,66.1,36.26,25.7,93.6,44.1,76.8,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T02:00:06Z,PT-03-FRAILTY,Evelyn Vance,9,70.6,36.25,25.9,93.8,46.1,81.5,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T02:59:48Z,PT-03-FRAILTY,Evelyn Vance,9,70.0,36.16,22.5,94.1,46.4,80.8,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T03:59:54Z,PT-03-FRAILTY,Evelyn Vance,9,70.7,36.27,28.1,93.8,46.7,84.2,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T04:59:54Z,PT-03-FRAILTY,Evelyn Vance,9,74.1,36.25,23.2,93.9,49.0,84.8,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T06:00:07Z,PT-03-FRAILTY,Evelyn Vance,9,73.9,36.44,22.1,93.3,51.0,81.9,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T07:00:08Z,PT-03-FRAILTY,Evelyn Vance,9,75.5,36.46,23.4,94.2,55.3,83.4,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T08:00:11Z,PT-03-FRAILTY,Evelyn Vance,9,76.6,36.52,20.9,93.6,49.1,85.3,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T09:00:02Z,PT-03-FRAILTY,Evelyn Vance,9,75.6,36.55,21.3,93.6,54.9,84.3,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T09:59:57Z,PT-03-FRAILTY,Evelyn Vance,9,79.2,36.64,21.4,93.7,59.7,83.9,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T11:00:08Z,PT-03-FRAILTY,Evelyn Vance,9,78.3,36.66,16.9,93.8,56.2,86.4,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T12:00:14Z,PT-03-FRAILTY,Evelyn Vance,9,76.7,36.58,20.4,93.8,53.3,86.4,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T13:00:14Z,PT-03-FRAILTY,Evelyn Vance,9,,24.02,,,,,740,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-18T13:59:53Z,PT-03-FRAILTY,Evelyn Vance,9,,24.05,,,,,740,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-18T15:00:05Z,PT-03-FRAILTY,Evelyn Vance,9,80.0,36.86,18.4,94.0,58.3,80.3,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T15:59:48Z,PT-03-FRAILTY,Evelyn Vance,9,75.0,36.45,20.2,93.4,56.3,83.1,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T16:59:56Z,PT-03-FRAILTY,Evelyn Vance,9,77.0,36.46,19.3,93.9,51.8,83.3,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T18:00:02Z,PT-03-FRAILTY,Evelyn Vance,9,74.3,36.43,22.9,94.1,54.0,80.0,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T18:59:51Z,PT-03-FRAILTY,Evelyn Vance,9,71.7,36.44,25.0,94.0,43.9,82.1,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T19:59:49Z,PT-03-FRAILTY,Evelyn Vance,9,,23.63,,,,,740,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-18T20:59:59Z,PT-03-FRAILTY,Evelyn Vance,9,,23.79,,,,,740,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-18T22:00:08Z,PT-03-FRAILTY,Evelyn Vance,9,69.2,36.29,26.6,94.0,44.5,80.3,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T22:59:54Z,PT-03-FRAILTY,Evelyn Vance,9,68.3,36.12,27.7,94.1,43.1,80.5,740,BP100CH-PRO,ON_WRIST_NORMAL,Day 9: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-18T23:59:51Z,PT-03-FRAILTY,Evelyn Vance,10,70.3,36.15,23.2,94.1,44.5,78.8,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T00:59:48Z,PT-03-FRAILTY,Evelyn Vance,10,70.4,36.22,25.8,93.6,46.9,81.0,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T03:00:10Z,PT-03-FRAILTY,Evelyn Vance,10,70.5,36.34,25.5,93.7,44.8,79.2,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T04:00:09Z,PT-03-FRAILTY,Evelyn Vance,10,71.5,36.38,24.3,93.3,48.6,84.3,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T04:59:51Z,PT-03-FRAILTY,Evelyn Vance,10,72.2,36.31,25.1,94.3,50.9,82.2,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T05:59:56Z,PT-03-FRAILTY,Evelyn Vance,10,73.8,36.55,25.0,93.8,53.9,85.6,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T06:59:51Z,PT-03-FRAILTY,Evelyn Vance,10,74.8,36.46,20.9,93.4,50.0,87.8,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T08:00:03Z,PT-03-FRAILTY,Evelyn Vance,10,75.4,36.52,20.3,94.3,55.2,85.1,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T09:00:14Z,PT-03-FRAILTY,Evelyn Vance,10,76.3,36.47,19.7,93.8,56.6,87.5,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T10:00:14Z,PT-03-FRAILTY,Evelyn Vance,10,107.2,36.66,20.2,93.5,70.7,89.9,645,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+29.2 bpm) during daytime physical movement.
+2026-10-19T10:59:52Z,PT-03-FRAILTY,Evelyn Vance,10,81.7,36.57,17.4,94.2,53.0,89.3,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T12:00:11Z,PT-03-FRAILTY,Evelyn Vance,10,79.1,36.53,19.1,94.3,62.6,88.2,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T13:00:08Z,PT-03-FRAILTY,Evelyn Vance,10,,24.11,,,,,645,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-19T14:00:14Z,PT-03-FRAILTY,Evelyn Vance,10,,24.11,,,,,645,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-19T14:59:49Z,PT-03-FRAILTY,Evelyn Vance,10,77.9,36.45,19.8,93.6,58.2,89.7,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T15:59:58Z,PT-03-FRAILTY,Evelyn Vance,10,75.9,36.45,19.7,94.4,55.4,88.3,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T17:00:10Z,PT-03-FRAILTY,Evelyn Vance,10,74.8,36.53,22.9,93.8,56.1,90.3,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T18:00:14Z,PT-03-FRAILTY,Evelyn Vance,10,72.1,36.44,19.2,93.6,56.9,88.4,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T18:59:56Z,PT-03-FRAILTY,Evelyn Vance,10,70.7,36.22,23.8,93.8,49.1,83.7,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T19:59:53Z,PT-03-FRAILTY,Evelyn Vance,10,,23.82,,,,,645,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-19T21:00:00Z,PT-03-FRAILTY,Evelyn Vance,10,,24.52,,,,,645,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-19T21:59:48Z,PT-03-FRAILTY,Evelyn Vance,10,69.1,36.23,20.3,94.1,47.9,81.3,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T23:00:01Z,PT-03-FRAILTY,Evelyn Vance,10,65.2,36.21,28.0,93.7,48.2,81.3,645,BP100CH-PRO,ON_WRIST_NORMAL,Day 10: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-19T23:59:48Z,PT-03-FRAILTY,Evelyn Vance,11,67.7,36.14,27.1,94.0,47.1,85.4,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T01:00:04Z,PT-03-FRAILTY,Evelyn Vance,11,65.4,36.25,27.3,93.5,45.8,81.2,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T01:59:54Z,PT-03-FRAILTY,Evelyn Vance,11,70.2,36.21,26.1,93.5,52.7,82.1,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T02:59:58Z,PT-03-FRAILTY,Evelyn Vance,11,73.7,36.35,26.7,93.5,50.4,85.1,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T03:59:48Z,PT-03-FRAILTY,Evelyn Vance,11,71.2,36.26,25.0,93.3,50.0,85.1,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T05:00:07Z,PT-03-FRAILTY,Evelyn Vance,11,74.6,36.25,23.6,93.8,50.3,87.2,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T05:59:56Z,PT-03-FRAILTY,Evelyn Vance,11,74.9,36.39,22.9,93.8,51.3,87.7,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T06:59:57Z,PT-03-FRAILTY,Evelyn Vance,11,76.1,36.51,21.3,93.8,58.6,85.7,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T08:00:06Z,PT-03-FRAILTY,Evelyn Vance,11,79.2,36.49,19.5,94.2,55.3,90.9,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T08:59:57Z,PT-03-FRAILTY,Evelyn Vance,11,79.4,36.52,18.7,93.6,53.4,93.8,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T09:59:56Z,PT-03-FRAILTY,Evelyn Vance,11,80.8,36.59,17.1,94.3,59.8,91.1,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T11:00:05Z,PT-03-FRAILTY,Evelyn Vance,11,80.9,36.59,22.9,94.1,59.1,91.1,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T12:00:14Z,PT-03-FRAILTY,Evelyn Vance,11,78.1,36.55,21.3,94.3,58.9,94.4,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T13:00:13Z,PT-03-FRAILTY,Evelyn Vance,11,,24.41,,,,,550,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-20T13:59:48Z,PT-03-FRAILTY,Evelyn Vance,11,,23.33,,,,,550,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-20T15:00:05Z,PT-03-FRAILTY,Evelyn Vance,11,79.1,36.59,18.3,93.7,56.9,92.8,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T16:00:03Z,PT-03-FRAILTY,Evelyn Vance,11,75.7,36.61,20.2,93.8,60.6,93.3,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T17:00:09Z,PT-03-FRAILTY,Evelyn Vance,11,78.4,36.41,21.0,93.3,54.2,88.7,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T18:00:13Z,PT-03-FRAILTY,Evelyn Vance,11,77.3,36.35,25.7,93.4,54.3,88.0,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T18:59:58Z,PT-03-FRAILTY,Evelyn Vance,11,74.5,36.4,22.3,94.0,51.8,87.7,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T20:00:03Z,PT-03-FRAILTY,Evelyn Vance,11,,23.73,,,,,550,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-20T20:59:52Z,PT-03-FRAILTY,Evelyn Vance,11,,23.74,,,,,550,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-20T22:00:03Z,PT-03-FRAILTY,Evelyn Vance,11,70.9,36.29,27.5,93.0,47.0,84.8,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-20T23:00:12Z,PT-03-FRAILTY,Evelyn Vance,11,70.2,36.28,26.0,94.0,48.9,85.0,550,BP100CH-PRO,ON_WRIST_NORMAL,Day 11: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T00:00:09Z,PT-03-FRAILTY,Evelyn Vance,12,68.2,36.29,21.1,93.9,47.1,84.4,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T00:59:51Z,PT-03-FRAILTY,Evelyn Vance,12,71.7,36.17,22.5,93.7,48.6,86.8,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T01:59:52Z,PT-03-FRAILTY,Evelyn Vance,12,70.8,36.18,24.4,94.2,53.9,85.7,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T02:59:52Z,PT-03-FRAILTY,Evelyn Vance,12,71.6,36.3,25.6,93.5,47.2,85.2,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T03:59:57Z,PT-03-FRAILTY,Evelyn Vance,12,71.7,36.34,24.7,92.9,54.0,87.7,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T04:59:56Z,PT-03-FRAILTY,Evelyn Vance,12,70.0,36.36,21.6,94.0,49.4,90.0,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T05:59:57Z,PT-03-FRAILTY,Evelyn Vance,12,76.9,36.34,24.5,93.7,51.3,89.3,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T06:59:52Z,PT-03-FRAILTY,Evelyn Vance,12,74.6,36.42,22.1,93.5,59.2,90.2,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T08:00:12Z,PT-03-FRAILTY,Evelyn Vance,12,76.6,36.54,20.4,92.9,58.6,92.6,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T08:59:55Z,PT-03-FRAILTY,Evelyn Vance,12,80.1,36.64,18.0,93.8,58.9,91.9,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T10:00:12Z,PT-03-FRAILTY,Evelyn Vance,12,80.3,36.64,16.8,94.1,65.1,96.1,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T10:59:55Z,PT-03-FRAILTY,Evelyn Vance,12,80.0,36.69,18.7,94.3,62.3,95.6,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T12:00:06Z,PT-03-FRAILTY,Evelyn Vance,12,80.1,36.53,19.9,93.3,59.6,95.2,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T12:59:56Z,PT-03-FRAILTY,Evelyn Vance,12,,24.37,,,,,455,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-21T14:00:04Z,PT-03-FRAILTY,Evelyn Vance,12,,23.65,,,,,455,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-21T14:59:59Z,PT-03-FRAILTY,Evelyn Vance,12,77.5,36.5,19.5,94.9,55.2,96.5,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T16:00:07Z,PT-03-FRAILTY,Evelyn Vance,12,76.2,36.54,17.7,93.6,58.5,94.8,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T17:00:14Z,PT-03-FRAILTY,Evelyn Vance,12,96.8,36.54,19.2,93.9,74.3,88.8,455,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+23.8 bpm) during daytime physical movement.
+2026-10-21T18:00:07Z,PT-03-FRAILTY,Evelyn Vance,12,75.5,36.45,21.7,94.0,56.9,90.5,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T18:59:51Z,PT-03-FRAILTY,Evelyn Vance,12,74.0,36.25,19.0,93.7,49.1,93.0,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T19:59:55Z,PT-03-FRAILTY,Evelyn Vance,12,,24.14,,,,,455,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-21T20:59:59Z,PT-03-FRAILTY,Evelyn Vance,12,,23.48,,,,,455,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-21T21:59:50Z,PT-03-FRAILTY,Evelyn Vance,12,66.9,36.13,27.4,93.5,47.4,90.7,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-21T22:59:54Z,PT-03-FRAILTY,Evelyn Vance,12,69.7,36.13,27.4,93.8,48.5,85.0,455,BP100CH-PRO,ON_WRIST_NORMAL,Day 12: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T00:00:04Z,PT-03-FRAILTY,Evelyn Vance,13,71.1,36.02,26.4,93.7,49.1,90.4,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T01:00:03Z,PT-03-FRAILTY,Evelyn Vance,13,67.9,36.19,24.7,93.9,51.3,86.0,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T02:00:02Z,PT-03-FRAILTY,Evelyn Vance,13,70.1,36.2,25.9,93.9,52.4,89.4,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T03:00:14Z,PT-03-FRAILTY,Evelyn Vance,13,72.2,36.19,23.4,94.0,50.6,93.3,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T04:00:05Z,PT-03-FRAILTY,Evelyn Vance,13,72.3,36.39,23.1,93.3,51.3,89.8,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T04:59:50Z,PT-03-FRAILTY,Evelyn Vance,13,71.3,36.39,19.7,93.7,55.2,95.4,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T05:59:50Z,PT-03-FRAILTY,Evelyn Vance,13,75.2,36.38,16.4,93.3,55.8,96.1,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T07:00:01Z,PT-03-FRAILTY,Evelyn Vance,13,77.2,36.57,18.8,93.6,64.1,94.8,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T07:59:54Z,PT-03-FRAILTY,Evelyn Vance,13,77.4,36.58,23.4,93.9,60.0,97.6,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T09:00:10Z,PT-03-FRAILTY,Evelyn Vance,13,80.9,36.55,18.4,93.7,63.7,95.8,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T10:00:06Z,PT-03-FRAILTY,Evelyn Vance,13,79.2,36.69,18.7,93.4,60.1,95.2,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T11:00:07Z,PT-03-FRAILTY,Evelyn Vance,13,78.4,36.45,14.8,93.4,62.0,99.1,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T12:00:04Z,PT-03-FRAILTY,Evelyn Vance,13,105.3,36.66,15.3,94.0,80.2,96.5,360,BP100CH-PRO,MOTION_ARTIFACT_SPIKE,Transient optical PPG motion spike (+24.7 bpm) during daytime physical movement.
+2026-10-22T12:59:52Z,PT-03-FRAILTY,Evelyn Vance,13,,24.28,,,,,360,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-22T13:59:59Z,PT-03-FRAILTY,Evelyn Vance,13,,24.03,,,,,360,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-22T14:59:58Z,PT-03-FRAILTY,Evelyn Vance,13,77.4,36.56,21.0,93.4,63.7,95.2,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T15:59:57Z,PT-03-FRAILTY,Evelyn Vance,13,77.3,36.46,21.4,93.4,60.2,95.5,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T17:00:11Z,PT-03-FRAILTY,Evelyn Vance,13,76.3,36.57,20.3,93.6,58.5,96.8,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T18:00:11Z,PT-03-FRAILTY,Evelyn Vance,13,75.4,36.5,25.3,94.5,56.9,93.6,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T19:00:02Z,PT-03-FRAILTY,Evelyn Vance,13,72.4,36.4,22.3,93.9,50.8,93.4,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T19:59:48Z,PT-03-FRAILTY,Evelyn Vance,13,,23.3,,,,,360,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-22T21:00:04Z,PT-03-FRAILTY,Evelyn Vance,13,,23.32,,,,,360,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-22T21:59:55Z,PT-03-FRAILTY,Evelyn Vance,13,69.0,36.39,23.9,93.1,51.7,88.4,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T23:00:00Z,PT-03-FRAILTY,Evelyn Vance,13,69.3,36.19,24.3,94.2,51.0,92.1,360,BP100CH-PRO,ON_WRIST_NORMAL,Day 13: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-22T23:59:59Z,PT-03-FRAILTY,Evelyn Vance,14,70.0,36.17,21.2,93.4,50.9,92.4,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T01:00:13Z,PT-03-FRAILTY,Evelyn Vance,14,69.3,36.26,26.6,93.7,52.3,92.8,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T01:59:59Z,PT-03-FRAILTY,Evelyn Vance,14,72.1,36.17,24.9,93.4,53.9,90.0,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T03:00:05Z,PT-03-FRAILTY,Evelyn Vance,14,75.2,36.29,22.7,94.5,51.9,93.5,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T03:59:55Z,PT-03-FRAILTY,Evelyn Vance,14,74.1,36.23,24.9,93.6,58.1,94.2,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T04:59:57Z,PT-03-FRAILTY,Evelyn Vance,14,75.1,36.33,22.2,93.4,55.3,96.0,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T05:59:52Z,PT-03-FRAILTY,Evelyn Vance,14,75.5,36.31,20.8,94.1,60.1,95.9,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T07:00:07Z,PT-03-FRAILTY,Evelyn Vance,14,76.4,36.51,21.5,93.9,62.4,98.7,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T08:00:10Z,PT-03-FRAILTY,Evelyn Vance,14,80.3,36.46,20.6,93.6,62.9,100,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T09:59:48Z,PT-03-FRAILTY,Evelyn Vance,14,77.7,36.6,21.3,94.1,65.4,100,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T11:00:14Z,PT-03-FRAILTY,Evelyn Vance,14,81.8,36.63,17.4,93.4,61.6,100,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T11:59:57Z,PT-03-FRAILTY,Evelyn Vance,14,79.3,36.62,18.1,94.0,61.2,100,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T13:00:12Z,PT-03-FRAILTY,Evelyn Vance,14,,24.57,,,,,300,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-23T14:00:13Z,PT-03-FRAILTY,Evelyn Vance,14,,23.46,,,,,300,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-23T14:59:59Z,PT-03-FRAILTY,Evelyn Vance,14,78.4,36.41,20.0,93.3,62.0,100,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T16:59:54Z,PT-03-FRAILTY,Evelyn Vance,14,76.2,36.46,20.9,93.6,62.5,95.4,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T17:59:59Z,PT-03-FRAILTY,Evelyn Vance,14,75.9,36.39,19.6,94.2,61.0,99.5,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T18:59:54Z,PT-03-FRAILTY,Evelyn Vance,14,73.9,36.39,22.5,93.4,56.6,96.5,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T20:00:04Z,PT-03-FRAILTY,Evelyn Vance,14,,23.46,,,,,300,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-23T21:00:13Z,PT-03-FRAILTY,Evelyn Vance,14,,23.61,,,,,300,BP100CH-PRO,DEVICE_OFF_BODY_CHARGING,Device off-body. Charging dock detected. Ambient room temperature.
+2026-10-23T22:00:14Z,PT-03-FRAILTY,Evelyn Vance,14,71.6,36.17,25.8,94.0,54.0,93.4,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.
+2026-10-23T23:00:03Z,PT-03-FRAILTY,Evelyn Vance,14,70.3,36.24,29.0,94.1,51.1,95.8,300,BP100CH-PRO,ON_WRIST_NORMAL,Day 14: Progressive physical exhaustion & frailty. Ambulation severely limited.

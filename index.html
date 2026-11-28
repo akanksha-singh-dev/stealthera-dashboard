@@ -18,6 +18,131 @@
 
 <body>
 
+  <!-- ===================== EHS AUTHENTICATION OVERLAY ===================== -->
+  <div id="ehsAuthOverlay" class="ehs-auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="ehs-auth-topbar">
+      <div class="ehs-gov-tag">
+        <span class="ehs-gov-dot"></span>
+        <span>United Arab Emirates · Ministry &amp; Federal Health Portal</span>
+      </div>
+      <button type="button" id="authLangToggle" class="ehs-lang-btn" title="تبديل اللغة / Switch language">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span id="authLangLabel">العربية</span>
+      </button>
+    </div>
+
+    <div class="ehs-auth-card-wrap">
+      <div class="ehs-login-card">
+        <!-- EHS Header -->
+        <div class="ehs-card-header">
+          <div class="ehs-logo-emblem">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" class="ehs-emblem-svg" aria-label="EHS Logo">
+              <circle cx="24" cy="24" r="23" stroke="#007A3D" stroke-width="2" fill="#FFFFFF"/>
+              <path d="M12 24C12 17.37 17.37 12 24 12C30.63 12 36 17.37 36 24" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M14 26C16 32 20 35 24 35C28 35 32 32 34 26" stroke="#007A3D" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="6" fill="#C69214"/>
+              <path d="M24 18V30M18 24H30" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="ehs-brand-text">
+            <div class="ehs-arabic-title" lang="ar" dir="rtl">مؤسسة الإمارات للخدمات الصحية</div>
+            <div class="ehs-english-title">Emirates Health Services</div>
+            <div class="ehs-portal-sub">StealthEra Tele-Care &amp; Clinical Health Portal</div>
+          </div>
+        </div>
+
+        <div class="ehs-card-divider"></div>
+
+        <!-- Title & Subtitle -->
+        <div class="ehs-card-intro">
+          <h1 class="ehs-card-title" id="authTitle">Sign in</h1>
+          <p class="ehs-card-desc" id="authDesc">Use the account you use for the StealthEra app.</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="ehsLoginForm" class="ehs-login-form" novalidate>
+          <div id="authErrorMessage" class="ehs-auth-alert hidden" role="alert"></div>
+
+          <!-- Email Input -->
+          <div class="ehs-form-group">
+            <label for="authEmail" class="ehs-form-label" id="authEmailLabel">Email address</label>
+            <div class="ehs-input-wrap">
+              <span class="ehs-input-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+              </span>
+              <input type="email" id="authEmail" class="ehs-input" placeholder="name@ehs.gov.ae" value="dr.prasun@ehs.gov.ae" autocomplete="email" required />
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div class="ehs-form-group">
+            <div class="ehs-label-row">
+              <label for="authPassword" class="ehs-form-label" id="authPwdLabel">Password</label>
+              <a href="#" id="authForgotLink" class="ehs-forgot-link">Forgot password?</a>
+            </div>
+            <div class="ehs-input-wrap">
+              <span class="ehs-input-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5M19 4l-4 4"/>
+                  <circle cx="7.5" cy="16.5" r="5.5"/>
+                  <path d="m11.5 12.5 4-4"/>
+                </svg>
+              </span>
+              <input type="password" id="authPassword" class="ehs-input" placeholder="••••••••" value="StealthEra2026!" autocomplete="current-password" required />
+              <button type="button" id="authTogglePwdBtn" class="ehs-pwd-toggle" title="Show/Hide password" aria-label="Toggle password visibility">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Submit Button -->
+          <button type="submit" id="btnAuthSignIn" class="ehs-btn-primary">
+            <span id="btnAuthSignInText">Sign in</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+
+          <!-- Divider -->
+          <div class="ehs-or-divider">
+            <span id="authOrText">or</span>
+          </div>
+
+          <!-- Google Auth Button -->
+          <button type="button" id="btnAuthGoogle" class="ehs-btn-google">
+            <svg width="18" height="18" viewBox="0 0 24 24" class="google-icon">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            <span id="btnAuthGoogleText">Continue with Google</span>
+          </button>
+        </form>
+
+        <!-- Subtext note -->
+        <p class="ehs-card-subtext" id="authSubtext">
+          Accounts are created by an administrator. If you do not have one, ask whoever runs your fleet.
+        </p>
+      </div>
+
+      <div class="ehs-auth-footer">
+        <span>Protected Health Information System · HIPAA &amp; UAE Federal Law No. 2 of 2019 Compliant</span>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== LEFT SIDEBAR ===================== -->
   <nav class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="sidebar-top">
@@ -72,6 +197,14 @@
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
           </svg>
           <span>Data Quality &amp; Signals</span>
+        </button>
+        <button class="nav-item" data-page="liveStream" id="navLiveStream">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M4.93 4.93a10 10 0 0 1 14.14 0"/>
+            <path d="M7.76 7.76a6 6 0 0 1 8.48 0"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span style="display:flex; align-items:center; gap:6px;">Live Stream <span class="badge-live-pulse">LIVE</span></span>
         </button>
         <button class="nav-item" data-page="fhir" id="navFhir">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
@@ -145,13 +278,16 @@
           <button class="source-mode-btn active" id="btnModeFleet" aria-pressed="true">withThem Fleet (4 Watches)</button>
           <button class="source-mode-btn" id="btnModeDemo" aria-pressed="false">Rehab Scenarios</button>
           <button class="source-mode-btn" id="btnModeReal" aria-pressed="false">PhysioNet Real</button>
+          <button class="source-mode-btn" id="btnModeLive" aria-pressed="false" style="display:inline-flex; align-items:center; gap:6px;">
+            <span class="live-dot-pulse"></span>Live Wearable Stream
+          </button>
         </div>
 
         <!-- Watch selector for Fleet mode -->
         <div class="patient-selector-group" id="fleetSelectorGroup">
           <label for="fleetWatchSelect" class="selector-label">Watch:</label>
           <select id="fleetWatchSelect" class="patient-select-input" aria-label="Select smartwatch">
-            <option value="DR001">Dr prasun 1 — India (868132067168559)</option>
+            <option value="EHS-PT-9041">Fatima Al-Mansouri — Dubai, UAE (868132067168559)</option>
             <option value="HT002">Heitor — Atlanta (860132067145912)</option>
             <option value="JS003">Joseph — Dallas (860132067147531)</option>
             <option value="GL004">Guilherme — Boston (860132067146247)</option>
@@ -193,6 +329,12 @@
       </div>
 
       <div class="header-right">
+        <!-- AWS Backend Connection Pill -->
+        <button class="btn-ghost btn-ghost-small" id="btnAwsConnect" title="Connect Live AWS Backend &amp; Preview API JSON Schema" style="gap:6px; border:1px solid var(--border-subtle, #334155);">
+          <span id="awsStatusDot" style="width:8px; height:8px; border-radius:50%; background:#f59e0b; display:inline-block;"></span>
+          <span id="awsStatusLabel">AWS: Simulated</span>
+        </button>
+
         <!-- Temperature Unit Toggle: Fahrenheit by default per Slide 4! -->
         <div class="temp-unit-toggle" role="group" aria-label="Temperature unit selection">
           <button class="unit-toggle-btn active" id="btnTempF" data-unit="F" title="Display temperature in Fahrenheit (Default)">°F</button>
@@ -211,14 +353,13 @@
           <span class="lang-alt" id="langAlt">EN</span>
         </button>
 
-        <!-- User Chip (Slide 4 & 8) -->
-        <div class="header-user-pill" title="Current authenticated administrator">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-          <span>hbarcellosus@gmail.com</span>
-          <span class="user-role">Administrator</span>
+        <!-- User Chip with Avatar & Name -->
+        <div class="header-user-pill" id="headerUserPill" title="Authenticated Clinical User">
+          <div class="header-user-avatar" id="headerUserAvatar">DP</div>
+          <div class="header-user-meta">
+            <span class="header-user-name" id="headerUserName">Dr. Prasun</span>
+            <span class="user-role" id="headerUserRole">Clinical Chief (EHS)</span>
+          </div>
         </div>
 
         <!-- Timestamp (Slide 8) -->
@@ -226,12 +367,13 @@
           <span>17 October 2026 GMT+5:30</span>
         </div>
 
-        <!-- Header Logout power button (Slide 7) -->
-        <button class="header-logout-btn" id="headerBtnLogout" title="Sign out of clinical session">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- Header Logout action button -->
+        <button class="header-logout-btn" id="headerBtnLogout" title="Sign out of EHS clinical session" aria-label="Sign out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
             <line x1="12" y1="2" x2="12" y2="12"/>
           </svg>
+          <span class="header-logout-text">Sign Out</span>
         </button>
       </div>
     </header>
@@ -467,6 +609,15 @@
                     <h2 class="snapshot-main-title" id="snapshotTitle">AI Health Snapshot — Dr prasun 1</h2>
                     <span class="snapshot-tag" id="snapshotCategory">Senior Living</span>
                     <span class="snapshot-date">Generated 17 Oct 2026</span>
+                    <button id="btnViewCurrentPatientReport" class="btn-primary-clinical btn-small" style="margin-left:auto; display:inline-flex; align-items:center; gap:6px;" title="Open Weekly Health Trend Report for this patient">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                      </svg>
+                      View Weekly Report
+                    </button>
                   </div>
 
                   <!-- 4-Cluster: Health Score Gauge + 3 Metric Badges (Slide 8) -->
@@ -697,24 +848,36 @@
                 <div class="pressure-tab-container">
                   <div class="pressure-header-row">
                     <h2 style="font-size:1.15rem; font-weight:700;">Sleep Architecture &amp; Restorative Index</h2>
-                    <span class="confidence-pill">Restorative Score: 82 / 100</span>
+                    <span class="confidence-pill" id="sleepConfidencePill">Restorative Score: 82 / 100</span>
                   </div>
                   <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px;">
                     <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
                       <span style="font-size:0.75rem; color:#64748B;">Total Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700;">7h 12m</div>
+                      <div style="font-size:1.2rem; font-weight:700;" id="sleepTotalVal">7h 12m</div>
                     </div>
                     <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
                       <span style="font-size:0.75rem; color:#64748B;">Deep Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700; color:#1E40AF;">1h 45m (24%)</div>
+                      <div style="font-size:1.2rem; font-weight:700; color:#1E40AF;" id="sleepDeepVal">1h 45m (24%)</div>
                     </div>
                     <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
                       <span style="font-size:0.75rem; color:#64748B;">REM Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700; color:#7C3AED;">1h 50m (25%)</div>
+                      <div style="font-size:1.2rem; font-weight:700; color:#7C3AED;" id="sleepRemVal">1h 50m (25%)</div>
                     </div>
                     <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
                       <span style="font-size:0.75rem; color:#64748B;">Light Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700; color:#0D9488;">3h 37m (51%)</div>
+                      <div style="font-size:1.2rem; font-weight:700; color:#0D9488;" id="sleepLightVal">3h 37m (51%)</div>
+                    </div>
+                  </div>
+                  <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px; padding:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                      <div>
+                        <strong style="font-size:0.88rem; color:#1E293B;">7-Day Sleep Stage Architecture</strong>
+                        <div id="sleepStageSubtext" style="font-size:0.75rem; color:#64748B; margin-top:2px;">Nightly nocturnal rest cycle derived from wearable biometrics</div>
+                      </div>
+                      <span id="sleepEfficiencyTag" style="font-size:0.78rem; font-weight:600; color:#059669; background:#ECFDF5; padding:3px 8px; border-radius:4px; border:1px solid #A7F3D0;">Efficiency: 92%</span>
+                    </div>
+                    <div style="height:190px; position:relative;">
+                      <canvas id="sleepChartCanvas"></canvas>
                     </div>
                   </div>
                 </div>
@@ -881,19 +1044,104 @@
 
       <!-- ======= PAGE: REPORTS ======= -->
       <div class="page-view" id="pageReports">
-        <div class="page-header-inner">
-          <h1 class="page-h1">Reports</h1>
-          <p class="page-desc">Daily and weekly summaries based on available wearable records.</p>
+        <div class="page-header-inner" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <h1 class="page-h1" id="reportMainH1">Weekly Health Trend Reports</h1>
+            <p class="page-desc" id="reportMainDesc">Patient-specific longitudinal reporting computed from validated imported wearable telemetry.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="report-tz-badge" id="reportTimezoneBadge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              Time Zone: <strong id="reportTimezoneText">GMT+05:30</strong>
+            </span>
+          </div>
         </div>
-        <div class="workspace-single">
-          <section class="panel">
-            <div class="panel-header">
+
+        <!-- REPORT CONTROL BAR -->
+        <div class="report-controls-panel">
+          <div class="report-controls-grid">
+            <div class="report-control-group">
+              <label for="reportPatientSelect" class="report-control-label">Patient:</label>
+              <select id="reportPatientSelect" class="report-control-input" aria-label="Select report patient"></select>
+            </div>
+
+            <div class="report-control-group">
+              <label for="reportStartDate" class="report-control-label">Start Date:</label>
+              <input type="date" id="reportStartDate" class="report-control-input" value="2026-10-09" />
+            </div>
+
+            <div class="report-control-group">
+              <label for="reportEndDate" class="report-control-label">End Date:</label>
+              <input type="date" id="reportEndDate" class="report-control-input" value="2026-10-15" />
+            </div>
+
+            <div class="report-control-group">
+              <label for="reportScheduleSelect" class="report-control-label">Expected Schedule:</label>
+              <select id="reportScheduleSelect" class="report-control-input" aria-label="Expected sampling schedule">
+                <option value="unknown" selected>Unknown / Unconfigured (Show observed count)</option>
+                <option value="14">Hourly Daytime (14 readings/day)</option>
+                <option value="24">Hourly 24h (24 readings/day)</option>
+                <option value="96">Every 15 Minutes (96 readings/day)</option>
+              </select>
+            </div>
+
+            <div class="report-control-actions">
+              <button class="btn-ghost btn-ghost-small" id="btnReportQuick1Day" title="Quickly set 1-day (Daily Intelligence) reporting window">
+                1-Day (Daily)
+              </button>
+              <button class="btn-ghost btn-ghost-small" id="btnReportQuick7Days" title="Quickly set 7-day reporting window">
+                7-Day Window
+              </button>
+              <button class="btn-ghost btn-ghost-small" id="btnReportQuick30Days" title="Quickly set 30-day (Monthly) reporting window">
+                30-Day (Monthly)
+              </button>
+              <button class="btn-primary-small" id="btnGenerateWeeklyReport">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                Generate Report
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- UI STATES -->
+        <div id="reportLoadingState" class="report-state-box hidden">
+          <div class="report-spinner"></div>
+          <span>Computing data quality metrics, daily statistics, and longitudinal trends...</span>
+        </div>
+
+        <div id="reportEmptyState" class="report-state-box hidden">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div>
+            <strong>No Telemetry Records Found in Selected Window</strong>
+            <p class="report-state-sub" id="reportEmptyMsg">No valid observations exist for this patient between the chosen dates. Please adjust the start/end dates or select another patient.</p>
+          </div>
+        </div>
+
+        <div id="reportErrorState" class="report-state-box report-state-error hidden">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
+            <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div id="reportErrorMsg">An error occurred during report generation.</div>
+        </div>
+
+        <!-- ACTIVE REPORT VIEW -->
+        <div class="workspace-single" id="reportContentContainer">
+          <section class="panel report-main-panel">
+            <div class="panel-header report-panel-header">
               <div class="panel-title-group">
-                <h2 class="panel-title">14-Day Summary Report</h2>
+                <h2 class="panel-title" id="reportDynamicTitle">7-Day Weekly Health Trend Report</h2>
                 <span class="panel-subtitle" id="reportPeriodLabel">—</span>
               </div>
-              <div class="panel-actions">
-                <button class="btn-ghost" id="exportReportBtn">
+              <div class="panel-actions report-export-actions">
+                <button class="btn-ghost" id="exportReportBtn" title="Export complete report as JSON">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
@@ -901,33 +1149,101 @@
                   </svg>
                   Export JSON
                 </button>
+                <button class="btn-ghost" id="exportReportCsvBtn" title="Export daily summaries as CSV">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                  Export CSV
+                </button>
+                <button class="btn-ghost" id="printReportBtn" title="Print-friendly view or save as PDF">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 6 2 18 2 18 9"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <rect x="6" y="14" width="12" height="8"/>
+                  </svg>
+                  Print / PDF
+                </button>
               </div>
             </div>
 
+            <!-- Actual Coverage Banner -->
+            <div class="report-coverage-banner" id="reportCoverageBanner">
+              <span class="report-coverage-dot"></span>
+              <span id="reportCoverageText">Actual Data Coverage Period: —</span>
+            </div>
+
+            <!-- 1. Report Metadata Grid -->
+            <div class="report-section-title">1. Report Metadata &amp; Ingestion Summary</div>
             <div class="report-meta-grid" id="reportMetaGrid"></div>
 
-            <div class="report-section-title">Signal Summary by Day</div>
+            <!-- 2. Data Quality & Coverage Section -->
+            <div class="report-section-title" style="margin-top:24px">2. Data Quality &amp; Telemetry Coverage</div>
             <div class="table-scroll">
-              <table class="audit-table" aria-label="Daily report table">
+              <table class="audit-table" aria-label="Data quality and coverage table">
+                <thead>
+                  <tr>
+                    <th scope="col">Signal</th>
+                    <th scope="col">Valid Readings</th>
+                    <th scope="col">Expected Readings</th>
+                    <th scope="col">Coverage %</th>
+                    <th scope="col">Missing in CSV</th>
+                    <th scope="col">Invalid Artifacts</th>
+                    <th scope="col">Longest Data Gap</th>
+                  </tr>
+                </thead>
+                <tbody id="reportQualityTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- 3. Weekly Trends Cards -->
+            <div class="report-section-title" style="margin-top:24px">3. Weekly Directional Trends &amp; Baseline Shift</div>
+            <div class="report-trends-grid" id="reportTrendsGrid"></div>
+
+            <!-- 4. Visualizations: Daily Trend Charts -->
+            <div class="report-section-title" style="margin-top:24px">4. Daily Signal Visualizations (Observed Means &amp; Range Gaps)</div>
+            <div class="report-chart-container">
+              <div class="report-chart-header">
+                <span class="report-chart-sub">Visualizing daily aggregated means across available signals (gaps indicate missing intervals).</span>
+                <div class="report-chart-signal-toggles" id="reportChartSignalToggles"></div>
+              </div>
+              <div style="height:260px; position:relative;">
+                <canvas id="weeklyReportChart" aria-label="Weekly report trend chart"></canvas>
+              </div>
+            </div>
+
+            <!-- 5. Daily Summaries Table -->
+            <div class="report-section-title" style="margin-top:24px">5. Daily Descriptive Summaries</div>
+            <div class="table-scroll">
+              <table class="audit-table" aria-label="Daily summaries table">
                 <thead>
                   <tr>
                     <th scope="col">Day</th>
                     <th scope="col">Date</th>
                     <th scope="col">Signal</th>
-                    <th scope="col">Value</th>
-                    <th scope="col">vs Baseline</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">Readings (n)</th>
+                    <th scope="col">Mean ± StdDev</th>
+                    <th scope="col">Median</th>
+                    <th scope="col">Min – Max Range</th>
+                    <th scope="col">First → Last Reading</th>
+                    <th scope="col">Quality Notes</th>
                   </tr>
                 </thead>
                 <tbody id="reportTableBody"></tbody>
               </table>
             </div>
 
-            <div class="report-section-title" style="margin-top:24px">Generated Observation Summary</div>
-            <div class="obs-section-body" id="reportObsText">—</div>
+            <!-- 6. Generated Cautious Clinical Observations -->
+            <div class="report-section-title" style="margin-top:24px">6. Algorithmic Clinical Observations (Fact-Checked)</div>
+            <div class="obs-section-body" id="reportObsText">
+              <ul class="report-obs-list" id="reportObsList"></ul>
+            </div>
 
-            <div class="data-quality-note">
-              Missing days indicate no sensor data was recorded for that period. Do not interpret as normal values.
+            <!-- Limitations & Clinical Governance Note -->
+            <div class="data-quality-note" id="reportLimitationsNote" style="margin-top:16px;">
+              <strong>Clinical Governance &amp; Data Integrity Note:</strong> Observations are deterministic, algorithmic summaries of ingested wearable data for clinician review and do not constitute automated medical diagnoses. Missing intervals reflect absent device uploads and must never be interpreted as normal values.
             </div>
           </section>
         </div>
@@ -935,10 +1251,15 @@
 
       <!-- ======= PAGE: DATA QUALITY ======= -->
       <div class="page-view" id="pageQuality">
-        <div class="page-header-inner">
-          <h1 class="page-h1">Data Quality</h1>
-          <p class="page-desc">Record completeness, validation status, and artefact detection for the current patient
-            dataset.</p>
+        <div class="page-header-inner" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <h1 class="page-h1">Data Quality</h1>
+            <p class="page-desc">Record completeness, validation status, and artefact detection for the current patient dataset.</p>
+          </div>
+          <div class="quality-patient-selector-wrap" style="display:flex; align-items:center; gap:8px;">
+            <label for="qualityPatientSelect" style="font-size:0.85rem; font-weight:600; color:var(--text-secondary);">Active Patient / Dataset:</label>
+            <select id="qualityPatientSelect" class="report-control-input" style="min-width:300px; padding:6px 12px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-primary); font-weight:500;" aria-label="Select patient for data quality review"></select>
+          </div>
         </div>
         <div class="workspace-single">
           <section class="panel">
@@ -1055,6 +1376,334 @@
         </div>
       </div><!-- /pageSettings -->
 
+      <!-- ======= PAGE: LIVE WEARABLE STREAMING & REAL-TIME BASELINE ======= -->
+      <div class="page-view" id="pageLiveStream">
+        <div class="page-header-inner" style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+              <h1 class="page-h1" style="font-size:1.35rem; margin:0;">Live Wearable Telemetry &amp; Streaming Baseline</h1>
+              <span class="live-status-pill running" id="liveStatusPill">
+                <span class="live-dot-pulse"></span>
+                <span id="liveStatusText">STREAMING ACTIVE</span>
+              </span>
+            </div>
+            <p class="page-desc" style="margin:0;">High-frequency wearable ingestion pipeline with in-memory RingBuffer, online Welford statistics, off-wrist charging gap suppression, and real-time Modified Z-score deviation alerts.</p>
+          </div>
+          <div class="live-device-badge">
+            <span class="live-device-icon">⌚</span>
+            <div class="live-device-details">
+              <span class="live-device-name" id="liveDeviceName">BioWatch-Pro-LTE</span>
+              <span class="live-device-mac" id="liveDeviceMac">MAC: 86:81:32:06:71:68:55:9 · Fatima Al-Mansouri</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Control & Event Injection Toolbar -->
+        <div class="live-toolbar-card">
+          <div class="live-toolbar-row">
+            <!-- Left: Playback Controls -->
+            <div class="live-controls-group">
+              <button class="btn-live-primary" id="btnLiveToggleStream">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" id="livePlayIcon">
+                  <rect x="6" y="4" width="4" height="16"/>
+                  <rect x="14" y="4" width="4" height="16"/>
+                </svg>
+                <span id="btnLiveToggleText">Pause Stream</span>
+              </button>
+              <button class="btn-live-ghost" id="btnLiveSingleTick" title="Step forward by 1 packet">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 4 15 12 5 20 5 4"/>
+                  <line x1="19" y1="5" x2="19" y2="19"/>
+                </svg>
+                Step Tick
+              </button>
+              <div class="live-speed-group">
+                <span class="live-label-small">Speed:</span>
+                <button class="btn-speed-pill active" id="btnLiveSpeed1x" data-speed="1000">1x (1s)</button>
+                <button class="btn-speed-pill" id="btnLiveSpeed2x" data-speed="500">2x (500ms)</button>
+                <button class="btn-speed-pill" id="btnLiveSpeed5x" data-speed="200">5x (200ms)</button>
+                <button class="btn-speed-pill" id="btnLiveSpeed10x" data-speed="100">10x (100ms)</button>
+              </div>
+            </div>
+
+            <!-- Middle: Mode Selection -->
+            <div class="live-stream-mode-select">
+              <span class="live-label-small">Stream Source:</span>
+              <select id="liveStreamSourceSelect" class="live-select-input">
+                <option value="SYNTHETIC">Synthetic Circadian Pulse (Continuous Model)</option>
+                <option value="REPLAY">Replay Real Noisy Patient Telemetry (REAL-PT-909)</option>
+              </select>
+            </div>
+
+            <!-- Right: Reset -->
+            <div>
+              <button class="btn-live-reset" id="btnLiveResetBaseline" title="Reset ring buffer and baseline">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+                Reset Buffer
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom: Interactive Clinical & Sensor Stress Injections -->
+          <div class="live-injection-strip">
+            <span class="live-injection-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+              Stress-Test Injections:
+            </span>
+            <div class="live-injection-buttons">
+              <button class="btn-inject btn-inject-cardiac" id="btnInjectTachycardia" title="Inject sudden HR jump to 135 bpm">
+                ⚡ Acute Tachycardia (135 bpm)
+              </button>
+              <button class="btn-inject btn-inject-fever" id="btnInjectFever" title="Inject fever spike to 39.2°C">
+                🌡️ Febrile Spike (39.2°C)
+              </button>
+              <button class="btn-inject btn-inject-offwrist" id="btnInjectOffWrist" title="Simulate patient taking watch off for charging">
+                🔌 Off-Wrist Charging Gap (23.5°C Ambient)
+              </button>
+              <button class="btn-inject btn-inject-motion" id="btnInjectMotion" title="Inject extreme optical PPG motion artifact">
+                〰️ Optical Motion Artifact (238 bpm)
+              </button>
+              <button class="btn-inject btn-inject-normal" id="btnInjectNormal" title="Return to normal stable baseline">
+                ✅ Restore Normal Baseline
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Metrics Grid -->
+        <div class="live-vitals-grid">
+          <!-- Heart Rate Card -->
+          <div class="live-vital-card" id="liveCardHr">
+            <div class="vital-card-header">
+              <span class="vital-title">RESTING HEART RATE</span>
+              <span class="vital-circadian-badge" id="liveCircadianSlot">MORNING</span>
+            </div>
+            <div class="vital-card-main">
+              <div class="vital-live-val">
+                <span class="live-number" id="liveHrVal">--</span>
+                <span class="live-unit">bpm</span>
+              </div>
+              <div class="vital-zscore-pill" id="liveHrZScore">Z: +0.0</div>
+            </div>
+            <div class="vital-baseline-bounds">
+              <div class="bounds-row">
+                <span class="bounds-label">Baseline Median:</span>
+                <span class="bounds-val" id="liveHrMedian">-- bpm</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">Normal Range (MAD 2.5):</span>
+                <span class="bounds-val" id="liveHrBounds">[-- - --] bpm</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">14-Day EMA:</span>
+                <span class="bounds-val" id="liveHrEma">-- bpm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Body Temperature Card -->
+          <div class="live-vital-card" id="liveCardTemp">
+            <div class="vital-card-header">
+              <span class="vital-title">SKIN TEMPERATURE</span>
+              <span class="vital-status-dot" id="liveTempStatusDot">● Normal</span>
+            </div>
+            <div class="vital-card-main">
+              <div class="vital-live-val">
+                <span class="live-number" id="liveTempVal">--</span>
+                <span class="live-unit" id="liveTempUnit">°C</span>
+              </div>
+              <div class="vital-zscore-pill" id="liveTempZScore">Z: +0.0</div>
+            </div>
+            <div class="vital-baseline-bounds">
+              <div class="bounds-row">
+                <span class="bounds-label">Baseline Median:</span>
+                <span class="bounds-val" id="liveTempMedian">--</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">Normal Range:</span>
+                <span class="bounds-val" id="liveTempBounds">[-- - --]</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">EMA Track:</span>
+                <span class="bounds-val" id="liveTempEma">--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SpO2 Card -->
+          <div class="live-vital-card" id="liveCardSpo2">
+            <div class="vital-card-header">
+              <span class="vital-title">BLOOD OXYGEN (SpO₂)</span>
+              <span class="vital-status-dot text-emerald">● Stable</span>
+            </div>
+            <div class="vital-card-main">
+              <div class="vital-live-val">
+                <span class="live-number" id="liveSpo2Val">--</span>
+                <span class="live-unit">%</span>
+              </div>
+              <div class="vital-zscore-pill pill-subtle" id="liveSpo2ZScore">Z: 0.0</div>
+            </div>
+            <div class="vital-baseline-bounds">
+              <div class="bounds-row">
+                <span class="bounds-label">Baseline Median:</span>
+                <span class="bounds-val" id="liveSpo2Median">-- %</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">Clinical Gate:</span>
+                <span class="bounds-val">≥ 95% Expected</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">Hypoxia Risk:</span>
+                <span class="bounds-val text-emerald">None</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- HRV Card -->
+          <div class="live-vital-card" id="liveCardHrv">
+            <div class="vital-card-header">
+              <span class="vital-title">HEART RATE VARIABILITY</span>
+              <span class="vital-status-dot text-muted">RMSSD</span>
+            </div>
+            <div class="vital-card-main">
+              <div class="vital-live-val">
+                <span class="live-number" id="liveHrvVal">--</span>
+                <span class="live-unit">ms</span>
+              </div>
+              <div class="vital-zscore-pill pill-subtle" id="liveHrvZScore">Z: 0.0</div>
+            </div>
+            <div class="vital-baseline-bounds">
+              <div class="bounds-row">
+                <span class="bounds-label">Autonomic Baseline:</span>
+                <span class="bounds-val" id="liveHrvMedian">-- ms</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">Stress Indicator:</span>
+                <span class="bounds-val" id="liveHrvStress">Normal Tone</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">Expected Range:</span>
+                <span class="bounds-val" id="liveHrvBounds">[-- - --] ms</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity / Off-Wrist Sensor Shield Card -->
+          <div class="live-vital-card" id="liveCardActivity">
+            <div class="vital-card-header">
+              <span class="vital-title">WEARABLE SENSOR STATE</span>
+              <span class="vital-wear-badge" id="liveWearStateBadge">ON WRIST</span>
+            </div>
+            <div class="vital-card-main">
+              <div class="vital-live-val">
+                <span class="live-number" id="liveStepsVal">0</span>
+                <span class="live-unit">steps/tick</span>
+              </div>
+              <div class="vital-shield-pill" id="liveShieldStatus">Shield: Active</div>
+            </div>
+            <div class="vital-baseline-bounds">
+              <div class="bounds-row">
+                <span class="bounds-label">Off-Wrist Filter:</span>
+                <span class="bounds-val text-emerald">Suppressing Gaps</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">PPG Artifact Rejection:</span>
+                <span class="bounds-val text-emerald">Active (&gt;220 bpm drop)</span>
+              </div>
+              <div class="bounds-row">
+                <span class="bounds-label">Wear Status:</span>
+                <span class="bounds-val" id="liveWearStateText">Continuous Monitoring</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Section: Ring Buffer Diagnostics & Live Event Terminal -->
+        <div class="live-bottom-layout">
+          <!-- Left: Ring Buffer Engine Diagnostics -->
+          <div class="live-panel-half">
+            <div class="live-panel-header">
+              <div class="live-panel-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 6v6l4 2"/>
+                </svg>
+                In-Memory RingBuffer &amp; Welford Calibration
+              </div>
+              <span class="buffer-capacity-pill" id="liveBufferCount">0 / 1000 items</span>
+            </div>
+
+            <!-- Buffer Progress Bar -->
+            <div class="buffer-bar-wrap">
+              <div class="buffer-bar-track">
+                <div class="buffer-bar-fill" id="liveBufferFill" style="width: 0%;"></div>
+              </div>
+              <div class="buffer-bar-labels">
+                <span>0 points</span>
+                <span id="liveBaselineStatusLabel">Provisional Baseline (&lt;25 pts)</span>
+                <span>1,000 max capacity</span>
+              </div>
+            </div>
+
+            <!-- Engine Telemetry Counters -->
+            <div class="engine-counters-grid">
+              <div class="counter-box">
+                <span class="counter-num" id="liveCounterTotal">0</span>
+                <span class="counter-label">Packets Streamed</span>
+              </div>
+              <div class="counter-box counter-clean">
+                <span class="counter-num" id="liveCounterClean">0</span>
+                <span class="counter-label">Clean Ingested</span>
+              </div>
+              <div class="counter-box counter-offwrist">
+                <span class="counter-num" id="liveCounterOffWrist">0</span>
+                <span class="counter-label">Off-Wrist Deflected</span>
+              </div>
+              <div class="counter-box counter-artifact">
+                <span class="counter-num" id="liveCounterArtifact">0</span>
+                <span class="counter-label">Artifacts Rejected</span>
+              </div>
+            </div>
+
+            <!-- Online Formula Banner -->
+            <div class="welford-formula-box">
+              <div class="formula-line">
+                <strong>Online Welford:</strong> $M_k = M_{k-1} + (x_k - M_{k-1})/k$ · $S_k = S_{k-1} + (x_k - M_{k-1})(x_k - M_k)$
+              </div>
+              <div class="formula-sub">
+                Updates mean, variance, and MAD in $O(1)$ constant time on every incoming smartwatch tick without re-scanning historical files.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Real-Time Event & Alert Terminal -->
+          <div class="live-panel-half">
+            <div class="live-panel-header">
+              <div class="live-panel-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="4 17 10 11 4 5"/>
+                  <line x1="12" y1="19" x2="20" y2="19"/>
+                </svg>
+                Streaming Telemetry &amp; SBAR Event Feed
+              </div>
+              <button class="btn-clear-terminal" id="btnClearLiveTerminal">Clear Log</button>
+            </div>
+            <div class="live-terminal-console" id="liveTerminalConsole">
+              <div class="terminal-row terminal-system">
+                <span class="term-time">[System]</span>
+                <span class="term-text">Streaming engine initialized. Waiting for packets...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /pageLiveStream -->
+
     </main><!-- /main-workspace -->
   </div><!-- /app-body -->
 
@@ -1071,6 +1720,40 @@
       <div class="modal-body">
         <pre id="fhirJsonContent"></pre>
       </div>
+    </div>
+  </div>
+
+  <!-- AWS Backend & API JSON Schema Modal -->
+  <div id="awsConnectModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="awsModalTitle">
+    <div class="modal-card" style="max-width:720px; width:92%; max-height:88vh; overflow:auto; background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:12px; padding:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 id="awsModalTitle" style="margin:0; font-size:1.1rem;">AWS Backend Connection &amp; SBAR/Baseline API Schema</h2>
+        <button type="button" id="btnCloseAwsModal" class="btn-ghost btn-ghost-small">Close</button>
+      </div>
+      <div style="display:grid; gap:10px; margin-bottom:14px;">
+        <label style="font-size:0.82rem; color:#94a3b8;">AWS API Gateway Base URL
+          <input type="url" id="awsBaseUrlInput" placeholder="https://xxxxxxxx.execute-api.us-east-1.amazonaws.com/prod" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#f8fafc;" />
+        </label>
+        <div style="display:grid; grid-template-columns:1fr 180px; gap:10px;">
+          <label style="font-size:0.82rem; color:#94a3b8;">Bearer Token (Optional)
+            <input type="password" id="awsTokenInput" placeholder="eyJhbGciOi..." style="width:100%; margin-top:4px; padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#f8fafc;" />
+          </label>
+          <label style="font-size:0.82rem; color:#94a3b8;">API Mode
+            <select id="awsModeSelect" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#f8fafc;">
+              <option value="hybrid">Hybrid (AWS + Sim Fallback)</option>
+              <option value="aws">Strict Live AWS</option>
+              <option value="local">Local API Simulation</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnAwsSaveSync" class="btn-primary btn-small">Connect &amp; Sync Roster/Telemetry</button>
+          <button type="button" id="btnAwsSimPacket" class="btn-ghost btn-ghost-small">Simulate Live Telemetry + SBAR JSON</button>
+        </div>
+        <div id="awsSyncFeedback" style="font-size:0.8rem; color:#38bdf8;"></div>
+      </div>
+      <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;">Finalized SBAR &amp; Baseline API Response JSON Preview:</div>
+      <pre id="awsSchemaPreview" style="background:#020617; color:#cbd5e1; padding:12px; border-radius:8px; font-size:0.75rem; max-height:280px; overflow:auto; border:1px solid #1e293b;"></pre>
     </div>
   </div>
 

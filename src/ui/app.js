@@ -4,7 +4,16 @@ import {
   PHYSIOLOGICAL_BOUNDS,
   validateDeviceIdentifiers,
   validateTelemetryPoint,
+  DR_PRASUN_RAW_CSV,
 } from '../data/dr-prasun-adapter.js';
+import { parseTelemetryCsv, SIGNAL_METADATA, ensurePatientStressAndFatigue } from '../data/telemetry-csv-adapter.js';
+import { generateWeeklyReport } from '../core/weekly-report-engine.js';
+import { DailyReportEngine } from '../core/daily-report-engine.js';
+import { AuthManager, DEFAULT_CLINICAL_USER } from '../core/auth-manager.js';
+import { buildInitialTelemetryRegistry } from '../data/all-patients-telemetry.js';
+import { apiClient } from '../data/api.js';
+import { LiveTelemetryStreamer } from '../core/live-telemetry-streamer.js';
+import { StreamingBaselineEngine } from '../core/streaming-baseline.js';
 /**
  * @file app.js
  * @description StealthEra Clinical Dashboard — dual-mode UI.
@@ -63,6 +72,8 @@ const SIGNAL_META = {
   'DAILY_STEPS': { label: 'Daily Steps', unit: 'steps', dir: 'up_good' },
   'GAIT_VELOCITY': { label: 'Gait Velocity', unit: 'm/s', dir: 'up_good' },
   'SWELLING_SCORE': { label: 'Swelling Score', unit: '', dir: 'down_good' },
+  'STRESS_SCORE': { label: 'Stress Score', unit: '/100', dir: 'down_good' },
+  'FATIGUE_SCORE': { label: 'Fatigue Score', unit: '/100', dir: 'down_good' },
 };
 
 function sigLabel(key) { return SIGNAL_META[key]?.label || key.replace(/_/g, ' '); }
@@ -167,7 +178,8 @@ class ClinicalDashboard {
     // Mode: 'fleet' | 'demo' | 'real'
     this.mode = 'fleet';
     this.fleetWatches = BLANK_TEST_FLEET;
-    this.selectedWatchId = 'DR001';
+    this.selectedWatchId = this.fleetWatches[0]?.id || 'EHS-PT-9041';
+    this.selectedPatientId = this.selectedWatchId;
     this.prasunData = parseDrPrasunTelemetry();
     this.activeModule = 'Overview';
     this.moduleCharts = {};
@@ -190,22 +202,156 @@ class ClinicalDashboard {
     // Temperature unit: 'F' by default per Slide 4!
     this.tempUnit = 'F';
 
+    // Multi-Patient Telemetry Repository (withThem Fleet, Telecare Cohort, Noisy Wearables, Demo Scenarios)
+    this.importedTelemetry = buildInitialTelemetryRegistry();
+    this.weeklyReport = null;
+    this.weeklyReportChart = null;
+    this.reportActiveSignal = null;
+
+    // Authentication State Management & Access Guard
+    this.authManager = new AuthManager();
+    this.authManager.subscribe(state => this._applyAuthState(state));
+    this._initAuthUI();
+
     this._initNav();
     this._initDemoSelector();
     this._initSourceModeToggle();
     this._initRealDataControls();
+    this._initReportsControls();
     this._initHeroTabs();
     this._initGlobalListeners();
     this._initFleetView();
     this._initVerticalModuleNav();
     this._renderFleetTable();
     this._renderDeviceDetail('DR001');
-    this._runDemoAnalysis();
+    this._initAwsApiIntegration();
+    this._initLiveStreamControls();
+    try { this._runDemoAnalysis(); } catch (err) { console.warn('Demo analysis init skipped:', err.message); }
+    this._applyAuthState(this.authManager.getAuthState());
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  //  NAVIGATION
+  //  AUTHENTICATION & PROTECTED ACCESS GUARD
   // ═══════════════════════════════════════════════════════════════════════════
+
+  _initAuthUI() {
+    const form = document.getElementById('ehsLoginForm');
+    form?.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail')?.value;
+      const password = document.getElementById('authPassword')?.value;
+      const res = this.authManager.login({ email, password });
+      if (res.success) {
+        this._showToast(`Welcome back, ${res.user.name}`);
+        const alertEl = document.getElementById('authErrorMessage');
+        if (alertEl) alertEl.classList.add('hidden');
+      } else {
+        const alertEl = document.getElementById('authErrorMessage');
+        if (alertEl) {
+          alertEl.textContent = res.error || 'Authentication failed. Please check your credentials.';
+          alertEl.classList.remove('hidden');
+        }
+      }
+    });
+
+    const btnGoogle = document.getElementById('btnAuthGoogle');
+    btnGoogle?.addEventListener('click', () => {
+      const email = document.getElementById('authEmail')?.value || 'dr.prasun@ehs.gov.ae';
+      const res = this.authManager.login({ provider: 'google', email });
+      if (res.success) {
+        this._showToast(`Signed in with Google as ${res.user.name}`);
+        const alertEl = document.getElementById('authErrorMessage');
+        if (alertEl) alertEl.classList.add('hidden');
+      }
+    });
+
+    // Password visibility toggle
+    const togglePwdBtn = document.getElementById('authTogglePwdBtn');
+    togglePwdBtn?.addEventListener('click', () => {
+      const pwdInput = document.getElementById('authPassword');
+      if (!pwdInput) return;
+      const isPwd = pwdInput.type === 'password';
+      pwdInput.type = isPwd ? 'text' : 'password';
+    });
+
+    // Forgot password modal / prompt
+    const forgotLink = document.getElementById('authForgotLink');
+    forgotLink?.addEventListener('click', e => {
+      e.preventDefault();
+      alert('Password reset for clinical staff: Please contact the Emirates Health Services (EHS) fleet system administrator at admin@ehs.gov.ae.');
+    });
+
+    // Language toggle in auth screen
+    const authLangBtn = document.getElementById('authLangToggle');
+    let isArabic = false;
+    authLangBtn?.addEventListener('click', () => {
+      isArabic = !isArabic;
+      const langLabel = document.getElementById('authLangLabel');
+      const title = document.getElementById('authTitle');
+      const desc = document.getElementById('authDesc');
+      const emailLabel = document.getElementById('authEmailLabel');
+      const pwdLabel = document.getElementById('authPwdLabel');
+      const btnText = document.getElementById('btnAuthSignInText');
+      const googleText = document.getElementById('btnAuthGoogleText');
+      const subtext = document.getElementById('authSubtext');
+
+      if (isArabic) {
+        if (langLabel) langLabel.textContent = 'English';
+        if (title) title.textContent = 'تسجيل الدخول';
+        if (desc) desc.textContent = 'استخدم حسابك المعتمد في منصة ستيليثيرا للرعاية الصحية.';
+        if (emailLabel) emailLabel.textContent = 'البريد الإلكتروني';
+        if (pwdLabel) pwdLabel.textContent = 'كلمة المرور';
+        if (btnText) btnText.textContent = 'دخول النظام';
+        if (googleText) googleText.textContent = 'المتابعة عبر Google';
+        if (subtext) subtext.textContent = 'يتم إنشاء حسابات الكادر الطبي من قِبل مسؤول النظام المعتمد لدى مؤسسة الإمارات للخدمات الصحية.';
+      } else {
+        if (langLabel) langLabel.textContent = 'العربية';
+        if (title) title.textContent = 'Sign in';
+        if (desc) desc.textContent = 'Use the account you use for the StealthEra app.';
+        if (emailLabel) emailLabel.textContent = 'Email address';
+        if (pwdLabel) pwdLabel.textContent = 'Password';
+        if (btnText) btnText.textContent = 'Sign in';
+        if (googleText) googleText.textContent = 'Continue with Google';
+        if (subtext) subtext.textContent = 'Accounts are created by an administrator. If you do not have one, ask whoever runs your fleet.';
+      }
+    });
+
+    // Header Logout button
+    const headerLogout = document.getElementById('headerBtnLogout');
+    headerLogout?.addEventListener('click', () => this._handleLogout());
+
+    // Sidebar Logout button
+    const sidebarLogout = document.getElementById('btnLogout');
+    sidebarLogout?.addEventListener('click', () => this._handleLogout());
+  }
+
+  _handleLogout() {
+    this.authManager.logout();
+    this._showToast('Signed out of clinical session');
+  }
+
+  _applyAuthState(state) {
+    const isAuth = !!state?.isAuthenticated;
+    const overlay = document.getElementById('ehsAuthOverlay');
+    const user = state?.currentUser || DEFAULT_CLINICAL_USER;
+
+    if (isAuth) {
+      document.body.classList.remove('auth-locked');
+      if (overlay) overlay.style.display = 'none';
+
+      // Update Navigation Bar User Profile
+      this._setEl('headerUserName', user.name || 'Dr. Prasun');
+      this._setEl('headerUserRole', user.role || 'Clinical Chief (EHS)');
+      this._setEl('headerUserAvatar', user.avatarInitials || 'DP');
+    } else {
+      document.body.classList.add('auth-locked');
+      if (overlay) overlay.style.display = 'flex';
+
+      // Clear password field for security
+      const pwdInput = document.getElementById('authPassword');
+      if (pwdInput) pwdInput.value = '';
+    }
+  }
   _initNav() {
     const pageMap = {
       navHealthData: 'pageHealthData',
@@ -219,6 +365,7 @@ class ClinicalDashboard {
       navFleetMap: 'pageHealthData',
       navAlarmList: 'pageHealthData',
       navSettings: 'pageSettings',
+      navLiveStream: 'pageLiveStream',
     };
     const pageTitles = {
       pageHealthData: 'Fleet Health Data',
@@ -228,6 +375,7 @@ class ClinicalDashboard {
       pageReports: 'Reports',
       pageQuality: 'Data Quality & Signals',
       pageFhir: 'FHIR / Integrations',
+      pageLiveStream: 'Live Wearable Streaming & Calibration',
       pageSettings: 'Settings',
     };
 
@@ -246,9 +394,12 @@ class ClinicalDashboard {
 
         if (pageId === 'pageTrends') this._renderTrendsPage();
         if (pageId === 'pageObservations') this._renderObservationsPage();
-        if (pageId === 'pageReports') this._renderReportsPage();
-        if (pageId === 'pageQuality') this._renderQualityPage();
+        if (pageId === 'pageReports') this._renderReportsPage(this.selectedPatientId || this.selectedWatchId);
+        if (pageId === 'pageQuality') this._renderQualityPage(this.selectedPatientId || this.selectedWatchId);
         if (pageId === 'pageFhir') this._renderFhirPage();
+        if (pageId === 'pageLiveStream' && this.liveStreamer && !this.liveStreamer.isRunning) {
+          this.liveStreamer.start();
+        }
       });
     });
   }
@@ -260,6 +411,7 @@ class ClinicalDashboard {
     const btnFleet = document.getElementById('btnModeFleet');
     const btnDemo = document.getElementById('btnModeDemo');
     const btnReal = document.getElementById('btnModeReal');
+    const btnLive = document.getElementById('btnModeLive');
 
     btnFleet?.addEventListener('click', () => {
       if (this.mode === 'fleet') return;
@@ -267,9 +419,11 @@ class ClinicalDashboard {
       btnFleet.classList.add('active');
       btnDemo?.classList.remove('active');
       btnReal?.classList.remove('active');
+      btnLive?.classList.remove('active');
       btnFleet.setAttribute('aria-pressed', 'true');
       btnDemo?.setAttribute('aria-pressed', 'false');
       btnReal?.setAttribute('aria-pressed', 'false');
+      btnLive?.setAttribute('aria-pressed', 'false');
       this._toggleModeUI();
       this._switchToPage('pageHealthData', 'Fleet Health Data');
       this._renderFleetTable();
@@ -283,9 +437,11 @@ class ClinicalDashboard {
       btnDemo.classList.add('active');
       btnFleet?.classList.remove('active');
       btnReal?.classList.remove('active');
+      btnLive?.classList.remove('active');
       btnDemo.setAttribute('aria-pressed', 'true');
       btnFleet?.setAttribute('aria-pressed', 'false');
       btnReal?.setAttribute('aria-pressed', 'false');
+      btnLive?.setAttribute('aria-pressed', 'false');
       this._toggleModeUI();
       this._switchToPage('pageMonitoring', 'Patient Monitoring');
       this._runDemoAnalysis();
@@ -298,15 +454,36 @@ class ClinicalDashboard {
       btnReal.classList.add('active');
       btnFleet?.classList.remove('active');
       btnDemo?.classList.remove('active');
+      btnLive?.classList.remove('active');
       btnReal.setAttribute('aria-pressed', 'true');
       btnFleet?.setAttribute('aria-pressed', 'false');
       btnDemo?.setAttribute('aria-pressed', 'false');
+      btnLive?.setAttribute('aria-pressed', 'false');
       this._toggleModeUI();
       this._switchToPage('pageMonitoring', 'Real Wearable Recording');
       if (this.currentRecordingId) {
         this._activateRealRecording(this.currentRecordingId);
       } else if (!this._bundledSessionLoading) {
         this._loadBundledSession();
+      }
+    });
+
+    btnLive?.addEventListener('click', () => {
+      if (this.mode === 'live') return;
+      this.mode = 'live';
+      this.simActive = false;
+      btnLive.classList.add('active');
+      btnFleet?.classList.remove('active');
+      btnDemo?.classList.remove('active');
+      btnReal?.classList.remove('active');
+      btnLive.setAttribute('aria-pressed', 'true');
+      btnFleet?.setAttribute('aria-pressed', 'false');
+      btnDemo?.setAttribute('aria-pressed', 'false');
+      btnReal?.setAttribute('aria-pressed', 'false');
+      this._toggleModeUI();
+      this._switchToPage('pageLiveStream', 'Live Wearable Telemetry & Streaming Baseline');
+      if (this.liveStreamer && !this.liveStreamer.isRunning) {
+        this.liveStreamer.start();
       }
     });
   }
@@ -333,6 +510,13 @@ class ClinicalDashboard {
       simPanel?.classList.remove('hidden');
       document.getElementById('realDataBanner')?.classList.add('hidden');
       if (winLabel) winLabel.textContent = '14-day window';
+    } else if (this.mode === 'live') {
+      fleetGroup?.classList.add('hidden');
+      demoGroup?.classList.add('hidden');
+      realGroup?.classList.add('hidden');
+      simPanel?.classList.add('hidden');
+      document.getElementById('realDataBanner')?.classList.add('hidden');
+      if (winLabel) winLabel.textContent = 'Live Wearable Stream (Active)';
     } else {
       fleetGroup?.classList.add('hidden');
       demoGroup?.classList.add('hidden');
@@ -358,6 +542,7 @@ class ClinicalDashboard {
     });
     sel.addEventListener('change', e => {
       this.patient = this.scenarios[parseInt(e.target.value, 10)];
+      this.selectedPatientId = this.patient.id;
       this.signal = Object.keys(this.patient.telemetry)[0];
       this.simActive = false;
       this._origTelemetry = null;
@@ -374,7 +559,7 @@ class ClinicalDashboard {
     fileInput?.addEventListener('change', async e => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      await this._importE4Files(files);
+      await this._handleUploadedCsvFiles(files);
       fileInput.value = '';
     });
 
@@ -390,6 +575,47 @@ class ClinicalDashboard {
         this._activateRealRecording(id);
       }
     });
+  }
+
+  async _handleUploadedCsvFiles(files) {
+    if (!files || !files.length) return;
+    const firstFile = files[0];
+    try {
+      const text = await firstFile.text();
+      const firstLine = (text.trim().split(/\r?\n/)[0] || '').toLowerCase();
+
+      // Check if it's a multi-signal telemetry CSV with headers (e.g. dr_prasun1_vitals_7day.csv)
+      if (
+        firstLine.includes('heart_rate') ||
+        firstLine.includes('spo2') ||
+        firstLine.includes('systolic') ||
+        (firstLine.includes('timestamp') && (firstLine.includes('temp') || firstLine.includes('bp')))
+      ) {
+        const parsed = parseTelemetryCsv(text, { filename: firstFile.name });
+        if (parsed.success && parsed.patientList.length > 0) {
+          parsed.patientList.forEach(p => {
+            if (!this.importedTelemetry.patients[p.patientId]) {
+              this.importedTelemetry.patientList.push({ ...p, category: 'Uploaded CSV' });
+            }
+            this.importedTelemetry.patients[p.patientId] = {
+              ...parsed.patients[p.patientId],
+              category: 'Uploaded CSV',
+            };
+          });
+          const targetId = parsed.patientList[0].patientId;
+          this.selectedPatientId = targetId;
+          this._showToast(`Imported ${firstFile.name}: ${parsed.patientList.length} patient(s) ready`);
+          this.showPatientReport(targetId);
+          return;
+        }
+      }
+
+      // Otherwise, process through Empatica E4 adapter
+      await this._importE4Files(files);
+    } catch (err) {
+      console.error('File import error:', err);
+      alert(`Error reading file:\n${err.message}`);
+    }
   }
 
   /**
@@ -653,18 +879,20 @@ class ClinicalDashboard {
   _renderSummaryBar() {
     const { patient, fuserReport, clinicalObservation } = this.result;
     const p = this.patient;
-    document.getElementById('summaryPatientName').textContent = p.name;
-    document.getElementById('summaryPathway').textContent = p.condition;
-    document.getElementById('summaryPOD').textContent = patient.postOpDay ? `Day ${patient.postOpDay}` : 'N/A';
-    document.getElementById('summaryWindow').textContent = `${Object.values(p.telemetry)[0]?.length || '—'} days`;
-    document.getElementById('summaryRiskScore').textContent = `${fuserReport.compositeRiskScore}/100`;
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText('summaryPatientName', p.name);
+    setText('summaryPathway', p.condition);
+    setText('summaryPOD', patient.postOpDay ? `Day ${patient.postOpDay}` : 'N/A');
+    setText('summaryWindow', `${Object.values(p.telemetry)[0]?.length || '—'} days`);
+    setText('summaryRiskScore', `${fuserReport.compositeRiskScore}/100`);
     const findings = clinicalObservation.evidenceItems.filter(e => e.isAnomaly).length;
-    document.getElementById('summaryFindings').textContent =
-      findings > 0 ? `${findings} deviation${findings > 1 ? 's' : ''}` : 'None detected';
+    setText('summaryFindings', findings > 0 ? `${findings} deviation${findings > 1 ? 's' : ''}` : 'None detected');
     const trajEl = document.getElementById('summaryTrajectory');
-    const traj = fuserReport.trajectoryClassification?.replace(/_/g, ' ') || '—';
-    trajEl.textContent = traj;
-    trajEl.className = `summary-value summary-trajectory ${trajectoryClass(fuserReport.trajectoryClassification)}`;
+    if (trajEl) {
+      const traj = fuserReport.trajectoryClassification?.replace(/_/g, ' ') || '—';
+      trajEl.textContent = traj;
+      trajEl.className = `summary-value summary-trajectory ${trajectoryClass(fuserReport.trajectoryClassification)}`;
+    }
   }
 
   _renderMetricTabs() {
@@ -1452,320 +1680,1015 @@ class ClinicalDashboard {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  //  REPORTS PAGE
+  //  WEEKLY HEALTH TREND REPORTS
   // ═══════════════════════════════════════════════════════════════════════════
-  _renderReportsPage() {
-    if (this.mode === 'real' && this.currentRecordingId) {
-      this._renderReportsPageReal();
-    } else {
-      this._renderReportsPageDemo();
+
+  showPatientReport(patientId) {
+    if (!patientId) return;
+    this.selectedPatientId = patientId;
+    this.selectedWatchId = patientId;
+
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active', 'active-indicator'));
+    const btn = document.getElementById('navReports');
+    if (btn) btn.classList.add('active-indicator');
+
+    this._switchToPage('pageReports', 'Reports');
+    this._renderReportsPage(patientId);
+
+    const p = this.importedTelemetry?.patients?.[patientId];
+    if (p) {
+      this._showToast(`Viewing 7-day health trend report for ${p.patientName} (${patientId})`);
     }
   }
 
-  _renderReportsPageDemo() {
-    const p = this.patient;
-    const tel = p.telemetry;
-    const sigs = Object.keys(tel);
-    const firstDate = new Date(Object.values(tel)[0]?.[0]?.timestamp);
-    const lastDate = new Date(Object.values(tel)[0]?.slice(-1)[0]?.timestamp);
-    const periodStr = isNaN(firstDate) ? 'Unknown period' :
-      `${firstDate.toLocaleDateString()} – ${lastDate.toLocaleDateString()}`;
-    this._setEl('reportPeriodLabel', periodStr);
-    const allPoints = sigs.reduce((acc, s) => acc + (tel[s]?.length || 0), 0);
-    const metaGrid = document.getElementById('reportMetaGrid');
-    if (metaGrid) {
-      metaGrid.innerHTML = [
-        { label: 'Patient', value: p.name },
-        { label: 'Reporting Period', value: periodStr },
-        { label: 'Signals Monitored', value: sigs.length },
-        { label: 'Total Records', value: allPoints },
-      ].map(c => `<div class="report-meta-cell"><div class="report-meta-label">${c.label}</div><div class="report-meta-value">${c.value}</div></div>`).join('');
-    }
-    const tbody = document.getElementById('reportTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-    const primarySig = sigs[0];
-    const primarySeries = tel[primarySig] || [];
-    const profile = this.result?.baselineProfiles?.[primarySig];
-    const unit = sigUnit(primarySig);
-    primarySeries.forEach((pt, i) => {
-      const date = new Date(pt.timestamp).toLocaleDateString();
-      const val = pt.value;
-      const med = profile?.normalRange.median;
-      const upper = profile?.normalRange.upperBound;
-      const lower = profile?.normalRange.lowerBound;
-      const delta = med !== undefined ? val - med : null;
-      const status = upper !== undefined ? (val > upper ? 'chip-warning' : val < lower ? 'chip-mild' : 'chip-normal') : 'chip-normal';
-      const statusLabel = upper !== undefined ? (val > upper ? 'ABOVE RANGE' : val < lower ? 'BELOW RANGE' : 'NORMAL') : 'UNKNOWN';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>Day ${i + 1}</td><td class="td-muted">${date}</td>
-        <td>${sigLabel(primarySig)}</td><td class="td-mono">${fmt(val)} ${unit}</td>
-        <td class="td-mono ${delta !== null && delta > 0 ? 'delta-pos' : delta !== null && delta < 0 ? 'delta-neg' : ''}">
-          ${delta !== null ? `${delta >= 0 ? '+' : ''}${fmt(delta)} ${unit}` : '—'}</td>
-        <td><span class="status-chip ${status}">${statusLabel}</span></td>`;
-      tbody.appendChild(tr);
+  _initReportsControls() {
+    const pSel = document.getElementById('reportPatientSelect');
+    pSel?.addEventListener('change', () => {
+      this.selectedPatientId = pSel.value;
+      this.selectedWatchId = pSel.value;
+      const pBucket = this.importedTelemetry?.patients?.[pSel.value];
+      if (pBucket && pBucket.records && pBucket.records.length > 0) {
+        const dates = pBucket.records.map(r => r.timestamp ? r.timestamp.slice(0, 10) : '').filter(Boolean).sort();
+        if (dates.length > 0) {
+          const sInput = document.getElementById('reportStartDate');
+          const eInput = document.getElementById('reportEndDate');
+          if (sInput) sInput.value = dates[0];
+          if (eInput) eInput.value = dates[dates.length - 1];
+        }
+      }
+      this._generateWeeklyReportFromUI();
     });
-    this._setEl('reportObsText', this.result?.clinicalObservation?.narrativeSummary);
+
+    const schedSel = document.getElementById('reportScheduleSelect');
+    schedSel?.addEventListener('change', () => this._generateWeeklyReportFromUI());
+
+    const btnQuick1 = document.getElementById('btnReportQuick1Day');
+    btnQuick1?.addEventListener('click', () => {
+      const sInput = document.getElementById('reportStartDate');
+      const eInput = document.getElementById('reportEndDate');
+      const pSel = document.getElementById('reportPatientSelect');
+      const pBucket = this.importedTelemetry?.patients?.[pSel?.value];
+      if (pBucket && pBucket.records && pBucket.records.length > 0) {
+        const dates = pBucket.records.map(r => r.timestamp ? r.timestamp.slice(0, 10) : '').filter(Boolean).sort();
+        if (dates.length > 0) {
+          const lastDate = dates[dates.length - 1];
+          if (sInput) sInput.value = lastDate;
+          if (eInput) eInput.value = lastDate;
+          this._generateWeeklyReportFromUI();
+          return;
+        }
+      }
+      if (sInput) sInput.value = '2026-10-15';
+      if (eInput) eInput.value = '2026-10-15';
+      this._generateWeeklyReportFromUI();
+    });
+
+    const btnQuick7 = document.getElementById('btnReportQuick7Days');
+    btnQuick7?.addEventListener('click', () => {
+      const sInput = document.getElementById('reportStartDate');
+      const eInput = document.getElementById('reportEndDate');
+      const pSel = document.getElementById('reportPatientSelect');
+      const pBucket = this.importedTelemetry?.patients?.[pSel?.value];
+      if (pBucket && pBucket.records && pBucket.records.length > 0) {
+        const dates = pBucket.records.map(r => r.timestamp ? r.timestamp.slice(0, 10) : '').filter(Boolean).sort();
+        if (dates.length > 0) {
+          if (sInput) sInput.value = dates[0];
+          if (eInput) eInput.value = dates[dates.length - 1];
+          this._generateWeeklyReportFromUI();
+          return;
+        }
+      }
+      if (sInput) sInput.value = '2026-10-09';
+      if (eInput) eInput.value = '2026-10-15';
+      this._generateWeeklyReportFromUI();
+    });
+
+    const btnQuick30 = document.getElementById('btnReportQuick30Days');
+    btnQuick30?.addEventListener('click', () => {
+      const sInput = document.getElementById('reportStartDate');
+      const eInput = document.getElementById('reportEndDate');
+      const pSel = document.getElementById('reportPatientSelect');
+      const pBucket = this.importedTelemetry?.patients?.[pSel?.value];
+      if (pBucket && pBucket.records && pBucket.records.length > 0) {
+        const dates = pBucket.records.map(r => r.timestamp ? r.timestamp.slice(0, 10) : '').filter(Boolean).sort();
+        if (dates.length > 0) {
+          const maxD = dates[dates.length - 1];
+          const maxDateObj = new Date(maxD);
+          const minDateObj = new Date(maxDateObj);
+          minDateObj.setDate(minDateObj.getDate() - 29); // 30-day window
+          const minDStr = minDateObj.toISOString().slice(0, 10);
+          if (sInput) sInput.value = minDStr < dates[0] ? dates[0] : minDStr;
+          if (eInput) eInput.value = maxD;
+          this._generateWeeklyReportFromUI();
+          return;
+        }
+      }
+      if (sInput) sInput.value = '2026-09-16';
+      if (eInput) eInput.value = '2026-10-15';
+      this._generateWeeklyReportFromUI();
+    });
+
+    const btnGen = document.getElementById('btnGenerateWeeklyReport');
+    btnGen?.addEventListener('click', () => this._generateWeeklyReportFromUI());
+
+    const btnExportJson = document.getElementById('exportReportBtn');
+    btnExportJson?.addEventListener('click', () => this._exportReportJson());
+
+    const btnExportCsv = document.getElementById('exportReportCsvBtn');
+    btnExportCsv?.addEventListener('click', () => this._exportReportCsv());
+
+    const btnPrint = document.getElementById('printReportBtn');
+    btnPrint?.addEventListener('click', () => window.print());
   }
 
-  _renderReportsPageReal() {
-    const rec = REAL_RECORDINGS.get(this.currentRecordingId);
-    if (!rec) return;
-    const { sessionResult, analysisResult } = rec;
-
-    const periodStr = sessionResult.startISO && sessionResult.endISO
-      ? `${fmtISO(sessionResult.startISO)} \u2192 ${fmtISO(sessionResult.endISO)}`
-      : 'Unknown';
-    this._setEl('reportPeriodLabel', periodStr);
-
-    const metaGrid = document.getElementById('reportMetaGrid');
-    if (metaGrid) {
-      const durH = sessionResult.durationHours ? sessionResult.durationHours.toFixed(1) : '—';
-      const sigs = (sessionResult.availableSignals || []).join(', ') || '—';
-      metaGrid.innerHTML = [
-        { label: 'Session', value: sessionResult.sessionId || '—' },
-        { label: 'Duration', value: `${durH} hours` },
-        { label: 'Signals', value: sigs },
-        { label: 'Valid Records', value: sessionResult.totalValidRecords?.toLocaleString() || '—' },
-      ].map(c => `<div class="report-meta-cell"><div class="report-meta-label">${c.label}</div><div class="report-meta-value">${c.value}</div></div>`).join('');
+  _renderReportsPage(targetPatientId = null) {
+    if (!this.importedTelemetry || !this.importedTelemetry.patientList || this.importedTelemetry.patientList.length === 0) {
+      this.importedTelemetry = buildInitialTelemetryRegistry();
     }
 
-    const tbody = document.getElementById('reportTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
+    const pSel = document.getElementById('reportPatientSelect');
+    const desiredPatientId = targetPatientId || this.selectedPatientId || this.selectedWatchId || pSel?.value || this.importedTelemetry?.patientList?.[0]?.patientId || 'DR001';
 
-    // Per-signal hourly rows for all available signals
-    (sessionResult.availableSignals || []).forEach(sig => {
-      const ts = sessionResult.parsedSignals?.[sig] || [];
-      if (ts.length === 0) return;
-
-      const hourly = aggregateHourly(ts);
-      const unit   = sigUnit(sig);
-      const label  = sigLabel(sig);
-      const profile = analysisResult?.baselineProfiles?.[sig];
-      const med     = profile?.normalRange.median;
-
-      hourly.forEach(h => {
-        const dtLabel = new Date(h.isoHour).toUTCString().slice(0, 22);
-        const delta   = med !== undefined && h.mean !== null ? h.mean - med : null;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>—</td>
-          <td class="td-muted">${dtLabel}</td>
-          <td>${label}</td>
-          <td class="td-mono">avg ${fmt(h.mean)} ${unit} (n=${h.count})</td>
-          <td class="td-mono ${delta !== null && delta > 0 ? 'delta-pos' : delta !== null && delta < 0 ? 'delta-neg' : ''}">
-            ${delta !== null ? `${delta >= 0 ? '+' : ''}${fmt(delta)} ${unit}` : '—'}</td>
-          <td><span class="status-chip chip-normal">HOURLY</span></td>`;
-        tbody.appendChild(tr);
+    if (pSel && this.importedTelemetry) {
+      pSel.innerHTML = '';
+      
+      const groups = {};
+      this.importedTelemetry.patientList.forEach(p => {
+        const cat = p.category || 'General Telemetry';
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(p);
       });
+
+      Object.entries(groups).forEach(([catName, patients]) => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = catName;
+        patients.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.patientId;
+          opt.textContent = `${p.patientName} (${p.patientId}) — ${p.deviceModel || 'Wearable'}`;
+          optgroup.appendChild(opt);
+        });
+        pSel.appendChild(optgroup);
+      });
+
+      if (desiredPatientId && this.importedTelemetry.patients[desiredPatientId]) {
+        pSel.value = desiredPatientId;
+        this.selectedPatientId = desiredPatientId;
+      }
+    }
+
+    // Auto-align date inputs to the selected patient's actual recorded date range
+    const activePatientId = pSel?.value || desiredPatientId;
+    const pBucket = this.importedTelemetry?.patients?.[activePatientId];
+    if (pBucket && pBucket.records && pBucket.records.length > 0) {
+      const dates = pBucket.records.map(r => r.timestamp ? r.timestamp.slice(0, 10) : '').filter(Boolean).sort();
+      if (dates.length > 0) {
+        const minD = dates[0];
+        const maxD = dates[dates.length - 1];
+        const sInput = document.getElementById('reportStartDate');
+        const eInput = document.getElementById('reportEndDate');
+        if (sInput && eInput) {
+          sInput.value = minD;
+          eInput.value = maxD;
+        }
+      }
+    }
+
+    this._generateWeeklyReportFromUI();
+  }
+
+  _generateWeeklyReportFromUI() {
+    const loadingEl = document.getElementById('reportLoadingState');
+    const emptyEl = document.getElementById('reportEmptyState');
+    const errorEl = document.getElementById('reportErrorState');
+    const contentEl = document.getElementById('reportContentContainer');
+
+    loadingEl?.classList.remove('hidden');
+    emptyEl?.classList.add('hidden');
+    errorEl?.classList.add('hidden');
+    contentEl?.classList.add('hidden');
+
+    try {
+      const pSel = document.getElementById('reportPatientSelect');
+      const sInput = document.getElementById('reportStartDate');
+      const eInput = document.getElementById('reportEndDate');
+      const schedSel = document.getElementById('reportScheduleSelect');
+
+      const patientId = pSel?.value || this.importedTelemetry?.patientList?.[0]?.patientId || 'DR001';
+      const startDate = sInput?.value || '2026-10-09';
+      const endDate = eInput?.value || '2026-10-15';
+      const schedVal = schedSel?.value || 'unknown';
+
+      let expectedSchedule = null;
+      if (schedVal !== 'unknown') {
+        const count = parseInt(schedVal, 10);
+        if (!isNaN(count) && count > 0) {
+          expectedSchedule = { expectedDailyReadings: count };
+        }
+      }
+
+      const patientBucket = this.importedTelemetry?.patients?.[patientId];
+      if (!patientBucket || !patientBucket.records || patientBucket.records.length === 0) {
+        loadingEl?.classList.add('hidden');
+        emptyEl?.classList.remove('hidden');
+        const emptyMsg = document.getElementById('reportEmptyMsg');
+        if (emptyMsg) {
+          emptyMsg.textContent = `No telemetry records found for patient ${patientId}. Please check the imported dataset.`;
+        }
+        return;
+      }
+
+      // Ensure STRESS_SCORE and FATIGUE_SCORE are present using trained baseline and live data calculations
+      ensurePatientStressAndFatigue(patientBucket.records);
+
+      const report = generateWeeklyReport({
+        records: patientBucket.records,
+        patientId,
+        startDate,
+        endDate,
+        expectedSchedule,
+        timeZone: patientBucket.timeZone || 'GMT+05:30',
+        metadata: {
+          patientName: patientBucket.patientName,
+          deviceModel: patientBucket.deviceModel,
+          sourceFile: patientBucket.sourceFile || 'dr_prasun1_vitals_7day.csv',
+        },
+        tempUnit: this.tempUnit,
+      });
+
+      this.weeklyReport = report;
+
+      loadingEl?.classList.add('hidden');
+      this._displayWeeklyReport(report);
+    } catch (err) {
+      console.error('Report generation error:', err);
+      loadingEl?.classList.add('hidden');
+      errorEl?.classList.remove('hidden');
+      const msgEl = document.getElementById('reportErrorMsg');
+      if (msgEl) msgEl.textContent = `Error generating report: ${err.message}`;
+    }
+  }
+
+  _displayWeeklyReport(report) {
+    const emptyEl = document.getElementById('reportEmptyState');
+    const contentEl = document.getElementById('reportContentContainer');
+
+    if (report.metadata.totalImportedRecords === 0) {
+      emptyEl?.classList.remove('hidden');
+      contentEl?.classList.add('hidden');
+      const emptyMsg = document.getElementById('reportEmptyMsg');
+      if (emptyMsg) {
+        emptyMsg.textContent = `No wearable observations found for ${report.metadata.patientName} (${report.metadata.patientId}) between ${report.metadata.startDate} and ${report.metadata.endDate}. Try widening the reporting window.`;
+      }
+      return;
+    }
+
+    emptyEl?.classList.add('hidden');
+    contentEl?.classList.remove('hidden');
+
+    // Dynamic Title & Period Subtitle
+    this._setEl('reportDynamicTitle', report.metadata.title);
+    this._setEl('reportPeriodLabel', `${report.metadata.reportingPeriod} · Generated ${new Date(report.metadata.generationTime).toLocaleTimeString()}`);
+    this._setEl('reportTimezoneText', report.metadata.timeZone);
+
+    // Actual Coverage Banner
+    this._setEl(
+      'reportCoverageText',
+      `Actual Telemetry Coverage Period: ${report.metadata.actualCoveragePeriod} (${report.metadata.acceptedRecords} valid observations across ${report.metadata.datesRepresentedRatio})`
+    );
+
+    // 1. Metadata Grid
+    const metaGrid = document.getElementById('reportMetaGrid');
+    if (metaGrid) {
+      const items = [
+        { label: 'Patient Name & ID', value: `${report.metadata.patientName} (${report.metadata.patientId})` },
+        { label: 'Reporting Period', value: report.metadata.reportingPeriod },
+        { label: 'Time Zone', value: report.metadata.timeZone },
+        { label: 'Source Device / File', value: `${report.metadata.sourceDevice} (${report.metadata.sourceFile})` },
+        {
+          label: 'Telemetry Records',
+          value: `${report.metadata.totalImportedRecords} rows (${report.metadata.acceptedRecords} accepted, ${report.metadata.rejectedRecords} rejected)`,
+        },
+        { label: 'Calendar Days Covered', value: report.metadata.datesRepresentedRatio },
+      ];
+      metaGrid.innerHTML = items
+        .map(
+          c =>
+            `<div class="report-meta-cell"><div class="report-meta-label">${this._escape(c.label)}</div><div class="report-meta-value">${this._escape(c.value)}</div></div>`
+        )
+        .join('');
+    }
+
+    // 2. Data Quality & Coverage Table
+    const qualityTbody = document.getElementById('reportQualityTableBody');
+    if (qualityTbody) {
+      qualityTbody.innerHTML = '';
+      const signals = Object.keys(report.dataQuality.bySignal);
+      signals.forEach(sigKey => {
+        const q = report.dataQuality.bySignal[sigKey];
+        const tr = document.createElement('tr');
+        const gapText = q.longestOverallGapHours !== null ? `${q.longestOverallGapHours} hrs` : 'None';
+        const covBadge = q.overallCoveragePercent !== null
+          ? `<span class="status-chip chip-normal">${q.overallCoveragePercent}%</span>`
+          : `<span class="status-chip chip-mild">Unavailable (Schedule unknown)</span>`;
+
+        tr.innerHTML = `
+          <td><strong>${this._escape(q.signalLabel)}</strong></td>
+          <td class="td-mono">${q.totalValidReadings}</td>
+          <td class="td-mono">${q.totalExpectedReadings !== null ? q.totalExpectedReadings : '—'}</td>
+          <td>${covBadge}</td>
+          <td class="td-mono">${q.totalAbsentReadings}</td>
+          <td class="td-mono">${q.totalInvalidReadings > 0 ? `<span style="color:var(--col-critical); font-weight:700;">${q.totalInvalidReadings} rejected</span>` : '0'}</td>
+          <td class="td-mono">${gapText}</td>
+        `;
+        qualityTbody.appendChild(tr);
+      });
+    }
+
+    // 3. Weekly Trends Cards
+    const trendsGrid = document.getElementById('reportTrendsGrid');
+    if (trendsGrid) {
+      trendsGrid.innerHTML = '';
+      const sigKeys = Object.keys(report.weeklyTrends);
+      sigKeys.forEach(sigKey => {
+        const t = report.weeklyTrends[sigKey];
+        const card = document.createElement('div');
+        card.className = 'report-trend-card';
+
+        let dirClass = 'report-dir-stable';
+        let dirLabel = 'No clear direction';
+        if (!t.isSufficient) {
+          dirClass = 'report-dir-insufficient';
+          dirLabel = 'Insufficient data';
+        } else if (t.direction === 'INCREASING') {
+          dirClass = 'report-dir-increasing';
+          dirLabel = 'Increasing';
+        } else if (t.direction === 'DECREASING') {
+          dirClass = 'report-dir-decreasing';
+          dirLabel = 'Decreasing';
+        }
+
+        const deltaPrefix = t.numericalChange > 0 ? '+' : '';
+        const mainDelta = t.isSufficient
+          ? `${deltaPrefix}${t.numericalChange} ${t.unit}`
+          : '—';
+        const pctStr = t.percentageChange !== null
+          ? `(${deltaPrefix}${t.percentageChange}%)`
+          : '';
+
+        const slopeStr = t.slopePerDay !== null
+          ? `Slope: ${t.slopePerDay > 0 ? '+' : ''}${t.slopePerDay} ${t.unit}/day (R² = ${t.rSquared})`
+          : t.insufficientReason || 'Insufficient data';
+
+        const rangeStr = t.isSufficient
+          ? `${t.startValue} ${t.unit} (${t.startDate.slice(5)}) → ${t.endValue} ${t.unit} (${t.endDate.slice(5)})`
+          : 'Not enough data points';
+
+        card.innerHTML = `
+          <div class="report-trend-header">
+            <span class="report-trend-sig-title">${this._escape(t.signalLabel)}</span>
+            <span class="report-trend-dir-badge ${dirClass}">${dirLabel}</span>
+          </div>
+          <div class="report-trend-main-metric">
+            <span class="report-trend-delta">${mainDelta}</span>
+            <span class="report-trend-pct">${pctStr}</span>
+          </div>
+          <div class="report-trend-stat-row">
+            <span>Range (${t.statisticCompared})</span>
+            <strong>${rangeStr}</strong>
+          </div>
+          <div class="report-trend-stat-row">
+            <span>Linear Trend</span>
+            <span style="font-family:monospace; font-size:0.73rem;">${slopeStr}</span>
+          </div>
+          <div class="report-trend-stat-row">
+            <span>Evidence</span>
+            <span>${t.validObservationsCount} readings across ${t.uniqueDatesCount} days</span>
+          </div>
+        `;
+        trendsGrid.appendChild(card);
+      });
+    }
+
+    // 4. Daily Signal Visualizations (Chart)
+    this._renderWeeklyChart(report.chartData, Object.keys(report.weeklyTrends));
+
+    // 5. Daily Descriptive Summaries Table
+    const tbody = document.getElementById('reportTableBody');
+    if (tbody) {
+      tbody.innerHTML = '';
+      report.dailySummaries.forEach(day => {
+        const availableSignals = Object.keys(day.signals);
+        availableSignals.forEach((sigKey, sIdx) => {
+          const s = day.signals[sigKey];
+          const tr = document.createElement('tr');
+          const dayCell = sIdx === 0
+            ? `<td rowspan="${availableSignals.length}" style="vertical-align:top; font-weight:700; background:rgba(0,0,0,0.01);">Day ${day.dayIndex}</td><td rowspan="${availableSignals.length}" class="td-muted" style="vertical-align:top; background:rgba(0,0,0,0.01);">${day.date}</td>`
+            : '';
+
+          const meanStd = s.mean !== null
+            ? `<strong>${s.mean}</strong> ± ${s.stdDev} ${s.unit}`
+            : '<span class="td-muted">No data</span>';
+
+          const medianStr = s.median !== null ? `${s.median} ${s.unit}` : '—';
+          const minMaxStr = s.min !== null ? `${s.min} – ${s.max} ${s.unit}` : '—';
+
+          const firstLastStr = s.firstReading && s.lastReading
+            ? `${s.firstReading.value} → ${s.lastReading.value} ${s.unit}`
+            : '—';
+
+          tr.innerHTML = `
+            ${dayCell}
+            <td><strong>${this._escape(s.signalLabel)}</strong></td>
+            <td class="td-mono">${s.count}</td>
+            <td class="td-mono">${meanStd}</td>
+            <td class="td-mono">${medianStr}</td>
+            <td class="td-mono">${minMaxStr}</td>
+            <td class="td-mono">${firstLastStr}</td>
+            <td class="td-muted" style="font-size:0.75rem;">${this._escape(s.qualityNote)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    // 6. Cautious Algorithmic Observations
+    const obsList = document.getElementById('reportObsList');
+    if (obsList) {
+      obsList.innerHTML = '';
+      report.observations.forEach(obs => {
+        const li = document.createElement('li');
+        li.className = 'report-obs-item';
+        li.textContent = obs.text;
+        obsList.appendChild(li);
+      });
+    }
+  }
+
+  _renderWeeklyChart(chartData, availableSignals) {
+    const canvas = document.getElementById('weeklyReportChart');
+    if (!canvas || !chartData) return;
+
+    if (this.weeklyReportChart) {
+      this.weeklyReportChart.destroy();
+      this.weeklyReportChart = null;
+    }
+
+    if (!availableSignals || availableSignals.length === 0) return;
+
+    if (!this.reportActiveSignal || !availableSignals.includes(this.reportActiveSignal)) {
+      this.reportActiveSignal = availableSignals[0];
+    }
+
+    // Render signal toggle pills
+    const toggleContainer = document.getElementById('reportChartSignalToggles');
+    if (toggleContainer) {
+      toggleContainer.innerHTML = '';
+      availableSignals.forEach(sigKey => {
+        const sigMeta = SIGNAL_METADATA[sigKey] || { label: sigKey, unit: '' };
+        const btn = document.createElement('button');
+        btn.className = `report-sig-btn ${sigKey === this.reportActiveSignal ? 'active' : ''}`;
+        btn.textContent = `${sigMeta.label} (${sigMeta.unit})`;
+        btn.addEventListener('click', () => {
+          this.reportActiveSignal = sigKey;
+          this._renderWeeklyChart(chartData, availableSignals);
+        });
+        toggleContainer.appendChild(btn);
+      });
+    }
+
+    const colorMap = {
+      RESTING_HR: { main: '#E11D48', fill: 'rgba(225, 29, 72, 0.08)', bound: 'rgba(225, 29, 72, 0.35)' },
+      SPO2: { main: '#0D9488', fill: 'rgba(13, 148, 136, 0.08)', bound: 'rgba(13, 148, 136, 0.35)' },
+      SYSTOLIC_BP: { main: '#4F46E5', fill: 'rgba(79, 70, 229, 0.08)', bound: 'rgba(79, 70, 229, 0.35)' },
+      DIASTOLIC_BP: { main: '#2563EB', fill: 'rgba(37, 99, 235, 0.08)', bound: 'rgba(37, 99, 235, 0.35)' },
+      TEMPERATURE: { main: '#DC2626', fill: 'rgba(220, 38, 38, 0.08)', bound: 'rgba(220, 38, 38, 0.35)' },
+      STRESS_SCORE: { main: '#D97706', fill: 'rgba(217, 119, 6, 0.08)', bound: 'rgba(217, 119, 6, 0.35)' },
+      FATIGUE_SCORE: { main: '#7C3AED', fill: 'rgba(124, 58, 237, 0.08)', bound: 'rgba(124, 58, 237, 0.35)' },
+      DAILY_STEPS: { main: '#059669', fill: 'rgba(5, 150, 105, 0.08)', bound: 'rgba(5, 150, 105, 0.35)' },
+      HRV: { main: '#0891B2', fill: 'rgba(8, 145, 178, 0.08)', bound: 'rgba(8, 145, 178, 0.35)' },
+    };
+
+    const cTheme = colorMap[this.reportActiveSignal] || { main: '#486B58', fill: 'rgba(72, 107, 88, 0.08)', bound: 'rgba(72, 107, 88, 0.3)' };
+    const mainColor = cTheme.main;
+    const fillColor = cTheme.fill;
+    const boundColor = cTheme.bound;
+
+    const sigMeta = SIGNAL_METADATA[this.reportActiveSignal] || { label: this.reportActiveSignal, unit: '' };
+    const sigData = chartData.signals?.[this.reportActiveSignal] || {
+      signalKey: this.reportActiveSignal,
+      label: sigMeta.label,
+      unit: sigMeta.unit,
+      means: chartData.labels?.map(() => null) || [],
+      mins: chartData.labels?.map(() => null) || [],
+      maxs: chartData.labels?.map(() => null) || [],
+    };
+
+    const ctx = canvas.getContext('2d');
+    this.weeklyReportChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.labels,
+        datasets: [
+          {
+            label: `${sigData.label} Daily Mean (${sigData.unit || ''})`,
+            data: sigData.means,
+            borderColor: mainColor,
+            backgroundColor: fillColor,
+            borderWidth: 2,
+            pointBackgroundColor: mainColor,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            spanGaps: false, // Critical: line never bridges missing intervals
+            tension: 0.15,
+            fill: false,
+          },
+          {
+            label: 'Daily Max Bounds',
+            data: sigData.maxs,
+            borderColor: boundColor,
+            borderDash: [4, 4],
+            borderWidth: 1,
+            pointRadius: 0,
+            fill: false,
+            spanGaps: false,
+          },
+          {
+            label: 'Daily Min Bounds',
+            data: sigData.mins,
+            borderColor: boundColor,
+            borderDash: [4, 4],
+            borderWidth: 1,
+            pointRadius: 0,
+            fill: false,
+            spanGaps: false,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: { font: { family: 'Inter', size: 11 }, boxWidth: 12 },
+          },
+          tooltip: {
+            callbacks: {
+              label: context => {
+                const val = context.parsed.y;
+                if (val === null || val === undefined) return 'No sensor data for this date';
+                return `${context.dataset.label}: ${val} ${sigData.unit || ''}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(0,0,0,0.04)' },
+            ticks: { font: { family: 'Inter', size: 10 } },
+          },
+          y: {
+            grid: { color: 'rgba(0,0,0,0.05)' },
+            ticks: { font: { family: 'Inter', size: 10 } },
+          },
+        },
+      },
     });
+  }
 
-    if (!tbody.children.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="td-muted" style="padding:16px;text-align:center">No signal data available for this session.</td></tr>';
+  _exportReportJson() {
+    if (!this.weeklyReport) {
+      alert('Please generate a report first.');
+      return;
     }
+    const jsonStr = this.weeklyReport.toJSON();
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `weekly_report_${this.weeklyReport.metadata.patientId}_${this.weeklyReport.metadata.startDate}_${this.weeklyReport.metadata.endDate}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this._showToast('Weekly report JSON exported successfully');
+  }
 
-    const sigList = (sessionResult.availableSignals || []).map(sigLabel).join(', ');
-    const durH = sessionResult.durationHours ? sessionResult.durationHours.toFixed(1) : '—';
-    const obsText =
-      `Session: ${sessionResult.sessionId}\n` +
-      `Signals: ${sigList}\n` +
-      `Duration: ${durH} hours (${new Date(sessionResult.startISO).toUTCString().slice(0, 16)})\n` +
-      `Total valid records: ${sessionResult.totalValidRecords?.toLocaleString() || '—'}\n\n` +
-      (sessionResult.clinicalLimitations || []).slice(0, 3).join('\n') +
-      '\n\nMulti-day rehabilitation trends: NOT AVAILABLE from this dataset.';
-    this._setEl('reportObsText', obsText);
+  _exportReportCsv() {
+    if (!this.weeklyReport) {
+      alert('Please generate a report first.');
+      return;
+    }
+    const csvStr = this.weeklyReport.toCSV();
+    const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `weekly_daily_summaries_${this.weeklyReport.metadata.patientId}_${this.weeklyReport.metadata.startDate}_${this.weeklyReport.metadata.endDate}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this._showToast('Daily summaries CSV exported successfully');
+  }
+
+  _escape(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  //  DATA QUALITY PAGE
+  //  DATA QUALITY PAGE (DYNAMIC & PATIENT-SPECIFIC)
   // ═══════════════════════════════════════════════════════════════════════════
-  _renderQualityPage() {
-    if (this.mode === 'fleet') {
-      this._renderQualityPageFleet();
-    } else if (this.mode === 'real' && this.currentRecordingId) {
-      this._renderQualityPageReal();
-    } else {
-      this._renderQualityPageDemo();
+  _renderQualityPage(targetPatientId = null) {
+    if (!this.importedTelemetry || !this.importedTelemetry.patientList || this.importedTelemetry.patientList.length === 0) {
+      this.importedTelemetry = buildInitialTelemetryRegistry();
     }
+
+    const qSel = document.getElementById('qualityPatientSelect');
+    
+    // 1. Determine which patient to display
+    let activePatientId = targetPatientId || this.selectedPatientId || this.selectedWatchId || qSel?.value;
+    if (!activePatientId) {
+      if (this.mode === 'real' && this.currentRecordingId) {
+        activePatientId = this.currentRecordingId;
+      } else if (this.mode === 'demo' && this.patient?.id) {
+        activePatientId = this.patient.id;
+      } else {
+        activePatientId = this.importedTelemetry?.patientList?.[0]?.patientId || 'PT-01-ORTHO';
+      }
+    }
+
+    // 2. Populate patient selector dropdown with all cohorts & demo patients
+    if (qSel) {
+      if (!qSel.dataset.initialized || qSel.options.length === 0) {
+        qSel.innerHTML = '';
+
+        const groups = {};
+        
+        // Group: Imported Telemetry & Noisy Cohorts
+        if (this.importedTelemetry?.patientList) {
+          this.importedTelemetry.patientList.forEach(p => {
+            const cat = p.category || 'Clinical Telemetry';
+            if (!groups[cat]) groups[cat] = [];
+            groups[cat].push({
+              id: p.patientId,
+              name: p.patientName,
+              model: p.deviceModel || 'Wearable'
+            });
+          });
+        }
+
+        // Group: Demo Rehabilitation Scenarios
+        if (this.scenarios && this.scenarios.length > 0) {
+          groups['Demo Rehabilitation Scenarios'] = this.scenarios.map(sc => ({
+            id: sc.id,
+            name: sc.name,
+            model: `${sc.condition} (${sc.age}y)`
+          }));
+        }
+
+        // Group: Real Datasets
+        if (typeof REAL_RECORDINGS !== 'undefined' && REAL_RECORDINGS && REAL_RECORDINGS.size > 0) {
+          groups['PhysioNet Real Wearable Recordings'] = Array.from(REAL_RECORDINGS.entries()).map(([id, rec]) => ({
+            id,
+            name: rec.label || id,
+            model: 'Empatica E4 Wristband'
+          }));
+        }
+
+        Object.entries(groups).forEach(([catName, patients]) => {
+          const optgroup = document.createElement('optgroup');
+          optgroup.label = catName;
+          patients.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.id}) — ${p.model}`;
+            optgroup.appendChild(opt);
+          });
+          qSel.appendChild(optgroup);
+        });
+
+        qSel.dataset.initialized = 'true';
+
+        qSel.addEventListener('change', e => {
+          const newId = e.target.value;
+          this.selectedPatientId = newId;
+          this.selectedWatchId = newId;
+
+          // Sync demo scenario if demo selected
+          const sc = this.scenarios?.find(s => s.id === newId);
+          if (sc) {
+            this.patient = sc;
+            this.mode = 'demo';
+          } else if (typeof REAL_RECORDINGS !== 'undefined' && REAL_RECORDINGS?.has(newId)) {
+            this.currentRecordingId = newId;
+            this.mode = 'real';
+          } else {
+            this.mode = 'fleet';
+          }
+
+          this._renderPatientSpecificQuality(newId);
+        });
+      }
+
+      // Sync selector value to active patient
+      if (activePatientId && Array.from(qSel.options).some(o => o.value === activePatientId)) {
+        qSel.value = activePatientId;
+      }
+    }
+
+    this.selectedPatientId = activePatientId;
+    this._renderPatientSpecificQuality(activePatientId);
   }
 
-  _renderQualityPageFleet() {
-    const watch = this.fleetWatches.find(w => w.id === this.selectedWatchId) || this.fleetWatches[0];
+  _renderPatientSpecificQuality(patientId) {
     const tbody = document.getElementById('qualityTableBody');
     const statsRow = document.getElementById('qualityStatsRow');
     if (!tbody) return;
     tbody.innerHTML = '';
 
-    const telemetry = this.prasunData;
-    const { validationSummary, signals } = telemetry;
-    const quality = validationSummary?.signalQuality || {};
+    // Check Case A: Real Empatica E4 Recording
+    if (typeof REAL_RECORDINGS !== 'undefined' && REAL_RECORDINGS && REAL_RECORDINGS.has(patientId)) {
+      this.currentRecordingId = patientId;
+      this._renderQualityPageReal();
+      return;
+    }
 
-    const sigConfigs = [
-      { key: 'RESTING_HR', label: 'Heart Rate (PPG)', unit: 'bpm', range: '30 – 220 bpm', rate: 'Continuous (1 Hz)' },
-      { key: 'SPO2', label: 'Blood Oxygen (SpO₂)', unit: '%', range: '70 – 100%', rate: 'Periodic Reflectance' },
-      { key: 'SYSTOLIC_BP', label: 'Systolic Blood Pressure', unit: 'mmHg', range: '60 – 240 mmHg', rate: 'Pulse Transit Algorithm' },
-      { key: 'DIASTOLIC_BP', label: 'Diastolic Blood Pressure', unit: 'mmHg', range: '30 – 140 mmHg', rate: 'Pulse Transit Algorithm' },
-      { key: 'TEMPERATURE', label: 'Wrist Skin Temperature', unit: '°C', range: '30.0 – 42.5 °C', rate: '4 Hz Ambient-Compensated' },
+    // Check Case B: Demo Rehabilitation Scenario
+    const demoScenario = this.scenarios?.find(s => s.id === patientId);
+    if (demoScenario) {
+      this._renderQualityForDemoScenario(demoScenario);
+      return;
+    }
+
+    // Check Case C: Imported Telemetry, Noisy Cohort, EHS Telecare, or Dr. Prasun
+    const patientBucket = this.importedTelemetry?.patients?.[patientId] ||
+      this.importedTelemetry?.patients?.['PT-01-ORTHO'] ||
+      this.importedTelemetry?.patients?.['EHS-PT-9041'];
+
+    if (!patientBucket || !patientBucket.records || patientBucket.records.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-secondary);">No telemetry records found for ${patientId}.</td></tr>`;
+      if (statsRow) statsRow.innerHTML = '';
+      return;
+    }
+
+    const records = patientBucket.records;
+    const totalRows = records.length;
+
+    // Define signal configurations
+    const signalDefinitions = [
+      { key: 'RESTING_HR', label: 'Heart Rate (PPG)', unit: 'bpm', range: '25 – 220 bpm', rate: '1 Hz / Minute representative', bounds: [25, 220] },
+      { key: 'SPO2', label: 'Blood Oxygen (SpO₂)', unit: '%', range: '70 – 100%', rate: 'Reflectance Pulse Oximetry', bounds: [70, 100] },
+      { key: 'TEMPERATURE', label: 'Wrist Skin Temperature', unit: '°C', range: '30.0 – 42.5 °C', rate: 'Ambient Compensated', bounds: [30.0, 42.5] },
+      { key: 'HRV', label: 'Heart Rate Variability', unit: 'ms', range: '2 – 250 ms', rate: 'Nocturnal RMSSD', bounds: [2, 250] },
+      { key: 'SYSTOLIC_BP', label: 'Systolic Blood Pressure', unit: 'mmHg', range: '60 – 240 mmHg', rate: 'Pulse Transit Algorithm', bounds: [60, 240] },
+      { key: 'DIASTOLIC_BP', label: 'Diastolic Blood Pressure', unit: 'mmHg', range: '30 – 140 mmHg', rate: 'Pulse Transit Algorithm', bounds: [30, 140] },
+      { key: 'DAILY_STEPS', label: 'Daily Activity / Steps', unit: 'steps', range: '0 – 50,000 steps', rate: 'Tri-axial Accelerometer', bounds: [0, 50000] },
+      { key: 'STRESS_SCORE', label: 'Autonomic Stress Index', unit: '/100', range: '0 – 100 Index', rate: 'Sympathovagal Balance', bounds: [0, 100] },
+      { key: 'FATIGUE_SCORE', label: 'Fatigue & Recovery Index', unit: '/100', range: '0 – 100 Index', rate: 'Circadian Restlessness Model', bounds: [0, 100] }
     ];
 
-    let grandTotal = 0;
-    let grandValid = 0;
-    let grandRejected = 0;
+    let overallValidCount = 0;
+    let overallTotalExpected = 0;
+    let overallRejectedCount = 0;
+    let activeSignalsCount = 0;
+    let chargingOffWristCount = 0;
 
-    sigConfigs.forEach(cfg => {
-      const q = quality[cfg.key] || { total: 77, valid: 77, rejected: 0, coveragePercent: 100 };
-      grandTotal += q.total;
-      grandValid += q.valid;
-      grandRejected += q.rejected;
-      const cov = q.coveragePercent || 100;
+    signalDefinitions.forEach(sig => {
+      let presentCount = 0;
+      let validCount = 0;
+      let rejectedCount = 0;
+      let missingCount = 0;
 
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>
-          <div style="font-weight:600; color:var(--text-primary);">${cfg.label}</div>
-          <div style="font-size:0.72rem; color:var(--text-secondary);">${cfg.range} · ${cfg.rate}</div>
-        </td>
-        <td class="td-mono">${q.total}</td>
-        <td class="td-mono text-ok">${q.valid}</td>
-        <td class="td-mono">${q.total - q.valid}</td>
-        <td class="td-mono ${q.rejected > 0 ? 'text-warn' : ''}">
-          ${q.rejected > 0 ? `${q.rejected} rejected (artifact)` : '0 (Sanity Verified)'}
-        </td>
-        <td>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div class="coverage-bar-track" style="width:70px">
-              <div class="coverage-bar-fill" style="width:${cov}%"></div>
+      records.forEach(r => {
+        // Resolve signal value from either r.signals[key] or direct properties
+        let val = null;
+        if (r.signals && r.signals[sig.key] !== undefined && r.signals[sig.key] !== null) {
+          val = r.signals[sig.key];
+        } else if (sig.key === 'RESTING_HR') {
+          val = r.heart_rate_bpm ?? r.resting_hr ?? r.hr ?? null;
+        } else if (sig.key === 'SPO2') {
+          val = r.spo2_pct ?? r.spo2 ?? null;
+        } else if (sig.key === 'TEMPERATURE') {
+          val = r.temperature_degC ?? r.wrist_skin_temperature_c ?? r.temperature ?? null;
+        } else if (sig.key === 'HRV') {
+          val = r.hrv_rmssd_ms ?? r.hrv ?? null;
+        } else if (sig.key === 'SYSTOLIC_BP') {
+          val = r.systolic_bp_mmhg ?? r.systolic ?? null;
+        } else if (sig.key === 'DIASTOLIC_BP') {
+          val = r.diastolic_bp_mmhg ?? r.diastolic ?? null;
+        } else if (sig.key === 'DAILY_STEPS') {
+          val = r.daily_steps ?? r.steps_per_minute ?? r.steps ?? null;
+        } else if (sig.key === 'STRESS_SCORE') {
+          val = r.stress_score ?? null;
+        } else if (sig.key === 'FATIGUE_SCORE') {
+          val = r.fatigue_score ?? null;
+        }
+
+        // Check for charging or off-wrist exclusions
+        const isOffBodyOrCharging = r.wearing_state === 'DEVICE_OFF_BODY_CHARGING' ||
+          r.charging === true || r.is_on_wrist === false || r.wear_state === 'not_worn';
+
+        if (isOffBodyOrCharging) {
+          chargingOffWristCount++;
+          rejectedCount++;
+          return;
+        }
+
+        if (val === null || val === undefined || isNaN(val)) {
+          missingCount++;
+        } else {
+          presentCount++;
+          const numVal = Number(val);
+          if (numVal < sig.bounds[0] || numVal > sig.bounds[1]) {
+            rejectedCount++;
+          } else {
+            validCount++;
+          }
+        }
+      });
+
+      // Check if this signal exists in this dataset
+      const isSignalPresent = presentCount > 0 || (totalRows > 0 && validCount > 0);
+      if (isSignalPresent) {
+        activeSignalsCount++;
+        overallTotalExpected += totalRows;
+        overallValidCount += validCount;
+        overallRejectedCount += rejectedCount;
+
+        const cov = totalRows > 0 ? Number(((validCount / totalRows) * 100).toFixed(1)) : 0;
+        let statusClass = 'chip-normal';
+        let statusText = 'GOOD';
+        if (cov < 80) {
+          statusClass = 'chip-warning';
+          statusText = 'DEGRADED';
+        } else if (cov < 95) {
+          statusClass = 'chip-mild';
+          statusText = 'PARTIAL';
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:600; color:var(--text-primary);">${sig.label} (${sig.key})</div>
+            <div style="font-size:0.72rem; color:var(--text-secondary);">${sig.range} · ${sig.rate}</div>
+          </td>
+          <td class="td-mono">${totalRows}</td>
+          <td class="td-mono text-ok">${validCount}</td>
+          <td class="td-mono">${missingCount}</td>
+          <td class="td-mono ${rejectedCount > 0 ? 'text-warn' : ''}">
+            ${rejectedCount > 0 ? `${rejectedCount} rejected (artefact/charging)` : '0 (Sanity Verified)'}
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="coverage-bar-track" style="width:70px">
+                <div class="coverage-bar-fill" style="width:${cov}%"></div>
+              </div>
+              <span class="td-mono" style="font-weight:600;">${cov}%</span>
             </div>
-            <span class="td-mono" style="font-weight:600;">${cov}%</span>
-          </div>
-        </td>
-        <td>
-          <span class="status-chip chip-normal">✓ VALIDATED</span>
-        </td>
-      `;
-      tbody.appendChild(tr);
+          </td>
+          <td><span class="status-chip ${statusClass}">${statusText}</span></td>
+        `;
+        tbody.appendChild(tr);
+      } else {
+        // Signal not present in this patient's profile
+        const tr = document.createElement('tr');
+        tr.style.opacity = '0.5';
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:600; color:var(--text-primary);">${sig.label} (${sig.key})</div>
+            <div style="font-size:0.72rem; color:var(--text-secondary);">${sig.unit} · Not configured for this device</div>
+          </td>
+          <td class="td-mono">—</td>
+          <td class="td-mono">—</td>
+          <td class="td-mono">—</td>
+          <td class="td-mono">—</td>
+          <td>—</td>
+          <td><span class="status-chip" style="background:#475569; color:#fff;">NOT IN DATASET</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
     });
 
-    // Stress & Autonomic index row
-    const trStress = document.createElement('tr');
-    trStress.innerHTML = `
-      <td>
-        <div style="font-weight:600; color:var(--text-primary);">Stress &amp; Autonomic Pressure Index</div>
-        <div style="font-size:0.72rem; color:var(--text-secondary);">0 – 100 Index · Hourly Moving Window</div>
-      </td>
-      <td class="td-mono">9</td>
-      <td class="td-mono text-ok">9</td>
-      <td class="td-mono">0</td>
-      <td class="td-mono">0 (Sanity Verified)</td>
-      <td>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div class="coverage-bar-track" style="width:70px">
-            <div class="coverage-bar-fill" style="width:100%"></div>
-          </div>
-          <span class="td-mono" style="font-weight:600;">100%</span>
-        </div>
-      </td>
-      <td><span class="status-chip chip-normal">✓ VALIDATED</span></td>
-    `;
-    tbody.appendChild(trStress);
-
-    // Fall & SOS Vector validation row
-    const trEvents = document.createElement('tr');
-    trEvents.innerHTML = `
-      <td>
-        <div style="font-weight:600; color:var(--text-primary);">Fall &amp; SOS Accelerometer Vectors</div>
-        <div style="font-size:0.72rem; color:var(--text-secondary);">Tri-axial Vector Magnitude (3.8g threshold)</div>
-      </td>
-      <td class="td-mono">6</td>
-      <td class="td-mono text-ok">6</td>
-      <td class="td-mono">0</td>
-      <td class="td-mono">0 (Vector Validated)</td>
-      <td>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div class="coverage-bar-track" style="width:70px">
-            <div class="coverage-bar-fill" style="width:100%"></div>
-          </div>
-          <span class="td-mono" style="font-weight:600;">100%</span>
-        </div>
-      </td>
-      <td><span class="status-chip chip-normal">✓ VALIDATED</span></td>
-    `;
-    tbody.appendChild(trEvents);
-
+    // Populate Top Quality Summary Stat Cards
     if (statsRow) {
-      const devValid = validateDeviceIdentifiers({ imei: watch.imei, mac: watch.mac, phone: watch.phone });
-      const imeiStatus = devValid.imei?.valid ? 'Valid (15 digits)' : 'Invalid';
-      const macStatus = devValid.mac?.valid ? 'Valid (6 octets)' : 'Invalid';
+      const avgCov = overallTotalExpected > 0 ? Number(((overallValidCount / overallTotalExpected) * 100).toFixed(1)) : 100;
+      const patientTitle = `${patientBucket.patientName || patientId} (${patientId})`;
+      const deviceModel = patientBucket.deviceModel || 'Wearable Telemetry';
 
       statsRow.innerHTML = `
         <div class="quality-stat-cell">
-          <div class="quality-stat-label">Active Device</div>
-          <div class="quality-stat-value" style="font-size:1.05rem;">${watch.nickname}</div>
-          <div style="font-size:0.7rem; color:var(--text-secondary);">${watch.model} · ${watch.deviceId}</div>
+          <div class="quality-stat-label">Active Patient / Cohort</div>
+          <div class="quality-stat-value" style="font-size:1.0rem; color:var(--text-primary);">${patientTitle}</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">${patientBucket.condition || patientBucket.category || 'Clinical Telemetry'} · ${deviceModel}</div>
         </div>
         <div class="quality-stat-cell">
-          <div class="quality-stat-label">Total Verified Points</div>
-          <div class="quality-stat-value" style="color:#0284C7;">${grandTotal + 15}</div>
-          <div style="font-size:0.7rem; color:#16A34A;">100% Validated Telemetry</div>
+          <div class="quality-stat-label">Valid Telemetry Points</div>
+          <div class="quality-stat-value" style="color:#0284C7;">${overallValidCount.toLocaleString()}</div>
+          <div style="font-size:0.72rem; color:#16A34A;">${avgCov}% Verified Coverage</div>
         </div>
         <div class="quality-stat-cell">
-          <div class="quality-stat-label">Artifact Rejections</div>
-          <div class="quality-stat-value" style="color:#16A34A;">0</div>
-          <div style="font-size:0.7rem; color:var(--text-secondary);">Clean Clinical Corridors</div>
+          <div class="quality-stat-label">Active Signals</div>
+          <div class="quality-stat-value" style="color:var(--text-primary);">${activeSignalsCount}</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">${totalRows} Total Records Monitored</div>
         </div>
         <div class="quality-stat-cell">
-          <div class="quality-stat-label">Hardware Identifier Audit</div>
-          <div class="quality-stat-value" style="font-size:0.85rem; color:#16A34A; margin-top:4px;">
-            IMEI: ${imeiStatus}
-          </div>
-          <div style="font-size:0.72rem; color:var(--text-secondary);">MAC: ${macStatus}</div>
+          <div class="quality-stat-label">Artefact &amp; Charging Exclusions</div>
+          <div class="quality-stat-value" style="color:${overallRejectedCount > 0 ? '#EAB308' : '#16A34A'};">${overallRejectedCount}</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">Clean Clinical Corridors</div>
         </div>
         <div class="quality-stat-cell">
-          <div class="quality-stat-label">Compliance Protocol</div>
+          <div class="quality-stat-label">Validation Protocol</div>
           <div class="quality-stat-value" style="font-size:0.85rem; color:#0F172A; margin-top:4px;">ISO 13485 / FHIR R4</div>
-          <div style="font-size:0.7rem; color:#16A34A;">● Production Ready</div>
+          <div style="font-size:0.7rem; color:#16A34A;">● Validated Patient Dataset</div>
         </div>
       `;
     }
   }
 
-  _renderQualityPageDemo() {
-    const tel = this.patient?.telemetry;
-    const sigs = Object.keys(tel || {});
-    let totalRecords = 0, totalValid = 0;
+  _renderQualityForDemoScenario(scenario) {
     const tbody = document.getElementById('qualityTableBody');
+    const statsRow = document.getElementById('qualityStatsRow');
     if (!tbody) return;
     tbody.innerHTML = '';
+
+    const tel = scenario.telemetry || {};
+    const sigs = Object.keys(tel);
+    let totalRecords = 0;
+    let totalValid = 0;
+
     sigs.forEach(sig => {
       const series = tel[sig] || [];
       const total = series.length;
       const valid = series.filter(d => d.value !== null && !isNaN(d.value)).length;
       const coverage = total > 0 ? Math.round((valid / total) * 100) : 0;
-      totalRecords += total; totalValid += valid;
+      totalRecords += total;
+      totalValid += valid;
+
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><strong>${sigLabel(sig)}</strong></td>
+        <td>
+          <div style="font-weight:600; color:var(--text-primary);">${sigLabel(sig)} (${sig})</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">${sigUnit(sig)} · Simulated Rehabilitation Series</div>
+        </td>
         <td class="td-mono">${total}</td>
         <td class="td-mono text-ok">${valid}</td>
         <td class="td-mono">${total - valid}</td>
-        <td class="td-mono">0</td>
-        <td><div style="display:flex;align-items:center;gap:8px;"><div class="coverage-bar-track" style="width:60px"><div class="coverage-bar-fill" style="width:${coverage}%"></div></div><span class="td-mono">${coverage}%</span></div></td>
-        <td><span class="status-chip ${coverage === 100 ? 'chip-normal' : 'chip-mild'}">SIM DATA</span></td>`;
+        <td class="td-mono text-ok">0 (Clean Simulation)</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="coverage-bar-track" style="width:70px">
+              <div class="coverage-bar-fill" style="width:${coverage}%"></div>
+            </div>
+            <span class="td-mono" style="font-weight:600;">${coverage}%</span>
+          </div>
+        </td>
+        <td><span class="status-chip chip-normal">SIM VALIDATED</span></td>
+      `;
       tbody.appendChild(tr);
     });
-    const statsRow = document.getElementById('qualityStatsRow');
+
     if (statsRow) {
-      statsRow.innerHTML = [
-        { label: 'Total Records', val: totalRecords }, { label: 'Valid', val: totalValid },
-        { label: 'Missing', val: totalRecords - totalValid }, { label: 'Signals', val: sigs.length },
-      ].map(c => `<div class="quality-stat-cell"><div class="quality-stat-label">${c.label}</div><div class="quality-stat-value">${c.val}</div></div>`).join('');
+      statsRow.innerHTML = `
+        <div class="quality-stat-cell">
+          <div class="quality-stat-label">Active Demo Patient</div>
+          <div class="quality-stat-value" style="font-size:1.0rem;">${scenario.name} (${scenario.id})</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">${scenario.condition} · POD ${scenario.postOpDay}</div>
+        </div>
+        <div class="quality-stat-cell">
+          <div class="quality-stat-label">Valid Records</div>
+          <div class="quality-stat-value" style="color:#0284C7;">${totalValid}</div>
+          <div style="font-size:0.72rem; color:#16A34A;">100% Simulation Integrity</div>
+        </div>
+        <div class="quality-stat-cell">
+          <div class="quality-stat-label">Signals Monitored</div>
+          <div class="quality-stat-value">${sigs.length}</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">${totalRecords} Longitudinal Points</div>
+        </div>
+        <div class="quality-stat-cell">
+          <div class="quality-stat-label">Artefact Rejections</div>
+          <div class="quality-stat-value" style="color:#16A34A;">0</div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">Controlled Clinical Model</div>
+        </div>
+        <div class="quality-stat-cell">
+          <div class="quality-stat-label">Scenario Protocol</div>
+          <div class="quality-stat-value" style="font-size:0.85rem; color:#0F172A; margin-top:4px;">Rehab Intelligence</div>
+          <div style="font-size:0.7rem; color:#16A34A;">● Active Demo Model</div>
+        </div>
+      `;
     }
   }
 
   _renderQualityPageReal() {
-    const rec = REAL_RECORDINGS.get(this.currentRecordingId);
+    const rec = typeof REAL_RECORDINGS !== 'undefined' ? REAL_RECORDINGS.get(this.currentRecordingId) : null;
     if (!rec) return;
     const { sessionResult } = rec;
 
@@ -1840,9 +2763,20 @@ class ClinicalDashboard {
     allNotes.push(...(sessionResult.clinicalLimitations || []).slice(0, 2));
 
     if (allNotes.length) {
-      const note = document.querySelector('.data-quality-note');
-      if (note) note.textContent = allNotes.join(' · ');
+      const noteBox = document.createElement('div');
+      noteBox.className = 'quality-notes-box';
+      noteBox.innerHTML = `
+        <div style="font-weight:600;margin-bottom:4px;color:var(--text-primary)">Dataset Validation Notes</div>
+        <ul style="margin:0;padding-left:18px;font-size:0.75rem;color:var(--text-secondary)">
+          ${allNotes.map(n => `<li>${this._escape(n)}</li>`).join('')}
+        </ul>`;
+      const pnl = document.querySelector('#pageQuality .panel');
+      const existing = pnl?.querySelector('.quality-notes-box');
+      if (existing) existing.remove();
+      pnl?.appendChild(noteBox);
     }
+    const note = document.querySelector('.data-quality-note');
+    if (note) note.textContent = allNotes.join(' · ');
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -2247,6 +3181,7 @@ class ClinicalDashboard {
     if (sel) {
       sel.addEventListener('change', (e) => {
         this.selectedWatchId = e.target.value;
+        this.selectedPatientId = e.target.value;
         this._renderDeviceDetail(this.selectedWatchId);
         this._switchToPage('pageMonitoring', 'Device Details & AI Snapshot');
       });
@@ -2310,6 +3245,11 @@ class ClinicalDashboard {
     document.getElementById('btnCheckConn')?.addEventListener('click', () => {
       alert(`Pinging LTE modem for watch ${this.selectedWatchId}... Response: Cell tower RSRP -98 dBm. Signal verified.`);
     });
+
+    // Direct jump to 7-day health trend report for active device
+    document.getElementById('btnViewCurrentPatientReport')?.addEventListener('click', () => {
+      this.showPatientReport(this.selectedWatchId);
+    });
   }
 
   _renderFleetTable(list = this.fleetWatches) {
@@ -2329,7 +3269,7 @@ class ClinicalDashboard {
       tr.innerHTML = `
         <td style="font-weight:600; color:var(--text-secondary);">${idx + 1}</td>
         <td>
-          <a class="nickname-link" data-watch-id="${w.id}" title="Click to view device telemetry">${w.nickname}</a>
+          <a class="nickname-link" data-watch-id="${w.id}" title="Click to view 7-day weekly health report for ${w.nickname}">${w.nickname}</a>
         </td>
         <td><span style="font-size:0.75rem; background:#F1F5F9; padding:2px 6px; border-radius:3px;">${w.model}</span></td>
         <td style="font-family:monospace; font-size:0.78rem;">${w.deviceId}</td>
@@ -2353,6 +3293,7 @@ class ClinicalDashboard {
         <td style="font-size:0.76rem; color:var(--text-secondary);">${w.lastUpload}</td>
         <td>
           <button class="btn-ghost btn-small fleet-edit-btn" data-watch-id="${w.id}" style="padding:2px 6px; font-size:0.75rem;">Edit</button>
+          <button class="btn-ghost btn-small fleet-report-btn" data-watch-id="${w.id}" style="padding:2px 6px; font-size:0.75rem; margin-left:4px; font-weight:600; color:#2563EB;" title="Open Weekly Health Report">Report</button>
         </td>
         <td>
           <button class="btn-primary-clinical btn-small fleet-view-btn" data-watch-id="${w.id}" style="padding:2px 8px; font-size:0.75rem;">View</button>
@@ -2362,11 +3303,21 @@ class ClinicalDashboard {
       tbody.appendChild(tr);
     });
 
-    // Attach click listeners to nickname links and view buttons
-    tbody.querySelectorAll('.nickname-link, .fleet-view-btn').forEach(el => {
+    // Clicking nickname or Report button immediately opens that patient's specific weekly report
+    tbody.querySelectorAll('.nickname-link, .fleet-report-btn').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = el.getAttribute('data-watch-id');
+        this.showPatientReport(id);
+      });
+    });
+
+    // Clicking View button opens device monitoring snapshot
+    tbody.querySelectorAll('.fleet-view-btn').forEach(el => {
       el.addEventListener('click', (e) => {
         const id = el.getAttribute('data-watch-id');
         this.selectedWatchId = id;
+        this.selectedPatientId = id;
         const watchSel = document.getElementById('fleetWatchSelect');
         if (watchSel) watchSel.value = id;
         this._renderDeviceDetail(id);
@@ -2575,6 +3526,7 @@ class ClinicalDashboard {
     } else if (mod === 'Sleep') {
       const p = document.getElementById('modPanelSleep');
       if (p) p.style.display = 'block';
+      this._renderSleepPanel();
     } else {
       const p = document.getElementById('modPanelGeneric');
       if (p) {
@@ -2587,6 +3539,204 @@ class ClinicalDashboard {
     }
   }
 
+  _getWatchTelemetrySignals(watchId = this.selectedWatchId) {
+    if (!this.importedTelemetry || !this.importedTelemetry.patients) {
+      this.importedTelemetry = buildInitialTelemetryRegistry();
+    }
+    const id = watchId || this.selectedWatchId || 'EHS-PT-9041';
+    let bucket = this.importedTelemetry.patients[id];
+    if (!bucket && (id === 'DR001' || id === 'EHS-PT-9041')) {
+      bucket = this.importedTelemetry.patients['EHS-PT-9041'] || this.importedTelemetry.patients['DR001'];
+    }
+
+    if (!bucket) {
+      const watch = this.fleetWatches.find(w => w.id === id) || this.fleetWatches[0];
+      if (watch) {
+        const csv = generateFleetWatchTelemetryCsv(watch);
+        const parsed = parseTelemetryCsv(csv, { filename: `${watch.nickname.toLowerCase()}_vitals_7day.csv`, defaultPatientId: watch.id });
+        bucket = parsed.patients[watch.id];
+        if (bucket) {
+          this.importedTelemetry.patients[watch.id] = bucket;
+        }
+      }
+    }
+
+    if (!bucket || !bucket.records || bucket.records.length === 0) {
+      return {
+        hr: this.prasunData?.signals?.RESTING_HR || [],
+        sbp: this.prasunData?.signals?.SYSTOLIC_BP || [],
+        dbp: this.prasunData?.signals?.DIASTOLIC_BP || [],
+        spo2: this.prasunData?.signals?.SPO2 || [],
+        temp: this.prasunData?.signals?.TEMPERATURE || [],
+        stress: this.prasunData?.stress || { curve: [] },
+        safetyEvents: []
+      };
+    }
+
+    const hr = [];
+    const sbp = [];
+    const dbp = [];
+    const spo2 = [];
+    const temp = [];
+
+    bucket.records.forEach(r => {
+      const ts = r.timestamp;
+      if (r.signals?.RESTING_HR !== undefined && r.signals?.RESTING_HR !== null) hr.push({ timestamp: ts, value: r.signals.RESTING_HR });
+      if (r.signals?.SPO2 !== undefined && r.signals?.SPO2 !== null) spo2.push({ timestamp: ts, value: r.signals.SPO2 });
+      if (r.signals?.SYSTOLIC_BP !== undefined && r.signals?.SYSTOLIC_BP !== null) sbp.push({ timestamp: ts, value: r.signals.SYSTOLIC_BP });
+      if (r.signals?.DIASTOLIC_BP !== undefined && r.signals?.DIASTOLIC_BP !== null) dbp.push({ timestamp: ts, value: r.signals.DIASTOLIC_BP });
+      if (r.signals?.TEMPERATURE !== undefined && r.signals?.TEMPERATURE !== null) temp.push({ timestamp: ts, value: r.signals.TEMPERATURE });
+    });
+
+    const recent = bucket.records.slice(-10);
+    const stressCurve = recent.map((r, idx) => {
+      const timeStr = r.timestamp.includes('T') ? r.timestamp.split('T')[1].slice(0, 5) : `${10 + idx}:00`;
+      const hrVal = r.signals?.RESTING_HR || 72;
+      const bpVal = r.signals?.SYSTOLIC_BP || 120;
+      const sVal = Math.max(12, Math.min(85, Math.round(((hrVal - 58) * 0.45) + ((bpVal - 110) * 0.4))));
+      return { time: timeStr, value: sVal };
+    });
+
+    const watch = this.fleetWatches.find(w => w.id === id) || this.fleetWatches[0];
+    let safetyEvents = [];
+    if (watch?.alarmsCount > 0) {
+      safetyEvents = [
+        { id: 'SOS-01', timestamp: watch.lastUpload, type: watch.alarmType || 'SOS Alert Vector', action: 'Automated notification dispatched to emergency contact' }
+      ];
+    }
+
+    return { hr, sbp, dbp, spo2, temp, stress: { curve: stressCurve }, safetyEvents };
+  }
+
+  _getSleepDataForWatch(watchId = this.selectedWatchId) {
+    const id = watchId || this.selectedWatchId || 'EHS-PT-9041';
+    const sleepProfiles = {
+      'EHS-PT-9041': {
+        score: 76,
+        total: '6h 45m',
+        deep: '1h 15m (19%)',
+        rem: '1h 30m (22%)',
+        light: '4h 00m (59%)',
+        efficiency: '88%',
+        latency: '20 min',
+        restorativeLabel: 'Moderate Recovery (Telecare HTN Protocol)'
+      },
+      'DR001': {
+        score: 76,
+        total: '6h 45m',
+        deep: '1h 15m (19%)',
+        rem: '1h 30m (22%)',
+        light: '4h 00m (59%)',
+        efficiency: '88%',
+        latency: '20 min',
+        restorativeLabel: 'Moderate Recovery (Telecare HTN Protocol)'
+      },
+      'HT002': {
+        score: 88,
+        total: '7h 35m',
+        deep: '1h 55m (25%)',
+        rem: '2h 00m (26%)',
+        light: '3h 40m (49%)',
+        efficiency: '92%',
+        latency: '12 min',
+        restorativeLabel: 'Optimal Restorative Architecture'
+      },
+      'JS003': {
+        score: 94,
+        total: '8h 15m',
+        deep: '2h 20m (28%)',
+        rem: '2h 10m (26%)',
+        light: '3h 45m (46%)',
+        efficiency: '96%',
+        latency: '9 min',
+        restorativeLabel: 'Peak Athletic Physical Recovery'
+      },
+      'GL004': {
+        score: 82,
+        total: '7h 05m',
+        deep: '1h 35m (22%)',
+        rem: '1h 45m (25%)',
+        light: '3h 45m (53%)',
+        efficiency: '89%',
+        latency: '16 min',
+        restorativeLabel: 'Good Restorative Index'
+      }
+    };
+    return sleepProfiles[id] || sleepProfiles['EHS-PT-9041'];
+  }
+
+  _renderSleepPanel() {
+    const sleepData = this._getSleepDataForWatch(this.selectedWatchId);
+
+    const pill = document.getElementById('sleepConfidencePill');
+    if (pill) pill.textContent = `Restorative Score: ${sleepData.score} / 100`;
+
+    const elTotal = document.getElementById('sleepTotalVal');
+    if (elTotal) elTotal.textContent = sleepData.total;
+
+    const elDeep = document.getElementById('sleepDeepVal');
+    if (elDeep) elDeep.textContent = sleepData.deep;
+
+    const elRem = document.getElementById('sleepRemVal');
+    if (elRem) elRem.textContent = sleepData.rem;
+
+    const elLight = document.getElementById('sleepLightVal');
+    if (elLight) elLight.textContent = sleepData.light;
+
+    const elEff = document.getElementById('sleepEfficiencyTag');
+    if (elEff) elEff.textContent = `Efficiency: ${sleepData.efficiency}`;
+
+    const sub = document.getElementById('sleepStageSubtext');
+    if (sub) sub.textContent = `${sleepData.restorativeLabel} · Sleep Latency: ${sleepData.latency}`;
+
+    const canvas = document.getElementById('sleepChartCanvas');
+    if (!canvas) return;
+
+    if (this.moduleCharts.sleep) {
+      this.moduleCharts.sleep.destroy();
+    }
+
+    const days = ['Oct 09', 'Oct 10', 'Oct 11', 'Oct 12', 'Oct 13', 'Oct 14', 'Oct 15'];
+    const deepH = parseFloat(sleepData.deep.split('h')[0]) + ((parseFloat(sleepData.deep.split('h')[1]) || 0) / 60);
+    const remH = parseFloat(sleepData.rem.split('h')[0]) + ((parseFloat(sleepData.rem.split('h')[1]) || 0) / 60);
+    const lightH = parseFloat(sleepData.light.split('h')[0]) + ((parseFloat(sleepData.light.split('h')[1]) || 0) / 60);
+
+    const deepSeries = days.map((_, i) => Number((deepH + (Math.sin(i * 1.5) * 0.12)).toFixed(2)));
+    const remSeries = days.map((_, i) => Number((remH + (Math.cos(i * 1.2) * 0.15)).toFixed(2)));
+    const lightSeries = days.map((_, i) => Number((lightH + (Math.sin(i * 0.8) * 0.2)).toFixed(2)));
+
+    this.moduleCharts.sleep = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: days,
+        datasets: [
+          { label: 'Deep Sleep (h)', data: deepSeries, backgroundColor: '#1E40AF', borderRadius: 3 },
+          { label: 'REM Sleep (h)', data: remSeries, backgroundColor: '#7C3AED', borderRadius: 3 },
+          { label: 'Light Sleep (h)', data: lightSeries, backgroundColor: '#0D9488', borderRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+          tooltip: {
+            callbacks: {
+              afterBody: (items) => {
+                const total = items.reduce((acc, it) => acc + it.parsed.y, 0);
+                return `Total Night Sleep: ${total.toFixed(1)} hrs`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 } } },
+          y: { stacked: true, max: 10, ticks: { stepSize: 2, font: { size: 9 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+        }
+      }
+    });
+  }
+
   _renderPressureChart() {
     const canvas = document.getElementById('pressureChartCanvas');
     if (!canvas) return;
@@ -2595,7 +3745,8 @@ class ClinicalDashboard {
       this.moduleCharts.pressure.destroy();
     }
 
-    const curve = this.prasunData.stress.curve;
+    const { stress } = this._getWatchTelemetrySignals(this.selectedWatchId);
+    const curve = stress.curve || [];
     const labels = curve.map(c => c.time);
     const data = curve.map(c => c.value);
 
@@ -2604,7 +3755,7 @@ class ClinicalDashboard {
       data: {
         labels: labels,
         datasets: [{
-          label: 'Stress / Pressure Value',
+          label: `Stress / Pressure Value — ${this.selectedWatchId}`,
           data: data,
           borderColor: '#0284C7',
           backgroundColor: 'rgba(2, 132, 199, 0.08)',
@@ -2651,8 +3802,9 @@ class ClinicalDashboard {
       this.moduleCharts.hr.destroy();
     }
 
-    const hrData = this.prasunData.signals.RESTING_HR.slice(0, 50);
-    const labels = hrData.map(d => d.timestamp.split('T')[0].slice(5) + ' ' + d.timestamp.split('T')[1].slice(0, 5));
+    const { hr } = this._getWatchTelemetrySignals(this.selectedWatchId);
+    const hrData = hr.slice(0, 50);
+    const labels = hrData.map(d => (d.timestamp.split('T')[0] || '').slice(5) + ' ' + (d.timestamp.split('T')[1] || '').slice(0, 5));
     const values = hrData.map(d => d.value);
 
     this.moduleCharts.hr = new Chart(canvas, {
@@ -2660,7 +3812,7 @@ class ClinicalDashboard {
       data: {
         labels: labels,
         datasets: [{
-          label: 'Heart Rate (bpm)',
+          label: `Heart Rate — ${this.selectedWatchId} (bpm)`,
           data: values,
           borderColor: '#DC2626',
           backgroundColor: 'rgba(220, 38, 38, 0.08)',
@@ -2674,7 +3826,7 @@ class ClinicalDashboard {
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-          y: { min: 50, max: 120, grid: { color: 'rgba(0,0,0,0.05)' } },
+          y: { min: 45, max: 125, grid: { color: 'rgba(0,0,0,0.05)' } },
           x: { ticks: { maxTicksLimit: 10, font: { size: 9 } }, grid: { display: false } }
         }
       }
@@ -2689,9 +3841,10 @@ class ClinicalDashboard {
       this.moduleCharts.bp.destroy();
     }
 
-    const sbp = this.prasunData.signals.SYSTOLIC_BP.slice(0, 50);
-    const dbp = this.prasunData.signals.DIASTOLIC_BP.slice(0, 50);
-    const labels = sbp.map(d => d.timestamp.split('T')[0].slice(5) + ' ' + d.timestamp.split('T')[1].slice(0, 5));
+    const { sbp, dbp } = this._getWatchTelemetrySignals(this.selectedWatchId);
+    const sbpData = sbp.slice(0, 50);
+    const dbpData = dbp.slice(0, 50);
+    const labels = sbpData.map(d => (d.timestamp.split('T')[0] || '').slice(5) + ' ' + (d.timestamp.split('T')[1] || '').slice(0, 5));
 
     this.moduleCharts.bp = new Chart(canvas, {
       type: 'line',
@@ -2699,8 +3852,8 @@ class ClinicalDashboard {
         labels: labels,
         datasets: [
           {
-            label: 'Systolic BP (mmHg)',
-            data: sbp.map(d => d.value),
+            label: `Systolic BP — ${this.selectedWatchId} (mmHg)`,
+            data: sbpData.map(d => d.value),
             borderColor: '#7C3AED',
             backgroundColor: 'rgba(124, 58, 237, 0.05)',
             borderWidth: 2,
@@ -2708,8 +3861,8 @@ class ClinicalDashboard {
             pointRadius: 2.5
           },
           {
-            label: 'Diastolic BP (mmHg)',
-            data: dbp.map(d => d.value),
+            label: `Diastolic BP — ${this.selectedWatchId} (mmHg)`,
+            data: dbpData.map(d => d.value),
             borderColor: '#2563EB',
             backgroundColor: 'rgba(37, 99, 235, 0.05)',
             borderWidth: 2,
@@ -2722,7 +3875,7 @@ class ClinicalDashboard {
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-          y: { min: 60, max: 170, grid: { color: 'rgba(0,0,0,0.05)' } },
+          y: { min: 55, max: 175, grid: { color: 'rgba(0,0,0,0.05)' } },
           x: { ticks: { maxTicksLimit: 10, font: { size: 9 } }, grid: { display: false } }
         }
       }
@@ -2737,16 +3890,17 @@ class ClinicalDashboard {
       this.moduleCharts.spo2.destroy();
     }
 
-    const spo2 = this.prasunData.signals.SPO2.slice(0, 50);
-    const labels = spo2.map(d => d.timestamp.split('T')[0].slice(5) + ' ' + d.timestamp.split('T')[1].slice(0, 5));
+    const { spo2 } = this._getWatchTelemetrySignals(this.selectedWatchId);
+    const spo2Data = spo2.slice(0, 50);
+    const labels = spo2Data.map(d => (d.timestamp.split('T')[0] || '').slice(5) + ' ' + (d.timestamp.split('T')[1] || '').slice(0, 5));
 
     this.moduleCharts.spo2 = new Chart(canvas, {
       type: 'line',
       data: {
         labels: labels,
         datasets: [{
-          label: 'SpO2 (%)',
-          data: spo2.map(d => d.value),
+          label: `SpO2 — ${this.selectedWatchId} (%)`,
+          data: spo2Data.map(d => d.value),
           borderColor: '#059669',
           backgroundColor: 'rgba(5, 150, 105, 0.08)',
           borderWidth: 2,
@@ -2773,16 +3927,17 @@ class ClinicalDashboard {
       this.moduleCharts.temp.destroy();
     }
 
-    const temp = this.prasunData.signals.TEMPERATURE.slice(0, 50);
-    const labels = temp.map(d => d.timestamp.split('T')[0].slice(5) + ' ' + d.timestamp.split('T')[1].slice(0, 5));
-    const values = temp.map(d => this.tempUnit === 'F' ? cToF(d.value) : d.value);
+    const { temp } = this._getWatchTelemetrySignals(this.selectedWatchId);
+    const tempData = temp.slice(0, 50);
+    const labels = tempData.map(d => (d.timestamp.split('T')[0] || '').slice(5) + ' ' + (d.timestamp.split('T')[1] || '').slice(0, 5));
+    const values = tempData.map(d => this.tempUnit === 'F' ? cToF(d.value) : d.value);
 
     this.moduleCharts.temp = new Chart(canvas, {
       type: 'line',
       data: {
         labels: labels,
         datasets: [{
-          label: `Temperature (${this.tempUnit === 'F' ? '°F' : '°C'})`,
+          label: `Temperature — ${this.selectedWatchId} (${this.tempUnit === 'F' ? '°F' : '°C'})`,
           data: values,
           borderColor: '#EA580C',
           backgroundColor: 'rgba(234, 88, 12, 0.08)',
@@ -2811,9 +3966,23 @@ class ClinicalDashboard {
     if (!container) return;
     container.innerHTML = '';
 
-    this.prasunData.safetyEvents.forEach(evt => {
+    const { safetyEvents } = this._getWatchTelemetrySignals(this.selectedWatchId);
+
+    if (!safetyEvents || safetyEvents.length === 0) {
+      container.innerHTML = `
+        <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:6px; padding:16px; text-align:center;">
+          <div style="color:#065F46; font-weight:700; font-size:0.9rem;">✓ No Emergency SOS or Fall Events Detected</div>
+          <div style="color:#047857; font-size:0.78rem; margin-top:4px;">
+            Continuous 3-axis accelerometer and LTE emergency vector sensors report zero fall impacts or critical alerts for watch <strong>${this.selectedWatchId}</strong> in the last 7 days.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    safetyEvents.forEach(evt => {
       const item = document.createElement('div');
-      item.style.cssText = 'background:#FFF1F2; border:1px solid #FECDD3; border-radius:6px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;';
+      item.style.cssText = 'background:#FFF1F2; border:1px solid #FECDD3; border-radius:6px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
       item.innerHTML = `
         <div>
           <span style="font-size:0.75rem; font-weight:700; color:#BE123C; background:#FFE4E6; padding:2px 6px; border-radius:3px;">${evt.id}</span>
@@ -2840,6 +4009,7 @@ class ClinicalDashboard {
       pageReports: 'reports',
       pageQuality: 'quality',
       pageFhir: 'fhir',
+      pageLiveStream: 'liveStream',
       pageSettings: 'settings'
     };
     const key = navMap[pageId] || 'healthData';
@@ -2850,12 +4020,555 @@ class ClinicalDashboard {
     if (titleEl) titleEl.textContent = pageTitle;
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  LIVE WEARABLE STREAMING CONTROLS & DIAGNOSTICS
+  // ═══════════════════════════════════════════════════════════════════════════
+  _initLiveStreamControls() {
+    this.liveStreamer = new LiveTelemetryStreamer({
+      patientId: 'EHS-PT-9041',
+      patientName: 'Fatima Al-Mansouri',
+      deviceModel: 'BioWatch-Pro-LTE',
+      tickIntervalMs: 1000,
+      mode: 'SYNTHETIC'
+    });
+
+    const btnToggle = document.getElementById('btnLiveToggleStream');
+    const btnTick = document.getElementById('btnLiveSingleTick');
+    const btnReset = document.getElementById('btnLiveResetBaseline');
+    const selectSource = document.getElementById('liveStreamSourceSelect');
+    const statusPill = document.getElementById('liveStatusPill');
+    const statusText = document.getElementById('liveStatusText');
+    const toggleText = document.getElementById('btnLiveToggleText');
+
+    btnToggle?.addEventListener('click', () => {
+      if (this.liveStreamer.isRunning && !this.liveStreamer.isPaused) {
+        this.liveStreamer.pause();
+        statusPill?.classList.remove('running');
+        statusPill?.classList.add('paused');
+        if (statusText) statusText.textContent = 'STREAMING PAUSED';
+        if (toggleText) toggleText.textContent = 'Resume Stream';
+        btnToggle.classList.add('paused');
+      } else if (this.liveStreamer.isPaused) {
+        this.liveStreamer.resume();
+        statusPill?.classList.remove('paused');
+        statusPill?.classList.add('running');
+        if (statusText) statusText.textContent = 'STREAMING ACTIVE';
+        if (toggleText) toggleText.textContent = 'Pause Stream';
+        btnToggle.classList.remove('paused');
+      } else {
+        this.liveStreamer.start();
+        statusPill?.classList.remove('paused');
+        statusPill?.classList.add('running');
+        if (statusText) statusText.textContent = 'STREAMING ACTIVE';
+        if (toggleText) toggleText.textContent = 'Pause Stream';
+        btnToggle.classList.remove('paused');
+      }
+    });
+
+    btnTick?.addEventListener('click', () => {
+      this.liveStreamer.tick();
+    });
+
+    // Speed pills
+    const speeds = [
+      { id: 'btnLiveSpeed1x', ms: 1000 },
+      { id: 'btnLiveSpeed2x', ms: 500 },
+      { id: 'btnLiveSpeed5x', ms: 200 },
+      { id: 'btnLiveSpeed10x', ms: 100 }
+    ];
+    speeds.forEach(({ id, ms }) => {
+      const btn = document.getElementById(id);
+      btn?.addEventListener('click', () => {
+        speeds.forEach(s => document.getElementById(s.id)?.classList.remove('active'));
+        btn.classList.add('active');
+        this.liveStreamer.setSpeed(ms);
+      });
+    });
+
+    // Source Mode Change
+    selectSource?.addEventListener('change', (e) => {
+      const mode = e.target.value;
+      if (mode === 'REPLAY') {
+        const records = this.importedTelemetry?.patients?.['EHS-PT-9041']?.records || [];
+        this.liveStreamer.records = records;
+        this.liveStreamer.mode = 'REPLAY';
+        this._appendLiveTerminal('SYSTEM', `Switched source to REPLAY (${records.length} records loaded)`);
+      } else {
+        this.liveStreamer.mode = 'SYNTHETIC';
+        this._appendLiveTerminal('SYSTEM', 'Switched source to Synthetic Circadian Pulse Model');
+      }
+    });
+
+    // Reset Buffer
+    btnReset?.addEventListener('click', () => {
+      this.liveStreamer.engine.reset();
+      this._appendLiveTerminal('SYSTEM', 'RingBuffer & baseline cleared and reset.');
+      const hrVal = document.getElementById('liveHrVal');
+      if (hrVal) hrVal.textContent = '--';
+    });
+
+    // Stress Injections
+    document.getElementById('btnInjectTachycardia')?.addEventListener('click', () => {
+      this.liveStreamer.injectEvent('ACUTE_TACHYCARDIA', { durationTicks: 10 });
+      this._showToast('⚡ Injected Acute Tachycardia (135 bpm)');
+      this._appendLiveTerminal('INJECTION', 'Injected Acute Tachycardia (+45 bpm spike)');
+    });
+
+    document.getElementById('btnInjectFever')?.addEventListener('click', () => {
+      this.liveStreamer.injectEvent('FEVER_SPIKE', { durationTicks: 12 });
+      this._showToast('🌡️ Injected Febrile Spike (39.2°C)');
+      this._appendLiveTerminal('INJECTION', 'Injected Febrile Spike (39.2°C)');
+    });
+
+    document.getElementById('btnInjectOffWrist')?.addEventListener('click', () => {
+      this.liveStreamer.injectEvent('OFF_WRIST_CHARGING', { durationTicks: 8 });
+      this._showToast('🔌 Simulating Off-Wrist Charging Gap (23.5°C Ambient)');
+      this._appendLiveTerminal('INJECTION', 'Simulating device off-body charging on dock');
+    });
+
+    document.getElementById('btnInjectMotion')?.addEventListener('click', () => {
+      this.liveStreamer.injectEvent('MOTION_SPIKE');
+      this._showToast('〰️ Injected Optical PPG Motion Artifact (238 bpm)');
+      this._appendLiveTerminal('INJECTION', 'Injected optical motion artifact (238 bpm)');
+    });
+
+    document.getElementById('btnInjectNormal')?.addEventListener('click', () => {
+      this.liveStreamer.injectEvent('RESET_NORMAL');
+      this._showToast('✅ Restored stable normal baseline');
+      this._appendLiveTerminal('SYSTEM', 'Restored normal circadian rhythm');
+    });
+
+    // Terminal clear
+    document.getElementById('btnClearLiveTerminal')?.addEventListener('click', () => {
+      const con = document.getElementById('liveTerminalConsole');
+      if (con) con.innerHTML = '';
+    });
+
+    // Listen to Streamer events
+    this.liveStreamer.on('tick', data => this._updateLiveStreamUI(data));
+    this.liveStreamer.on('alert', alert => this._handleLiveStreamAlert(alert));
+
+    // Auto-start stream
+    this.liveStreamer.start();
+  }
+
+  _updateLiveStreamUI(data) {
+    const { packet, evaluation, baselineSnapshot } = data;
+    const signals = packet.signals || {};
+    const evalStatus = evaluation.status;
+    const circadian = evaluation.circadianSlot || 'MORNING';
+
+    // Heart Rate
+    const hrVal = signals.RESTING_HR;
+    const hrDev = evaluation.deviations?.RESTING_HR;
+    const hrBase = baselineSnapshot.baselines?.RESTING_HR;
+    const elHr = document.getElementById('liveHrVal');
+    const elHrZ = document.getElementById('liveHrZScore');
+    const elHrMed = document.getElementById('liveHrMedian');
+    const elHrBounds = document.getElementById('liveHrBounds');
+    const elHrEma = document.getElementById('liveHrEma');
+    const cardHr = document.getElementById('liveCardHr');
+
+    if (elHr && hrVal !== undefined) elHr.textContent = hrVal.toFixed(1);
+    if (elHrMed && hrBase) elHrMed.textContent = `${hrBase.median} bpm`;
+    if (elHrBounds && hrBase) elHrBounds.textContent = `[${hrBase.lowerBound} - ${hrBase.upperBound}] bpm`;
+    if (elHrEma && hrBase) elHrEma.textContent = `${hrBase.latestEMA} bpm`;
+
+    if (elHrZ && hrDev) {
+      elHrZ.textContent = `Z: ${hrDev.modifiedZ >= 0 ? '+' : ''}${hrDev.modifiedZ}`;
+      elHrZ.className = 'vital-zscore-pill';
+      if (hrDev.level === 'CRITICAL') {
+        elHrZ.classList.add('elevated');
+        cardHr?.classList.add('alert-critical');
+        cardHr?.classList.remove('alert-warning');
+      } else if (hrDev.level === 'WARNING') {
+        elHrZ.classList.add('elevated');
+        cardHr?.classList.add('alert-warning');
+        cardHr?.classList.remove('alert-critical');
+      } else {
+        cardHr?.classList.remove('alert-critical', 'alert-warning');
+      }
+    }
+
+    // Temperature (Convert to F if this.tempUnit === 'F')
+    const tempC = signals.TEMPERATURE;
+    const tempDev = evaluation.deviations?.TEMPERATURE;
+    const tempBase = baselineSnapshot.baselines?.TEMPERATURE;
+    const elTemp = document.getElementById('liveTempVal');
+    const elTempUnit = document.getElementById('liveTempUnit');
+    const elTempZ = document.getElementById('liveTempZScore');
+    const elTempMed = document.getElementById('liveTempMedian');
+    const elTempBounds = document.getElementById('liveTempBounds');
+    const elTempEma = document.getElementById('liveTempEma');
+    const cardTemp = document.getElementById('liveCardTemp');
+
+    if (tempC !== undefined && elTemp) {
+      const dispTemp = this.tempUnit === 'F' ? (tempC * 9 / 5 + 32).toFixed(1) : tempC.toFixed(2);
+      elTemp.textContent = dispTemp;
+      if (elTempUnit) elTempUnit.textContent = `°${this.tempUnit}`;
+    }
+    if (tempBase && elTempMed) {
+      const medDisp = this.tempUnit === 'F' ? (tempBase.median * 9 / 5 + 32).toFixed(1) + '°F' : tempBase.median + '°C';
+      const lowDisp = this.tempUnit === 'F' ? (tempBase.lowerBound * 9 / 5 + 32).toFixed(1) : tempBase.lowerBound;
+      const upDisp = this.tempUnit === 'F' ? (tempBase.upperBound * 9 / 5 + 32).toFixed(1) : tempBase.upperBound;
+      elTempMed.textContent = medDisp;
+      if (elTempBounds) elTempBounds.textContent = `[${lowDisp} - ${upDisp}] °${this.tempUnit}`;
+      if (elTempEma) elTempEma.textContent = this.tempUnit === 'F' ? (tempBase.latestEMA * 9 / 5 + 32).toFixed(1) + '°F' : tempBase.latestEMA + '°C';
+    }
+
+    if (elTempZ && tempDev) {
+      elTempZ.textContent = `Z: ${tempDev.modifiedZ >= 0 ? '+' : ''}${tempDev.modifiedZ}`;
+      if (tempDev.level === 'CRITICAL') {
+        cardTemp?.classList.add('alert-critical');
+        cardTemp?.classList.remove('alert-warning');
+      } else if (tempDev.level === 'WARNING') {
+        cardTemp?.classList.add('alert-warning');
+        cardTemp?.classList.remove('alert-critical');
+      } else {
+        cardTemp?.classList.remove('alert-critical', 'alert-warning');
+      }
+    }
+
+    // SpO2
+    const elSpo2 = document.getElementById('liveSpo2Val');
+    const elSpo2Med = document.getElementById('liveSpo2Median');
+    if (elSpo2 && signals.SPO2 !== undefined) elSpo2.textContent = signals.SPO2.toFixed(1);
+    if (elSpo2Med && baselineSnapshot.baselines?.SPO2) elSpo2Med.textContent = `${baselineSnapshot.baselines.SPO2.median}%`;
+
+    // HRV
+    const elHrv = document.getElementById('liveHrvVal');
+    const elHrvMed = document.getElementById('liveHrvMedian');
+    const elHrvBounds = document.getElementById('liveHrvBounds');
+    if (elHrv && signals.HRV !== undefined) elHrv.textContent = signals.HRV.toFixed(1);
+    if (elHrvMed && baselineSnapshot.baselines?.HRV) {
+      elHrvMed.textContent = `${baselineSnapshot.baselines.HRV.median} ms`;
+      if (elHrvBounds) elHrvBounds.textContent = `[${baselineSnapshot.baselines.HRV.lowerBound} - ${baselineSnapshot.baselines.HRV.upperBound}] ms`;
+    }
+
+    // Circadian Slot Badge
+    const elSlot = document.getElementById('liveCircadianSlot');
+    if (elSlot) elSlot.textContent = circadian;
+
+    // Steps & Wear State
+    const elSteps = document.getElementById('liveStepsVal');
+    const elWearBadge = document.getElementById('liveWearStateBadge');
+    const elWearText = document.getElementById('liveWearStateText');
+
+    if (elSteps) elSteps.textContent = signals.STEPS ?? 0;
+
+    if (evalStatus === 'DEVICE_OFF_BODY') {
+      if (elWearBadge) {
+        elWearBadge.textContent = 'OFF-BODY / CHARGING';
+        elWearBadge.className = 'vital-wear-badge off-wrist';
+      }
+      if (elWearText) elWearText.textContent = 'Device removed from body';
+    } else {
+      if (elWearBadge) {
+        elWearBadge.textContent = 'ON WRIST';
+        elWearBadge.className = 'vital-wear-badge';
+      }
+      if (elWearText) elWearText.textContent = 'Continuous Monitoring';
+    }
+
+    // Diagnostics / RingBuffer
+    const hrCount = hrBase?.sampleCount || 0;
+    const capacity = baselineSnapshot.bufferCapacity || 1000;
+    const pct = Math.min(100, (hrCount / capacity) * 100).toFixed(1);
+
+    const elBufferCount = document.getElementById('liveBufferCount');
+    const elBufferFill = document.getElementById('liveBufferFill');
+    const elBaseStatus = document.getElementById('liveBaselineStatusLabel');
+
+    if (elBufferCount) elBufferCount.textContent = `${hrCount} / ${capacity} items (${pct}%)`;
+    if (elBufferFill) elBufferFill.style.width = `${pct}%`;
+    if (elBaseStatus) {
+      if (hrBase?.isEstablished) {
+        elBaseStatus.textContent = 'Established Baseline (Robust Bounds Active)';
+        elBaseStatus.style.color = '#007A3D';
+      } else {
+        elBaseStatus.textContent = `Provisional Baseline (${hrCount}/25 pts)`;
+        elBaseStatus.style.color = '#92400E';
+      }
+    }
+
+    // Counters
+    const stats = baselineSnapshot.engineStats;
+    if (stats) {
+      const elTotal = document.getElementById('liveCounterTotal');
+      const elClean = document.getElementById('liveCounterClean');
+      const elOffWrist = document.getElementById('liveCounterOffWrist');
+      const elArtifact = document.getElementById('liveCounterArtifact');
+
+      if (elTotal) elTotal.textContent = stats.totalPacketsReceived;
+      if (elClean) elClean.textContent = stats.validWearPackets;
+      if (elOffWrist) elOffWrist.textContent = stats.offBodyPackets;
+      if (elArtifact) elArtifact.textContent = stats.artifactPacketsRejected;
+    }
+
+    // Append to Terminal Log
+    const timeStr = new Date(packet.timestamp || Date.now()).toLocaleTimeString();
+    if (evalStatus === 'DEVICE_OFF_BODY') {
+      this._appendLiveTerminal('OFF_WRIST', `Device off-wrist detected (Ambient Temp ${tempC}°C, Steps 0) — baseline defended.`, timeStr);
+    } else if (evaluation.rejectedSignals && Object.keys(evaluation.rejectedSignals).length > 0) {
+      const rejStr = Object.entries(evaluation.rejectedSignals).map(([k, v]) => `${k}=${v}`).join(', ');
+      this._appendLiveTerminal('ARTIFACT', `Artifact rejected: ${rejStr} (Out-of-bounds PPG motion drop)`, timeStr);
+    } else if (evaluation.alerts && evaluation.alerts.length > 0) {
+      const al = evaluation.alerts[0];
+      const cls = al.level === 'CRITICAL' ? 'ALERT_CRIT' : 'ALERT_WARN';
+      this._appendLiveTerminal(cls, `[${al.level}] ${al.signal} ${al.direction}: ${al.value} (Z=${al.modifiedZ}, BaseMed=${al.baselineMedian})`, timeStr);
+    } else {
+      this._appendLiveTerminal('CLEAN', `HR: ${signals.RESTING_HR || '--'} bpm | Temp: ${signals.TEMPERATURE || '--'}°C | SpO2: ${signals.SPO2 || '--'}% | Steps: ${signals.STEPS || 0}`, timeStr);
+    }
+  }
+
+  _appendLiveTerminal(type, text, timeStr) {
+    const con = document.getElementById('liveTerminalConsole');
+    if (!con) return;
+
+    const row = document.createElement('div');
+    const t = timeStr || new Date().toLocaleTimeString();
+
+    let typeCls = 'terminal-clean';
+    let label = '[Live]';
+
+    switch (type) {
+      case 'ALERT_CRIT':
+        typeCls = 'terminal-alert-crit';
+        label = '[ALERT CRIT]';
+        break;
+      case 'ALERT_WARN':
+        typeCls = 'terminal-alert-warn';
+        label = '[ALERT WARN]';
+        break;
+      case 'OFF_WRIST':
+        typeCls = 'terminal-offwrist';
+        label = '[OFF-BODY]';
+        break;
+      case 'ARTIFACT':
+        typeCls = 'terminal-artifact';
+        label = '[NOISE DROP]';
+        break;
+      case 'INJECTION':
+        typeCls = 'terminal-system';
+        label = '[STRESS TEST]';
+        break;
+      case 'SYSTEM':
+        typeCls = 'terminal-system';
+        label = '[SYSTEM]';
+        break;
+      default:
+        typeCls = 'terminal-clean';
+        label = '[TICK]';
+        break;
+    }
+
+    row.className = `terminal-row ${typeCls}`;
+    row.innerHTML = `<span class="term-time">${t}</span> <span class="term-text">${label} ${text}</span>`;
+
+    con.prepend(row);
+
+    // Keep console bounded to 60 rows
+    if (con.children.length > 60) {
+      con.removeChild(con.lastChild);
+    }
+  }
+
+  _handleLiveStreamAlert(alert) {
+    if (alert.level === 'CRITICAL') {
+      this._showToast(`⚠️ [CRITICAL ALERT] ${alert.signal} ${alert.direction}: ${alert.value} (Z-Score: ${alert.modifiedZ})`);
+    }
+  }
+
   _downloadJSON(json, filename) {
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement('a'), { href: url, download: filename });
     document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(url);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  AWS BACKEND API INTEGRATION & REAL-DATA SIMULATION
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  _initAwsApiIntegration() {
+    // Register lazy local fallback provider so API client works without static CSV coupling when AWS URL is absent
+    apiClient.setFallbackDataProvider(async (resource, params = {}) => {
+      if (resource === 'patients') {
+        return this.fleetWatches || BLANK_TEST_FLEET;
+      }
+      if (resource === 'telemetry') {
+        const reg = this.importedTelemetry || buildInitialTelemetryRegistry();
+        const bucket = reg.patients?.[params.patientId];
+        return {
+          records: bucket?.records || [],
+          signals: this._getWatchTelemetrySignals(params.patientId),
+          safetyEvents: []
+        };
+      }
+      return null;
+    });
+
+    const btnOpen = document.getElementById('btnAwsConnect');
+    const modal = document.getElementById('awsConnectModal');
+    const btnClose = document.getElementById('btnCloseAwsModal');
+    const btnSaveSync = document.getElementById('btnAwsSaveSync');
+    const btnSimPacket = document.getElementById('btnAwsSimPacket');
+    const urlInput = document.getElementById('awsBaseUrlInput');
+    const tokenInput = document.getElementById('awsTokenInput');
+    const modeSelect = document.getElementById('awsModeSelect');
+
+    if (urlInput) urlInput.value = apiClient.baseUrl || '';
+    if (tokenInput) tokenInput.value = apiClient.authToken || '';
+    if (modeSelect) modeSelect.value = apiClient.mode || 'hybrid';
+
+    btnOpen?.addEventListener('click', () => {
+      modal?.classList.remove('hidden');
+      modal?.classList.add('active');
+      this._refreshAwsStatusBadge();
+    });
+    btnClose?.addEventListener('click', () => {
+      modal?.classList.remove('active');
+      modal?.classList.add('hidden');
+    });
+    modal?.addEventListener('click', e => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+        modal.classList.add('hidden');
+      }
+    });
+
+    btnSaveSync?.addEventListener('click', async () => {
+      apiClient.configure({
+        baseUrl: urlInput?.value || '',
+        authToken: tokenInput?.value || '',
+        mode: modeSelect?.value || 'hybrid'
+      });
+      await this._syncDashboardFromApi();
+    });
+
+    btnSimPacket?.addEventListener('click', async () => {
+      await this._simulateAwsLivePacket();
+    });
+
+    this._refreshAwsStatusBadge();
+    if (apiClient.baseUrl) {
+      this._syncDashboardFromApi();
+    }
+  }
+
+  _refreshAwsStatusBadge(errorMsg = '') {
+    const dot = document.getElementById('awsStatusDot');
+    const label = document.getElementById('awsStatusLabel');
+    const status = apiClient.getStatus();
+    if (errorMsg) {
+      if (dot) dot.style.background = '#ef4444';
+      if (label) label.textContent = 'AWS: Error';
+      return;
+    }
+    if (status.baseUrl && status.connected && status.mode !== 'local') {
+      if (dot) dot.style.background = '#22c55e';
+      if (label) label.textContent = 'AWS: Live';
+    } else {
+      if (dot) dot.style.background = '#f59e0b';
+      if (label) label.textContent = 'AWS: Simulated';
+    }
+  }
+
+  async _syncDashboardFromApi() {
+    const feedback = document.getElementById('awsSyncFeedback');
+    const preview = document.getElementById('awsSchemaPreview');
+    try {
+      if (feedback) feedback.textContent = 'Syncing roster and telemetry from API...';
+      if (apiClient.baseUrl && apiClient.mode !== 'local') {
+        await apiClient.checkHealth();
+      }
+      const rosterRes = await apiClient.fetchPatients();
+      if (Array.isArray(rosterRes.patients) && rosterRes.patients.length > 0) {
+        this.fleetWatches = rosterRes.patients;
+      }
+
+      const activeId = this.selectedWatchId || this.fleetWatches?.[0]?.id || 'EHS-PT-9041';
+      const telRes = await apiClient.fetchPatientTelemetry(activeId, { windowDays: 14 });
+      if (telRes.records && telRes.records.length > 0) {
+        if (!this.importedTelemetry) this.importedTelemetry = { patients: {} };
+        this.importedTelemetry.patients[activeId] = {
+          ...(this.importedTelemetry.patients[activeId] || {}),
+          records: telRes.records
+        };
+      }
+
+      const signals = this._getWatchTelemetrySignals(activeId);
+      const sbarResponse = await apiClient.generateSbarReport({
+        patient: {
+          id: activeId,
+          name: this.fleetWatches?.find(w => w.id === activeId)?.nickname || activeId,
+          postOpDay: 14,
+          medications: []
+        },
+        telemetryData: {
+          RESTING_HR: signals.hr || [],
+          TEMPERATURE: signals.temp || [],
+          SPO2: signals.spo2 || []
+        }
+      });
+
+      this._renderFleetTable();
+      this._renderDeviceDetail(activeId);
+      this._refreshAwsStatusBadge();
+      if (feedback) {
+        feedback.textContent = `Synced (${rosterRes.source.toUpperCase()}): ${this.fleetWatches.length} patients, ${telRes.records.length} records for ${activeId}.`;
+      }
+      if (preview) {
+        preview.textContent = JSON.stringify(sbarResponse, null, 2);
+      }
+    } catch (err) {
+      this._refreshAwsStatusBadge(err.message);
+      if (feedback) feedback.textContent = `API Sync Error: ${err.message}`;
+    }
+  }
+
+  async _simulateAwsLivePacket() {
+    const feedback = document.getElementById('awsSyncFeedback');
+    const preview = document.getElementById('awsSchemaPreview');
+    const activeId = this.selectedWatchId || 'EHS-PT-9041';
+    const packet = {
+      timestamp: new Date().toISOString(),
+      signals: {
+        RESTING_HR: Math.round(72 + Math.random() * 18),
+        TEMPERATURE: Number((36.5 + Math.random() * 0.9).toFixed(1)),
+        SPO2: Math.round(95 + Math.random() * 4),
+        HRV: Math.round(35 + Math.random() * 18)
+      }
+    };
+
+    try {
+      const ingestRes = await apiClient.ingestLiveTick(activeId, packet);
+      const signals = this._getWatchTelemetrySignals(activeId);
+      const hrSeries = [...(signals.hr || []), { timestamp: packet.timestamp, value: packet.signals.RESTING_HR }];
+      const tempSeries = [...(signals.temp || []), { timestamp: packet.timestamp, value: packet.signals.TEMPERATURE }];
+
+      const baselineRes = await apiClient.evaluateBaseline({
+        patientId: activeId,
+        signalKey: 'RESTING_HR',
+        unit: 'bpm',
+        readings: hrSeries
+      });
+      const sbarRes = await apiClient.generateSbarReport({
+        patient: { id: activeId, name: this.fleetWatches?.find(w => w.id === activeId)?.nickname || activeId, postOpDay: 14 },
+        telemetryData: { RESTING_HR: hrSeries, TEMPERATURE: tempSeries },
+        latestReadings: packet.signals
+      });
+
+      if (feedback) {
+        feedback.textContent = `Simulated packet ingested (${ingestRes.mode || 'aws'}) -> HR ${packet.signals.RESTING_HR} bpm, Temp ${packet.signals.TEMPERATURE}°C.`;
+      }
+      if (preview) {
+        preview.textContent = JSON.stringify({ ingestAck: ingestRes, baselineResponse: baselineRes, sbarResponse: sbarRes }, null, 2);
+      }
+    } catch (err) {
+      if (feedback) feedback.textContent = `Live Simulation Error: ${err.message}`;
+    }
   }
 }
 

@@ -1,0 +1,197 @@
+timestamp,heart_rate_bpm,spo2_pct,systolic_bp_mmhg,diastolic_bp_mmhg,temperature_degC,patient_id,patient_name,device_model,notes
+2026-10-18T07:00:00+04:00,82,96,146,92,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Morning resting
+2026-10-18T08:00:00+04:00,82,96,147,93,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T09:00:00+04:00,86,97,149,95,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T10:00:00+04:00,85,95,150,95,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T11:00:00+04:00,89,95,152,96,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T12:00:00+04:00,87,96,152,98,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T13:00:00+04:00,90,95,153,97,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Post-lunch check
+2026-10-18T14:00:00+04:00,88,95,152,97,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T15:00:00+04:00,89,96,153,98,37,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Afternoon routine
+2026-10-18T16:00:00+04:00,87,95,151,96,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T17:00:00+04:00,87,95,151,95,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T18:00:00+04:00,84,97,148,95,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T19:00:00+04:00,84,96,148,93,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-18T20:00:00+04:00,80,96,145,92,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Evening resting
+2026-10-19T07:00:00+04:00,80,97,142,89,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Morning resting
+2026-10-19T08:00:00+04:00,79,97,142,91,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T09:00:00+04:00,83,98,145,93,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T10:00:00+04:00,83,96,145,93,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T11:00:00+04:00,86,96,147,93,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T12:00:00+04:00,85,97,147,95,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T13:00:00+04:00,87,96,149,94,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Post-lunch check
+2026-10-19T14:00:00+04:00,85,96,148,94,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T15:00:00+04:00,87,97,148,95,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Afternoon routine
+2026-10-19T16:00:00+04:00,84,96,146,93,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T17:00:00+04:00,85,96,146,93,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T18:00:00+04:00,81,98,144,93,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T19:00:00+04:00,81,97,143,91,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-19T20:00:00+04:00,78,97,141,89,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Evening resting
+2026-10-20T07:00:00+04:00,77,97,137,87,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Morning resting
+2026-10-20T08:00:00+04:00,77,97,138,88,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T09:00:00+04:00,81,98,141,90,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T10:00:00+04:00,80,96,141,90,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T11:00:00+04:00,84,96,143,91,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T12:00:00+04:00,82,97,143,92,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T13:00:00+04:00,85,96,144,92,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Post-lunch check
+2026-10-20T14:00:00+04:00,83,96,143,92,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T15:00:00+04:00,84,97,144,92,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Afternoon routine
+2026-10-20T16:00:00+04:00,82,96,142,91,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T17:00:00+04:00,82,96,142,90,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T18:00:00+04:00,79,98,140,90,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T19:00:00+04:00,79,97,139,88,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-20T20:00:00+04:00,75,97,136,87,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Evening resting
+2026-10-21T07:00:00+04:00,75,98,133,84,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Morning resting
+2026-10-21T08:00:00+04:00,74,98,134,85,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T09:00:00+04:00,78,99,136,87,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T10:00:00+04:00,78,97,137,87,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T11:00:00+04:00,81,97,139,88,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T12:00:00+04:00,80,98,139,90,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T13:00:00+04:00,82,97,140,89,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Post-lunch check
+2026-10-21T14:00:00+04:00,80,97,139,89,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T15:00:00+04:00,82,98,140,90,36.9,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Afternoon routine
+2026-10-21T16:00:00+04:00,79,97,138,88,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T17:00:00+04:00,80,97,138,87,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T18:00:00+04:00,76,99,135,87,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T19:00:00+04:00,76,98,135,85,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-21T20:00:00+04:00,73,98,132,84,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Evening resting
+2026-10-22T07:00:00+04:00,72,98,129,81,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Morning resting
+2026-10-22T08:00:00+04:00,72,98,129,83,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T09:00:00+04:00,76,99,132,85,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T10:00:00+04:00,75,97,132,85,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T11:00:00+04:00,79,97,134,85,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T12:00:00+04:00,77,98,134,87,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T13:00:00+04:00,80,97,136,86,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Post-lunch check
+2026-10-22T14:00:00+04:00,78,97,135,86,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T15:00:00+04:00,79,98,135,87,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Afternoon routine
+2026-10-22T16:00:00+04:00,77,97,133,85,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T17:00:00+04:00,77,97,133,85,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T18:00:00+04:00,74,99,131,85,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T19:00:00+04:00,74,98,130,83,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-22T20:00:00+04:00,70,98,128,81,36.4,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Evening resting
+2026-10-23T07:00:00+04:00,70,99,124,79,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Morning resting
+2026-10-23T08:00:00+04:00,69,99,125,80,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T09:00:00+04:00,73,100,128,82,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T10:00:00+04:00,73,98,128,82,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T11:00:00+04:00,76,98,130,83,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T12:00:00+04:00,75,99,130,84,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T13:00:00+04:00,77,98,131,84,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Post-lunch check
+2026-10-23T14:00:00+04:00,75,98,130,84,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T15:00:00+04:00,77,99,131,84,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Afternoon routine
+2026-10-23T16:00:00+04:00,74,98,129,83,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T17:00:00+04:00,75,98,129,82,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T18:00:00+04:00,71,100,127,82,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T19:00:00+04:00,71,99,126,80,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-23T20:00:00+04:00,68,99,123,79,36.4,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Evening resting
+2026-10-24T07:00:00+04:00,67,99,120,76,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Morning resting
+2026-10-24T08:00:00+04:00,67,99,121,77,36.4,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T09:00:00+04:00,71,100,123,79,36.5,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T10:00:00+04:00,70,98,124,79,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T11:00:00+04:00,74,98,126,80,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T12:00:00+04:00,72,99,126,82,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T13:00:00+04:00,75,98,127,81,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Post-lunch check
+2026-10-24T14:00:00+04:00,73,98,126,81,36.7,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T15:00:00+04:00,74,99,127,82,36.8,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Afternoon routine
+2026-10-24T16:00:00+04:00,72,98,125,80,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T17:00:00+04:00,72,98,125,79,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T18:00:00+04:00,69,100,122,79,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T19:00:00+04:00,69,99,122,77,36.6,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Normal reading
+2026-10-24T20:00:00+04:00,65,99,119,76,36.4,EHS-PT-9041,Fatima Al-Mansouri,EHS-Band Pro X,Evening resting
+2026-10-18T07:00:00+04:00,51,99,113,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Morning waking baseline
+2026-10-18T08:00:00+04:00,51,98,112,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T09:00:00+04:00,55,99,116,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T10:00:00+04:00,54,98,115,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T11:00:00+04:00,58,99,118,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T12:00:00+04:00,56,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Pre-lunch
+2026-10-18T13:00:00+04:00,59,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T14:00:00+04:00,57,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T15:00:00+04:00,58,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T16:00:00+04:00,56,98,116,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T17:00:00+04:00,56,99,117,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T18:00:00+04:00,53,98,114,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T19:00:00+04:00,53,99,114,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-18T20:00:00+04:00,49,98,111,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Evening recovery
+2026-10-19T07:00:00+04:00,51,99,113,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Morning waking baseline
+2026-10-19T08:00:00+04:00,51,98,112,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T09:00:00+04:00,55,99,116,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T10:00:00+04:00,54,98,115,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T11:00:00+04:00,58,99,118,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T12:00:00+04:00,56,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Pre-lunch
+2026-10-19T13:00:00+04:00,59,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T14:00:00+04:00,57,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T15:00:00+04:00,58,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T16:00:00+04:00,56,98,116,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T17:00:00+04:00,56,99,117,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T18:00:00+04:00,53,98,114,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T19:00:00+04:00,53,99,114,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-19T20:00:00+04:00,49,98,111,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Evening recovery
+2026-10-20T07:00:00+04:00,51,99,113,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Morning waking baseline
+2026-10-20T08:00:00+04:00,51,98,112,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T09:00:00+04:00,55,99,116,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T10:00:00+04:00,54,98,115,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T11:00:00+04:00,58,99,118,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T12:00:00+04:00,56,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Pre-lunch
+2026-10-20T13:00:00+04:00,59,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T14:00:00+04:00,57,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T15:00:00+04:00,58,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T16:00:00+04:00,56,98,116,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T17:00:00+04:00,56,99,117,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T18:00:00+04:00,53,98,114,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T19:00:00+04:00,53,99,114,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-20T20:00:00+04:00,49,98,111,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Evening recovery
+2026-10-21T07:00:00+04:00,51,99,113,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Morning waking baseline
+2026-10-21T08:00:00+04:00,51,98,112,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T09:00:00+04:00,55,99,116,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T10:00:00+04:00,54,98,115,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T11:00:00+04:00,58,99,118,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T12:00:00+04:00,56,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Pre-lunch
+2026-10-21T13:00:00+04:00,59,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T14:00:00+04:00,57,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T15:00:00+04:00,58,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T16:00:00+04:00,56,98,116,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T17:00:00+04:00,56,99,117,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T18:00:00+04:00,53,98,114,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T19:00:00+04:00,53,99,114,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-21T20:00:00+04:00,49,98,111,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Evening recovery
+2026-10-22T07:00:00+04:00,51,99,113,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Morning waking baseline
+2026-10-22T08:00:00+04:00,51,98,112,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T09:00:00+04:00,55,99,116,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T10:00:00+04:00,54,98,115,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T11:00:00+04:00,58,99,118,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T12:00:00+04:00,56,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Pre-lunch
+2026-10-22T13:00:00+04:00,59,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T14:00:00+04:00,57,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T15:00:00+04:00,58,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T16:00:00+04:00,56,98,116,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T17:00:00+04:00,56,99,117,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T18:00:00+04:00,53,98,114,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T19:00:00+04:00,53,99,114,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-22T20:00:00+04:00,49,98,111,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Evening recovery
+2026-10-23T07:00:00+04:00,51,99,113,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Morning waking baseline
+2026-10-23T08:00:00+04:00,51,98,112,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T09:00:00+04:00,55,99,116,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T10:00:00+04:00,54,98,115,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T11:00:00+04:00,58,99,118,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T12:00:00+04:00,56,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Pre-lunch
+2026-10-23T13:00:00+04:00,59,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T14:00:00+04:00,57,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T15:00:00+04:00,58,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T16:00:00+04:00,56,98,116,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T17:00:00+04:00,56,99,117,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T18:00:00+04:00,53,98,114,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T19:00:00+04:00,53,99,114,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-23T20:00:00+04:00,49,98,111,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Evening recovery
+2026-10-24T07:00:00+04:00,51,99,113,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Morning waking baseline
+2026-10-24T08:00:00+04:00,51,98,112,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T09:00:00+04:00,55,99,116,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T10:00:00+04:00,54,98,115,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T11:00:00+04:00,58,99,118,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T12:00:00+04:00,56,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Pre-lunch
+2026-10-24T13:00:00+04:00,59,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T14:00:00+04:00,57,98,117,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T15:00:00+04:00,58,99,119,74,36.6,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T16:00:00+04:00,56,98,116,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T17:00:00+04:00,56,99,117,73,36.5,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T18:00:00+04:00,53,98,114,72,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T19:00:00+04:00,53,99,114,71,36.4,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Athletic baseline
+2026-10-24T20:00:00+04:00,49,98,111,70,36.3,EHS-PT-9042,Omar Al-Zaabi,EHS-PulseCare S2,Evening recovery
