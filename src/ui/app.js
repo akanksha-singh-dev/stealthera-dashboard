@@ -12,6 +12,8 @@ import { DailyReportEngine } from '../core/daily-report-engine.js';
 import { AuthManager, DEFAULT_CLINICAL_USER } from '../core/auth-manager.js';
 import { buildInitialTelemetryRegistry } from '../data/all-patients-telemetry.js';
 import { apiClient } from '../data/api.js';
+import { computePatientViewIntelligence } from '../core/patient-view-intelligence.js';
+import { generateDailyHealthAtAGlanceReport, generateTimeWindowHealthSummary, calculateWhoopStyleRecovery, CAREGIVER_STATES } from '../core/caregiver-intelligence.js';
 import { LiveTelemetryStreamer } from '../core/live-telemetry-streamer.js';
 import { StreamingBaselineEngine } from '../core/streaming-baseline.js';
 /**
@@ -221,6 +223,7 @@ class ClinicalDashboard {
     this._initHeroTabs();
     this._initGlobalListeners();
     this._initFleetView();
+    this._initClinicalHubControls();
     this._initVerticalModuleNav();
     this._renderFleetTable();
     this._renderDeviceDetail('DR001');
@@ -1703,9 +1706,10 @@ class ClinicalDashboard {
 
   _initReportsControls() {
     const pSel = document.getElementById('reportPatientSelect');
-    pSel?.addEventListener('change', () => {
+    pSel?.addEventListener('change', async () => {
       this.selectedPatientId = pSel.value;
       this.selectedWatchId = pSel.value;
+      await this._ensurePatientTelemetryLoaded(pSel.value);
       const pBucket = this.importedTelemetry?.patients?.[pSel.value];
       if (pBucket && pBucket.records && pBucket.records.length > 0) {
         const dates = pBucket.records.map(r => r.timestamp ? r.timestamp.slice(0, 10) : '').filter(Boolean).sort();
@@ -1857,7 +1861,7 @@ class ClinicalDashboard {
     this._generateWeeklyReportFromUI();
   }
 
-  _generateWeeklyReportFromUI() {
+  async _generateWeeklyReportFromUI() {
     const loadingEl = document.getElementById('reportLoadingState');
     const emptyEl = document.getElementById('reportEmptyState');
     const errorEl = document.getElementById('reportErrorState');
@@ -1875,17 +1879,9 @@ class ClinicalDashboard {
       const schedSel = document.getElementById('reportScheduleSelect');
 
       const patientId = pSel?.value || this.importedTelemetry?.patientList?.[0]?.patientId || 'DR001';
-      const startDate = sInput?.value || '2026-10-09';
-      const endDate = eInput?.value || '2026-10-15';
-      const schedVal = schedSel?.value || 'unknown';
-
-      let expectedSchedule = null;
-      if (schedVal !== 'unknown') {
-        const count = parseInt(schedVal, 10);
-        if (!isNaN(count) && count > 0) {
-          expectedSchedule = { expectedDailyReadings: count };
-        }
-      }
+      const requestedFrom = sInput?.value ? `${sInput.value}T00:00:00.000Z` : '';
+      const requestedTo = eInput?.value ? `${eInput.value}T23:59:59.999Z` : '';
+      await this._ensurePatientTelemetryLoaded(patientId, { from: requestedFrom, to: requestedTo });
 
       const patientBucket = this.importedTelemetry?.patients?.[patientId];
       if (!patientBucket || !patientBucket.records || patientBucket.records.length === 0) {
@@ -1896,6 +1892,18 @@ class ClinicalDashboard {
           emptyMsg.textContent = `No telemetry records found for patient ${patientId}. Please check the imported dataset.`;
         }
         return;
+      }
+
+      const startDate = sInput?.value || '2026-10-09';
+      const endDate = eInput?.value || '2026-10-15';
+      const schedVal = schedSel?.value || 'unknown';
+
+      let expectedSchedule = null;
+      if (schedVal !== 'unknown') {
+        const count = parseInt(schedVal, 10);
+        if (!isNaN(count) && count > 0) {
+          expectedSchedule = { expectedDailyReadings: count };
+        }
       }
 
       // Ensure STRESS_SCORE and FATIGUE_SCORE are present using trained baseline and live data calculations
@@ -2044,10 +2052,28 @@ class ClinicalDashboard {
           ? `${t.startValue} ${t.unit} (${t.startDate.slice(5)}) → ${t.endValue} ${t.unit} (${t.endDate.slice(5)})`
           : 'Not enough data points';
 
+        const reliabilityTier = t.reliabilityTier || (t.isSufficient ? (t.uniqueDatesCount >= 3 ? 'RELIABLE' : 'PRELIMINARY') : 'INSUFFICIENT');
+        const reliabilityLabel = t.reliabilityLabel || (
+          reliabilityTier === 'RELIABLE'
+            ? 'Reliable Weekly Trend'
+            : reliabilityTier === 'PRELIMINARY'
+              ? 'Preliminary Trend (Low Coverage)'
+              : 'Insufficient Data'
+        );
+        const reliabilityBadgeClass = reliabilityTier === 'RELIABLE'
+          ? 'report-confidence-reliable'
+          : reliabilityTier === 'PRELIMINARY'
+            ? 'report-confidence-preliminary'
+            : 'report-confidence-insufficient';
+        const reliabilityIcon = reliabilityTier === 'RELIABLE' ? '✓' : reliabilityTier === 'PRELIMINARY' ? '⚠' : '•';
+
         card.innerHTML = `
           <div class="report-trend-header">
             <span class="report-trend-sig-title">${this._escape(t.signalLabel)}</span>
             <span class="report-trend-dir-badge ${dirClass}">${dirLabel}</span>
+          </div>
+          <div style="margin-bottom:6px;">
+            <span class="report-confidence-badge ${reliabilityBadgeClass}" title="${this._escape(t.reliabilityReason || '')}">${reliabilityIcon} ${this._escape(reliabilityLabel)}</span>
           </div>
           <div class="report-trend-main-metric">
             <span class="report-trend-delta">${mainDelta}</span>
@@ -2406,7 +2432,135 @@ class ClinicalDashboard {
     }
 
     this.selectedPatientId = activePatientId;
+    this._bindQualityRangeControls();
     this._renderPatientSpecificQuality(activePatientId);
+  }
+
+  _bindQualityRangeControls() {
+    if (this._qualityControlsBound) return;
+    this._qualityControlsBound = true;
+
+    const toLocalKey = (val) => {
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    document.querySelectorAll('.se-quality-range-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('.se-quality-range-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const range = btn.getAttribute('data-quality-range') || '30d';
+        this._qualityRange = range;
+        const lbl = document.getElementById('seQualityCalendarBtnLabel');
+        const pid = this.selectedPatientId || document.getElementById('qualityPatientSelect')?.value;
+        if (range === 'today') {
+          const now = new Date();
+          const todayLocal = toLocalKey(now);
+          this._qualityDate = todayLocal;
+          if (lbl) lbl.textContent = todayLocal;
+          const startIso = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString();
+          if (pid) await this._ensurePatientTelemetryLoaded(pid, { from: startIso, to: now.toISOString() });
+        } else {
+          this._qualityDate = '';
+          if (lbl) lbl.textContent = 'Calendar';
+        }
+        if (pid) this._renderPatientSpecificQuality(pid);
+      });
+    });
+
+    const qCalBtn = document.getElementById('seQualityCalendarBtn');
+    const qCalPop = document.getElementById('seQualityCalendarPopover');
+    qCalBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!qCalPop) return;
+      qCalPop.classList.toggle('hidden');
+      if (!qCalPop.classList.contains('hidden')) this._renderQualityCalendarPopover();
+    });
+    document.addEventListener('click', (e) => {
+      if (qCalPop && !qCalPop.classList.contains('hidden') && !qCalPop.contains(e.target) && e.target !== qCalBtn && !qCalBtn?.contains(e.target)) {
+        qCalPop.classList.add('hidden');
+      }
+    });
+  }
+
+  _renderQualityCalendarPopover() {
+    const calPop = document.getElementById('seQualityCalendarPopover');
+    if (!calPop) return;
+    const meta = this._qualityCalMeta || { firstDate: '', lastDate: '', activeDatesSet: new Set() };
+    const ym = this._qualityCalMonth || new Date().toISOString().slice(0, 7);
+    const [yr, mo] = ym.split('-').map(Number);
+    const monthStart = new Date(yr, mo - 1, 1);
+    const daysInMonth = new Date(yr, mo, 0).getDate();
+    const startDow = monthStart.getDay();
+    const monthLabel = monthStart.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+
+    const shiftMonth = (delta) => {
+      const d = new Date(yr, mo - 1 + delta, 1);
+      this._qualityCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      this._renderQualityCalendarPopover();
+    };
+
+    let cells = '';
+    for (let i = 0; i < startDow; i++) cells += '<div></div>';
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const isStart = dateStr === meta.firstDate;
+      const hasData = meta.activeDatesSet.has(dateStr);
+      const isSelected = dateStr === this._qualityDate;
+
+      let style = 'padding:5px 0; text-align:center; border-radius:6px; font-size:0.75rem; cursor:pointer; ';
+      if (isSelected) {
+        style += 'background:#0d9488; color:#ffffff; border:2px solid #0f766e; font-weight:800;';
+      } else if (isStart) {
+        style += 'background:#e0f2fe; color:#0369a1; border:2px solid #0284c7; font-weight:800;';
+      } else if (hasData) {
+        style += 'background:#ecfdf5; color:#065f46; border:1.5px solid #10b981; font-weight:700;';
+      } else {
+        style += 'background:transparent; color:#94a3b8; border:1px solid transparent;';
+      }
+      const title = isStart ? 'Watch data started on this date' : hasData ? 'Data available' : 'No cached data';
+      cells += `<button type="button" class="se-qcal-day-btn" data-qcal-date="${dateStr}" title="${title}" style="${style}">${day}</button>`;
+    }
+
+    calPop.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <button type="button" id="seQCalPrevBtn" style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; padding:2px 8px; cursor:pointer;">‹</button>
+        <strong style="font-size:0.82rem; color:#0f172a;">${monthLabel}</strong>
+        <button type="button" id="seQCalNextBtn" style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; padding:2px 8px; cursor:pointer;">›</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; font-size:0.68rem; color:#64748b; font-weight:700; margin-bottom:4px;">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px;">${cells}</div>
+      <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px solid #e2e8f0; font-size:0.68rem; color:#475569;">
+        <span><span style="display:inline-block;width:10px;height:10px;background:#e0f2fe;border:1.5px solid #0284c7;border-radius:2px;vertical-align:middle;"></span> Start Date</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:2px;vertical-align:middle;"></span> Has Data</span>
+      </div>
+    `;
+
+    calPop.querySelector('#seQCalPrevBtn')?.addEventListener('click', (e) => { e.stopPropagation(); shiftMonth(-1); });
+    calPop.querySelector('#seQCalNextBtn')?.addEventListener('click', (e) => { e.stopPropagation(); shiftMonth(1); });
+    calPop.querySelectorAll('.se-qcal-day-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const picked = btn.getAttribute('data-qcal-date');
+        if (!picked) return;
+        this._qualityDate = picked;
+        this._qualityRange = 'date';
+        const lbl = document.getElementById('seQualityCalendarBtnLabel');
+        if (lbl) lbl.textContent = picked;
+        document.querySelectorAll('.se-quality-range-btn').forEach(b => b.classList.remove('active'));
+        calPop.classList.add('hidden');
+        const pid = this.selectedPatientId || document.getElementById('qualityPatientSelect')?.value;
+        const startIso = new Date(`${picked}T00:00:00`).toISOString();
+        const endIso = new Date(`${picked}T23:59:59.999`).toISOString();
+        if (pid) {
+          await this._ensurePatientTelemetryLoaded(pid, { from: startIso, to: endIso });
+          this._renderPatientSpecificQuality(pid);
+        }
+      });
+    });
   }
 
   _renderPatientSpecificQuality(patientId) {
@@ -2440,7 +2594,55 @@ class ClinicalDashboard {
       return;
     }
 
-    const records = patientBucket.records;
+    const allRecords = patientBucket.records;
+    const toLocalKey = (val) => {
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const localDates = [...new Set(allRecords.map(r => toLocalKey(r.timestamp)).filter(Boolean))].sort();
+    const watch = this.fleetWatches?.find(w => w.id === patientId);
+    const firstDate = (watch?.firstSeenAt ? toLocalKey(watch.firstSeenAt) : '') || localDates[0] || '';
+    const lastDate = localDates[localDates.length - 1] || '';
+
+    this._qualityCalMeta = { firstDate, lastDate, activeDatesSet: new Set(localDates) };
+    if (!this._qualityCalMonth && lastDate) this._qualityCalMonth = lastDate.slice(0, 7);
+
+    const qStartBadge = document.getElementById('seQualityStartBadge');
+    if (qStartBadge) {
+      if (firstDate) {
+        const prettyStart = new Date(`${firstDate}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        qStartBadge.textContent = `● Started: ${prettyStart} (${localDates.length}d)`;
+      } else {
+        qStartBadge.textContent = '● Started: —';
+      }
+    }
+
+    const qRange = this._qualityRange || '30d';
+    const qDate = this._qualityDate || '';
+    let records = allRecords;
+    let windowLabel = 'Last 30 days';
+    if ((qRange === 'today' || qRange === 'date') && qDate) {
+      records = allRecords.filter(r => toLocalKey(r.timestamp) === qDate);
+      windowLabel = `${qDate} (${records.length} records)`;
+    } else if (qRange === '7d') {
+      const keep = new Set(localDates.slice(-7));
+      records = allRecords.filter(r => keep.has(toLocalKey(r.timestamp)));
+      windowLabel = `Last 7 active days (${records.length} records)`;
+    } else {
+      const keep = new Set(localDates.slice(-30));
+      records = allRecords.filter(r => keep.has(toLocalKey(r.timestamp)));
+      windowLabel = `Last 30 active days (${records.length} records)`;
+    }
+    const qSubEl = document.getElementById('qualityWindowSubtitle');
+    if (qSubEl) qSubEl.textContent = windowLabel;
+
+    if (records.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-secondary);">No telemetry records found for ${windowLabel}.</td></tr>`;
+      if (statsRow) statsRow.innerHTML = '';
+      return;
+    }
+
     const totalRows = records.length;
 
     // Define signal configurations
@@ -2462,11 +2664,15 @@ class ClinicalDashboard {
     let activeSignalsCount = 0;
     let chargingOffWristCount = 0;
 
+    const activeDaysInView = new Set(records.map(r => toLocalKey(r.timestamp)).filter(Boolean)).size || 1;
+    const expectedHours = activeDaysInView * 24;
+
     signalDefinitions.forEach(sig => {
       let presentCount = 0;
       let validCount = 0;
       let rejectedCount = 0;
       let missingCount = 0;
+      const validHoursSet = new Set();
 
       records.forEach(r => {
         // Resolve signal value from either r.signals[key] or direct properties
@@ -2512,6 +2718,7 @@ class ClinicalDashboard {
             rejectedCount++;
           } else {
             validCount++;
+            if (r.timestamp) validHoursSet.add(r.timestamp.slice(0, 13));
           }
         }
       });
@@ -2520,17 +2727,17 @@ class ClinicalDashboard {
       const isSignalPresent = presentCount > 0 || (totalRows > 0 && validCount > 0);
       if (isSignalPresent) {
         activeSignalsCount++;
-        overallTotalExpected += totalRows;
-        overallValidCount += validCount;
+        overallTotalExpected += expectedHours;
+        overallValidCount += validHoursSet.size;
         overallRejectedCount += rejectedCount;
 
-        const cov = totalRows > 0 ? Number(((validCount / totalRows) * 100).toFixed(1)) : 0;
+        const cov = expectedHours > 0 ? Math.min(100, Number(((validHoursSet.size / expectedHours) * 100).toFixed(1))) : 0;
         let statusClass = 'chip-normal';
         let statusText = 'GOOD';
-        if (cov < 80) {
+        if (cov < 50) {
           statusClass = 'chip-warning';
           statusText = 'DEGRADED';
-        } else if (cov < 95) {
+        } else if (cov < 75) {
           statusClass = 'chip-mild';
           statusText = 'PARTIAL';
         }
@@ -2542,7 +2749,7 @@ class ClinicalDashboard {
             <div style="font-size:0.72rem; color:var(--text-secondary);">${sig.range} · ${sig.rate}</div>
           </td>
           <td class="td-mono">${totalRows}</td>
-          <td class="td-mono text-ok">${validCount}</td>
+          <td class="td-mono text-ok">${validCount} <span class="se-muted-sm">(${validHoursSet.size}/${expectedHours}h)</span></td>
           <td class="td-mono">${missingCount}</td>
           <td class="td-mono ${rejectedCount > 0 ? 'text-warn' : ''}">
             ${rejectedCount > 0 ? `${rejectedCount} rejected (artefact/charging)` : '0 (Sanity Verified)'}
@@ -3179,11 +3386,13 @@ class ClinicalDashboard {
   _initFleetView() {
     const sel = document.getElementById('fleetWatchSelect');
     if (sel) {
-      sel.addEventListener('change', (e) => {
+      sel.addEventListener('change', async (e) => {
         this.selectedWatchId = e.target.value;
         this.selectedPatientId = e.target.value;
+        await this._ensurePatientTelemetryLoaded(this.selectedWatchId);
         this._renderDeviceDetail(this.selectedWatchId);
-        this._switchToPage('pageMonitoring', 'Device Details & AI Snapshot');
+        this._renderPatientClinicalHub(this.selectedWatchId);
+        this._switchToPage('pageMonitoring', 'Patient Clinical & Caregiver Overview');
       });
     }
 
@@ -3314,14 +3523,16 @@ class ClinicalDashboard {
 
     // Clicking View button opens device monitoring snapshot
     tbody.querySelectorAll('.fleet-view-btn').forEach(el => {
-      el.addEventListener('click', (e) => {
+      el.addEventListener('click', async () => {
         const id = el.getAttribute('data-watch-id');
         this.selectedWatchId = id;
         this.selectedPatientId = id;
         const watchSel = document.getElementById('fleetWatchSelect');
         if (watchSel) watchSel.value = id;
+        await this._ensurePatientTelemetryLoaded(id);
         this._renderDeviceDetail(id);
-        this._switchToPage('pageMonitoring', 'Device Details & AI Snapshot');
+        this._renderPatientClinicalHub(id);
+        this._switchToPage('pageMonitoring', 'Patient Clinical & Caregiver Overview');
       });
     });
 
@@ -3424,18 +3635,46 @@ class ClinicalDashboard {
       }
     }
 
-    // Snapshot Hero
+    // Snapshot Hero — compute dynamically from real database telemetry when available
+    const snapRecords = this.importedTelemetry?.patients?.[watch.id]?.records || [];
+    const snapCg = snapRecords.length > 0
+      ? generateDailyHealthAtAGlanceReport({ patient: watch, records: snapRecords })
+      : null;
+
+    let computedScore = watch.healthScore;
+    let computedStatus = watch.healthStatus;
+    let computedHr = watch.heartRate;
+    let hrElevated = watch.heartRate > 85;
+
+    if (snapCg) {
+      const st = snapCg.overallWellbeingState;
+      computedStatus = st;
+      if (st === CAREGIVER_STATES.NOT_ENOUGH_DATA) computedScore = null;
+      else if (st === CAREGIVER_STATES.WORTH_CHECKING) computedScore = 62;
+      else if (st === CAREGIVER_STATES.CHANGE_OBSERVED) computedScore = 76;
+      else if (st === CAREGIVER_STATES.IMPROVING) computedScore = 94;
+      else computedScore = 88;
+
+      const hrInd = snapCg.dailyHealthAtAGlance.section2_vitalIndicators.heartRate;
+      if (hrInd) {
+        computedHr = hrInd.currentAverage;
+        hrElevated = hrInd.interpretation === 'Higher than usual pattern';
+      }
+    }
+
     const snapTitle = document.getElementById('snapshotTitle');
-    if (snapTitle) snapTitle.textContent = `AI Health Snapshot — ${watch.nickname}`;
+    if (snapTitle) snapTitle.textContent = `AI Health Snapshot — ${watch.nickname || watch.id}`;
     const snapCategory = document.getElementById('snapshotCategory');
-    if (snapCategory) snapCategory.textContent = watch.category;
+    if (snapCategory) snapCategory.textContent = snapCg
+      ? `${snapCg.dailyHealthAtAGlance.section1_patientOverview.monitoringStatus} (${snapCg.dailyHealthAtAGlance.section1_patientOverview.dataCoveragePct}% worn)`
+      : watch.category;
     const snapScore = document.getElementById('snapshotScoreNum');
-    if (snapScore) snapScore.textContent = watch.healthScore;
+    if (snapScore) snapScore.textContent = computedScore !== null && computedScore !== undefined ? computedScore : '—';
     const snapStatus = document.getElementById('snapshotScoreStatus');
     if (snapStatus) {
-      snapStatus.textContent = watch.healthStatus;
-      if (watch.healthScore < 60) snapStatus.style.color = '#D97706';
-      else if (watch.healthScore >= 90) snapStatus.style.color = '#1E40AF';
+      snapStatus.textContent = computedStatus;
+      if (computedScore === null || computedScore < 65) snapStatus.style.color = '#D97706';
+      else if (computedScore >= 90) snapStatus.style.color = '#1E40AF';
       else snapStatus.style.color = '#059669';
     }
 
@@ -3443,20 +3682,30 @@ class ClinicalDashboard {
     const ring = document.getElementById('snapshotGaugeRing');
     if (ring) {
       const circumference = 264;
-      const offset = circumference - (circumference * watch.healthScore / 100);
+      const ringPct = computedScore !== null && computedScore !== undefined ? computedScore : 0;
+      const offset = circumference - (circumference * ringPct / 100);
       ring.style.strokeDashoffset = offset;
-      ring.style.stroke = watch.healthScore < 60 ? '#D97706' : watch.healthScore >= 90 ? '#2563EB' : '#10B981';
+      ring.style.stroke = computedScore === null ? '#94A3B8' : computedScore < 65 ? '#D97706' : computedScore >= 90 ? '#2563EB' : '#10B981';
     }
 
     // Stat cards
     const snapHr = document.getElementById('snapStatHr');
-    if (snapHr) snapHr.innerHTML = `${watch.heartRate} bpm <span style="color:${watch.heartRate > 85 ? '#DC2626' : '#16A34A'}; font-size:1rem;">${watch.heartRate > 85 ? '↗' : '→'}</span>`;
+    if (snapHr) snapHr.innerHTML = computedHr !== null && computedHr !== undefined
+      ? `${computedHr} bpm <span style="color:${hrElevated ? '#DC2626' : '#16A34A'}; font-size:1rem;">${hrElevated ? '↗' : '→'}</span>`
+      : '—';
     const snapSafety = document.getElementById('snapStatSafety');
-    if (snapSafety) snapSafety.textContent = `${watch.alarmsCount} ${watch.alarmType || 'SOS / Falls'}`;
+    if (snapSafety) snapSafety.textContent = snapCg
+      ? `${snapCg.dailyHealthAtAGlance.section1_patientOverview.qualifiedDays} qualified days`
+      : `${watch.alarmsCount} ${watch.alarmType || 'SOS / Falls'}`;
     const snapDev = document.getElementById('snapStatDevice');
     if (snapDev) {
-      snapDev.textContent = watch.status === 'offline' ? 'Offline >24h' : 'Online / Synced';
-      snapDev.style.color = watch.status === 'offline' ? '#DC2626' : '#16A34A';
+      if (snapCg) {
+        snapDev.textContent = `${snapCg.dailyHealthAtAGlance.section1_patientOverview.dataCoveragePct}% Coverage`;
+        snapDev.style.color = snapCg.modules.quality.isBaselineUpdateAllowed ? '#16A34A' : '#D97706';
+      } else {
+        snapDev.textContent = watch.status === 'offline' ? 'Offline >24h' : 'Online / Synced';
+        snapDev.style.color = watch.status === 'offline' ? '#DC2626' : '#16A34A';
+      }
     }
 
     // Render active module
@@ -4475,6 +4724,42 @@ class ClinicalDashboard {
     }
   }
 
+  async _ensurePatientTelemetryLoaded(patientId, { from = '', to = '' } = {}) {
+    if (!patientId) return;
+    const existing = this.importedTelemetry?.patients?.[patientId];
+    const hasRecords = existing && Array.isArray(existing.records) && existing.records.length > 0;
+    let needsRangeFetch = !hasRecords;
+
+    if (hasRecords && (from || to)) {
+      const earliestCached = existing.records[0]?.timestamp || '';
+      const latestCached = existing.records[existing.records.length - 1]?.timestamp || '';
+      if (from && earliestCached && from < earliestCached) needsRangeFetch = true;
+      if (to && latestCached && to > latestCached) needsRangeFetch = true;
+    }
+    if (!needsRangeFetch) return;
+    if (!apiClient.baseUrl || apiClient.mode === 'local') return;
+
+    try {
+      const telRes = await apiClient.fetchPatientTelemetry(patientId, { windowDays: 14, from, to });
+      if (telRes?.records && telRes.records.length > 0) {
+        if (!this.importedTelemetry) this.importedTelemetry = { patients: {}, patientList: [] };
+        const prevRecs = existing?.records || [];
+        const byTs = new Map();
+        for (const r of prevRecs) if (r?.timestamp) byTs.set(r.timestamp, r);
+        for (const r of telRes.records) if (r?.timestamp) byTs.set(r.timestamp, r);
+        const merged = [...byTs.values()].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+        this.importedTelemetry.patients[patientId] = {
+          ...(this.importedTelemetry.patients[patientId] || {}),
+          patientId,
+          patientName: this.fleetWatches?.find(w => w.id === patientId)?.nickname || patientId,
+          records: merged
+        };
+      }
+    } catch (err) {
+      console.warn(`On-demand telemetry fetch failed for ${patientId}:`, err.message);
+    }
+  }
+
   async _syncDashboardFromApi() {
     const feedback = document.getElementById('awsSyncFeedback');
     const preview = document.getElementById('awsSchemaPreview');
@@ -4486,14 +4771,47 @@ class ClinicalDashboard {
       const rosterRes = await apiClient.fetchPatients();
       if (Array.isArray(rosterRes.patients) && rosterRes.patients.length > 0) {
         this.fleetWatches = rosterRes.patients;
+        const watchSel = document.getElementById('fleetWatchSelect');
+        if (watchSel) {
+          watchSel.innerHTML = this.fleetWatches
+            .map(w => `<option value="${w.id}">${w.nickname || w.id} (${w.deviceId || w.id})</option>`)
+            .join('');
+        }
+        if (!this.importedTelemetry) this.importedTelemetry = { patients: {}, patientList: [] };
+        if (!Array.isArray(this.importedTelemetry.patientList)) this.importedTelemetry.patientList = [];
+        this.fleetWatches.forEach(w => {
+          if (!this.importedTelemetry.patients[w.id]) {
+            this.importedTelemetry.patients[w.id] = {
+              patientId: w.id,
+              patientName: w.nickname || w.id,
+              deviceModel: w.model || 'IWOWN-Watch',
+              records: []
+            };
+          }
+          if (!this.importedTelemetry.patientList.some(p => p.patientId === w.id)) {
+            this.importedTelemetry.patientList.unshift({
+              patientId: w.id,
+              patientName: w.nickname || w.id,
+              deviceModel: w.model || 'IWOWN-Watch'
+            });
+          }
+        });
       }
 
-      const activeId = this.selectedWatchId || this.fleetWatches?.[0]?.id || 'EHS-PT-9041';
+      const existsInFleet = this.fleetWatches?.some(w => w.id === this.selectedWatchId);
+      const activeId = (existsInFleet ? this.selectedWatchId : this.fleetWatches?.[0]?.id) || 'EHS-PT-9041';
+      this.selectedWatchId = activeId;
+      this.selectedPatientId = activeId;
+      const watchSelAfter = document.getElementById('fleetWatchSelect');
+      if (watchSelAfter) watchSelAfter.value = activeId;
+
       const telRes = await apiClient.fetchPatientTelemetry(activeId, { windowDays: 14 });
       if (telRes.records && telRes.records.length > 0) {
-        if (!this.importedTelemetry) this.importedTelemetry = { patients: {} };
+        if (!this.importedTelemetry) this.importedTelemetry = { patients: {}, patientList: [] };
         this.importedTelemetry.patients[activeId] = {
           ...(this.importedTelemetry.patients[activeId] || {}),
+          patientId: activeId,
+          patientName: this.fleetWatches?.find(w => w.id === activeId)?.nickname || activeId,
           records: telRes.records
         };
       }
@@ -4515,6 +4833,8 @@ class ClinicalDashboard {
 
       this._renderFleetTable();
       this._renderDeviceDetail(activeId);
+      this._renderPatientClinicalHub(activeId);
+      try { this._populateReportsSelectors(activeId); } catch (_) { /* optional */ }
       this._refreshAwsStatusBadge();
       if (feedback) {
         feedback.textContent = `Synced (${rosterRes.source.toUpperCase()}): ${this.fleetWatches.length} patients, ${telRes.records.length} records for ${activeId}.`;
@@ -4568,6 +4888,696 @@ class ClinicalDashboard {
       }
     } catch (err) {
       if (feedback) feedback.textContent = `Live Simulation Error: ${err.message}`;
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  //  REFERENCE-MATCHED CLINICAL & CAREGIVER PATIENT HUB
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  _initClinicalHubControls() {
+    const btnClinical = document.getElementById('btnViewClinical');
+    const btnCaregiver = document.getElementById('btnViewCaregiver');
+    const panelClinical = document.getElementById('clinicalViewPanel');
+    const panelCaregiver = document.getElementById('caregiverViewPanel');
+    const btnBack = document.getElementById('btnHubBackToFleet');
+
+    btnClinical?.addEventListener('click', () => {
+      btnClinical.classList.add('active');
+      btnCaregiver?.classList.remove('active');
+      panelClinical?.classList.remove('hidden');
+      panelCaregiver?.classList.add('hidden');
+    });
+
+    btnCaregiver?.addEventListener('click', () => {
+      btnCaregiver.classList.add('active');
+      btnClinical?.classList.remove('active');
+      panelCaregiver?.classList.remove('hidden');
+      panelClinical?.classList.add('hidden');
+    });
+
+    btnBack?.addEventListener('click', () => {
+      this._switchToPage('pageFleet', 'Fleet Overview');
+    });
+
+    document.getElementById('btnHubRefresh')?.addEventListener('click', async () => {
+      if (this.selectedWatchId) {
+        if (this.importedTelemetry?.patients?.[this.selectedWatchId]) {
+          this.importedTelemetry.patients[this.selectedWatchId].records = [];
+        }
+        await this._ensurePatientTelemetryLoaded(this.selectedWatchId);
+        this._renderPatientClinicalHub(this.selectedWatchId);
+      }
+    });
+
+    document.getElementById('btnHubExport')?.addEventListener('click', () => {
+      if (this._lastHubIntel) {
+        this._downloadJSON(
+          JSON.stringify(this._lastHubIntel, null, 2),
+          `stealthEra_${this._lastHubIntel.patient.id}_overview.json`
+        );
+      }
+    });
+
+    document.getElementById('btnHubAllAlerts')?.addEventListener('click', () => {
+      this._switchToPage('pageReports', 'Clinical Reports & History');
+    });
+
+    document.getElementById('seTrendMetricSelect')?.addEventListener('change', e => {
+      if (this._lastHubIntel) {
+        const chosen = this._lastHubIntel.trendChartsBySignal?.[e.target.value] || this._lastHubIntel.trendChart;
+        this._renderClinicalHubCharts({ ...this._lastHubIntel, trendChart: chosen });
+      }
+    });
+
+    const toLocalDateKey = (val) => {
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    document.querySelectorAll('.se-trend-range-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('.se-trend-range-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const range = btn.getAttribute('data-trend-range') || '30d';
+        this._clinicalTrendRange = range;
+        const dp = document.getElementById('seTrendDatePicker');
+        const calLbl = document.getElementById('seTrendCalendarBtnLabel');
+        if (range === 'today') {
+          const now = new Date();
+          const todayLocal = toLocalDateKey(now);
+          this._clinicalTrendDate = todayLocal;
+          if (dp) dp.value = todayLocal;
+          if (calLbl) calLbl.textContent = todayLocal;
+          const startIso = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString();
+          const endIso = now.toISOString();
+          if (this.selectedWatchId) await this._ensurePatientTelemetryLoaded(this.selectedWatchId, { from: startIso, to: endIso });
+        } else {
+          this._clinicalTrendDate = '';
+          if (dp) dp.value = '';
+          if (calLbl) calLbl.textContent = 'Calendar';
+        }
+        if (this._lastHubIntel) {
+          const sig = document.getElementById('seTrendMetricSelect')?.value || this._lastHubIntel.trendChart?.signalKey;
+          const chosen = this._lastHubIntel.trendChartsBySignal?.[sig] || this._lastHubIntel.trendChart;
+          this._renderClinicalHubCharts({ ...this._lastHubIntel, trendChart: chosen });
+        }
+      });
+    });
+
+    const calBtn = document.getElementById('seTrendCalendarBtn');
+    const calPop = document.getElementById('seTrendCalendarPopover');
+    calBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!calPop) return;
+      calPop.classList.toggle('hidden');
+      if (!calPop.classList.contains('hidden')) this._renderTrendCalendarPopover();
+    });
+    document.addEventListener('click', (e) => {
+      if (calPop && !calPop.classList.contains('hidden') && !calPop.contains(e.target) && e.target !== calBtn && !calBtn?.contains(e.target)) {
+        calPop.classList.add('hidden');
+      }
+    });
+  }
+
+  _buildMiniSparklineSvg(values = [], color = '#0d9488') {
+    if (!values || values.length < 2) return '';
+    const w = 68;
+    const h = 22;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = max - min || 1;
+    const pts = values.map((v, i) => {
+      const x = ((i / (values.length - 1)) * w).toFixed(1);
+      const y = (h - 3 - (((v - min) / span) * (h - 6))).toFixed(1);
+      return `${x},${y}`;
+    }).join(' ');
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none"><polyline points="${pts}" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  _renderPatientClinicalHub(patientId = this.selectedWatchId) {
+    const watch = this.fleetWatches?.find(w => w.id === patientId) || { id: patientId, nickname: patientId };
+    const records = this.importedTelemetry?.patients?.[patientId]?.records || [];
+    const intel = computePatientViewIntelligence({ patient: watch, records });
+    this._lastHubIntel = intel;
+
+    const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+    const initials = (intel.patient.name || 'IW').replace(/^IWOWN\s+/i, '').slice(0, 2).toUpperCase();
+    setText('sePatientAvatar', initials);
+    setText('sePatientName', intel.patient.name);
+    setText('sePatientSubMeta', `Patient ID: ${intel.patient.id} · Device: ${intel.patient.deviceModel} · ${records.length} records`);
+    setText('seLastUpdate', intel.patient.lastSyncedAt ? new Date(intel.patient.lastSyncedAt).toLocaleString() : 'No sync yet');
+
+    const dates = intel.trendChart.dates || [];
+    setText('seDateRangePill', dates.length ? `📅 ${dates[0]} – ${dates[dates.length - 1]}` : '📅 No dates');
+
+    const baseBadge = document.getElementById('seBaselineStatusBadge');
+    if (baseBadge) {
+      const ok = intel.overallStatus.baselineStatus === 'Within expected range';
+      baseBadge.textContent = `${ok ? '✓' : '⚠'} ${intel.overallStatus.baselineStatus} (last ${intel.overallStatus.baselineWindowDays}d)`;
+      baseBadge.className = ok ? 'se-status-ok' : 'se-status-warn';
+    }
+
+    const recov = calculateWhoopStyleRecovery({ records, windowHours: 24 });
+
+    // Hero Eyeball Recovery Gauge (Black & Neon Green)
+    const eyeArc = document.getElementById('seEyeballArc');
+    const eyePct = document.getElementById('seEyeballPct');
+    const eyeZone = document.getElementById('seEyeballZone');
+    const eyeDesc = document.getElementById('seEyeballDesc');
+    const ringCol = recov.accentColor || '#39ff14';
+    if (eyeArc) {
+      const pctVal = recov.recoveryPct ?? 0;
+      const circ = 245;
+      eyeArc.style.stroke = ringCol;
+      eyeArc.style.strokeDashoffset = (circ - (circ * pctVal) / 100).toFixed(1);
+    }
+    if (eyePct) {
+      eyePct.textContent = recov.recoveryPct !== null ? `${recov.recoveryPct}%` : '—';
+      eyePct.style.color = ringCol;
+    }
+    if (eyeZone) {
+      eyeZone.textContent = recov.zone;
+      eyeZone.style.color = ringCol;
+    }
+    if (eyeDesc) eyeDesc.textContent = recov.summary;
+
+    const makeKpiRing = (pct, color = '#10b981') => {
+      const val = Math.min(100, Math.max(0, pct ?? 0));
+      const c = 138;
+      const off = (c - (c * val) / 100).toFixed(1);
+      return `<svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#16202a" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 27 27)"/></svg>`;
+    };
+
+    // 4 Circular KPI Cards
+    setHtml('seKpiRingRec', makeKpiRing(recov.recoveryPct, ringCol));
+    setText('seKpiRecVal', recov.recoveryPct !== null ? `${recov.recoveryPct}%` : '—');
+    setText('seKpiRecDelta', recov.zone);
+
+    setHtml('seKpiRingMob', makeKpiRing(intel.overallStatus.mobilityScore, '#10b981'));
+    setText('seKpiMobVal', intel.overallStatus.mobilityScore !== null ? `${intel.overallStatus.mobilityScore} /100` : '—');
+    setText('seKpiMobDelta', intel.overallStatus.mobilityDeltaPts !== null
+      ? `${intel.overallStatus.mobilityDeltaPts >= 0 ? '↑' : '↓'} ${Math.abs(intel.overallStatus.mobilityDeltaPts)} pts`
+      : intel.overallStatus.mobilityStatus);
+
+    setHtml('seKpiRingAdh', makeKpiRing(intel.overallStatus.wearAdherencePct, '#10b981'));
+    setText('seKpiAdhVal', intel.overallStatus.wearAdherencePct !== null ? `${intel.overallStatus.wearAdherencePct}%` : '—');
+    setText('seKpiAdhDelta', intel.overallStatus.wearAdherencePct >= 75 ? 'Reliable wear' : 'Partial wear');
+
+    const latestSteps = intel.activitySummary.steps || 0;
+    setHtml('seKpiRingSteps', makeKpiRing(Math.min(100, Math.round((latestSteps / 10000) * 100)), '#10b981'));
+    setText('seCgStepsVal', latestSteps.toLocaleString());
+    setText('seCgActDate', intel.activitySummary.date || 'Latest day');
+    setText('seCgActMeta', `Active Time: ${intel.activitySummary.activeMinutes} mins`);
+
+    const metricSel = document.getElementById('seTrendMetricSelect');
+    if (metricSel && intel.trendChart?.signalKey) {
+      metricSel.value = intel.trendChart.signalKey;
+    }
+
+    // Clickable Vital Signs + Time-Gap Readings Drawer
+    const tilesGrid = document.getElementById('seVitalTilesGrid');
+    const vOv = intel.vitalsOverview || {};
+    const vitalTileConfigs = [
+      { key: 'RESTING_HR', label: 'Heart Rate', icon: '❤️', unit: 'bpm', val: vOv.RESTING_HR?.value ?? '—', sev: vOv.RESTING_HR?.severity },
+      { key: 'SPO2', label: 'SpO₂', icon: '💧', unit: '%', val: vOv.SPO2?.value ?? '—', sev: vOv.SPO2?.severity },
+      { key: 'TEMPERATURE', label: 'Temp.', icon: '🌡️', unit: '°C', val: vOv.TEMPERATURE?.value ?? '—', sev: vOv.TEMPERATURE?.severity },
+      { key: 'BP', label: 'BP (Sys/Dia)', icon: '🩺', unit: 'mmHg', val: (vOv.SYSTOLIC_BP && vOv.DIASTOLIC_BP) ? `${vOv.SYSTOLIC_BP.value}/${vOv.DIASTOLIC_BP.value}` : '—', sev: vOv.SYSTOLIC_BP?.severity },
+      { key: 'HRV', label: 'HRV', icon: '📈', unit: 'ms', val: vOv.HRV?.value ?? '—', sev: vOv.HRV?.severity }
+    ];
+    if (!this._selectedVitalKey) this._selectedVitalKey = 'RESTING_HR';
+    if (tilesGrid) {
+      tilesGrid.innerHTML = vitalTileConfigs.map(vt => `
+        <button type="button" class="se-vital-tile ${this._selectedVitalKey === vt.key ? 'active' : ''}" data-vital-key="${vt.key}">
+          <div style="font-size:1.1rem;">${vt.icon}</div>
+          <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">${vt.label}</div>
+          <div class="se-vital-val">${vt.val}</div>
+          <div class="se-vital-unit">${vt.unit}</div>
+        </button>
+      `).join('');
+
+      tilesGrid.querySelectorAll('.se-vital-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vk = btn.getAttribute('data-vital-key');
+          this._selectedVitalKey = vk;
+          tilesGrid.querySelectorAll('.se-vital-tile').forEach(b => b.classList.toggle('active', b.getAttribute('data-vital-key') === vk));
+          this._renderVitalReadingsDrawer(vk, records);
+          if (vk !== 'BP' && metricSel && this._lastHubIntel?.trendChartsBySignal?.[vk]) {
+            metricSel.value = vk;
+            this._renderClinicalHubCharts({ ...this._lastHubIntel, trendChart: this._lastHubIntel.trendChartsBySignal[vk] });
+          }
+        });
+      });
+    }
+    this._renderVitalReadingsDrawer(this._selectedVitalKey, records);
+
+    // AI Insights Box (Real data only)
+    const aiBox = document.getElementById('seAiInsightsBox');
+    if (aiBox) {
+      const hrWk = intel.weeklySummary.find(w => w.label === 'Heart Rate');
+      const hrvWk = intel.weeklySummary.find(w => w.label === 'HRV');
+      const stWk = intel.weeklySummary.find(w => w.label.includes('Mobility'));
+      aiBox.innerHTML = `
+        <div style="color:#34d399; font-weight:700; margin-bottom:8px;">✓ ${recov.summary}</div>
+        <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+          <li>${hrWk ? `Heart Rate weekly median is <strong>${hrWk.currentMedian} bpm</strong> (${hrWk.percentChange !== null ? `${hrWk.percentChange > 0 ? '+' : ''}${hrWk.percentChange}%` : 'baseline'}, ${hrWk.status}).` : 'Heart Rate baseline building.'}</li>
+          <li>${hrvWk ? `HRV weekly median is <strong>${hrvWk.currentMedian} ms</strong> (${hrvWk.percentChange !== null ? `${hrvWk.percentChange > 0 ? '+' : ''}${hrvWk.percentChange}%` : 'baseline'}, ${hrvWk.status}).` : 'HRV baseline building.'}</li>
+          <li>${stWk ? `Daily steps median is <strong>${stWk.currentMedian.toLocaleString()}</strong> (${stWk.percentChange !== null ? `${stWk.percentChange > 0 ? '+' : ''}${stWk.percentChange}%` : 'baseline'}).` : 'Step activity tracking active.'}</li>
+          <li style="color:#94a3b8;">Sleep &amp; respiratory rate awaiting <code>sleep_results</code> access.</li>
+        </ul>
+      `;
+    }
+
+    // Attention cards (Clinical Alerts)
+    setText('seAttentionCount', String(intel.attentionCards.length));
+    const attEl = document.getElementById('seAttentionList');
+    if (attEl) {
+      attEl.innerHTML = intel.attentionCards.length === 0
+        ? `<div class="se-row-item" style="background:#060d18; border-color:#1e293b; color:#cbd5e1;"><span>All monitored vitals and daytime activity are within personal baseline.</span><span class="se-pill-ok">Normal</span></div>`
+        : intel.attentionCards.map(c => `
+            <div class="se-att-item ${c.priority === 'MEDIUM' ? 'med' : ''}" style="background:#060d18; border-color:#334155; color:#e2e8f0;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <strong>${c.title}</strong>
+                <span class="${c.priority === 'HIGH' ? 'se-pill-crit' : 'se-pill-warn'}">${c.priority}</span>
+              </div>
+              <div style="color:#cbd5e1; margin-bottom:4px;">${c.whatChanged}</div>
+              <div style="font-size:0.74rem; color:#94a3b8;">Suggested: ${c.suggestedFollowUp}</div>
+            </div>
+          `).join('');
+    }
+
+    // Weekly Summary
+    const wkEl = document.getElementById('seWeeklySummaryList');
+    if (wkEl) {
+      wkEl.innerHTML = intel.weeklySummary.length === 0
+        ? `<div class="se-row-item" style="background:#060d18; border-color:#1e293b; color:#94a3b8;"><span>Need >= 2 days of readings for weekly comparison.</span></div>`
+        : intel.weeklySummary.map(w => `
+            <div class="se-row-item" style="background:#060d18; border-color:#1e293b; color:#e2e8f0;">
+              <span><strong>${w.label}</strong> (${w.currentMedian} ${w.unit})</span>
+              <span>
+                ${w.percentChange !== null ? `${w.percentChange > 0 ? '↑' : '↓'} ${Math.abs(w.percentChange)}% ` : ''}
+                <span class="${w.status === 'Improved' || w.status === 'Stable' ? 'se-pill-ok' : 'se-pill-warn'}">${w.status}</span>
+              </span>
+            </div>
+          `).join('');
+    }
+
+    // Charts
+    this._renderClinicalHubCharts(intel);
+
+    // Mark watch start date & bounds on the calendar picker
+    const dp = document.getElementById('seTrendDatePicker');
+    const startBadge = document.getElementById('seTrendStartBadge');
+    const toLocalKey = (val) => {
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const localDates = [...new Set(records.map(r => toLocalKey(r.timestamp)).filter(Boolean))].sort();
+    const watchStartKey = watch.firstSeenAt ? toLocalKey(watch.firstSeenAt) : '';
+    const firstDate = watchStartKey || localDates[0] || intel.trendChart?.dates?.[0] || '';
+    const lastDate = localDates[localDates.length - 1] || (watch.lastUpload ? toLocalKey(watch.lastUpload) : '') || intel.trendChart?.dates?.[intel.trendChart.dates.length - 1] || '';
+    if (dp) {
+      if (firstDate) dp.min = firstDate;
+      else dp.removeAttribute('min');
+      if (lastDate) dp.max = lastDate;
+      else dp.removeAttribute('max');
+    }
+    if (startBadge) {
+      if (firstDate) {
+        const prettyStart = new Date(`${firstDate}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        startBadge.textContent = `● Started: ${prettyStart} (${localDates.length}d)`;
+        startBadge.title = `Watch data available from ${firstDate} to ${lastDate} (${localDates.length} active days)`;
+      } else {
+        startBadge.textContent = '● Started: —';
+      }
+    }
+    this._trendCalMeta = { firstDate, lastDate, activeDatesSet: new Set(localDates) };
+    if (!this._trendCalMonth && lastDate) {
+      this._trendCalMonth = lastDate.slice(0, 7);
+    }
+  }
+
+  _renderVitalReadingsDrawer(vitalKey, records = []) {
+    const drawer = document.getElementById('seVitalReadingsDrawer');
+    if (!drawer) return;
+    const toLocalKey = (val) => {
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const targetDay = this._clinicalTrendDate || (records.length ? toLocalKey(records[records.length - 1].timestamp) : '');
+    const dayRecs = records.filter(r => toLocalKey(r.timestamp) === targetDay);
+    const getVal = (r) => {
+      if (vitalKey === 'BP') {
+        const s = r.signals?.SYSTOLIC_BP;
+        const d = r.signals?.DIASTOLIC_BP;
+        return (typeof s === 'number' && typeof d === 'number') ? `${s}/${d} mmHg` : null;
+      }
+      const v = r.signals?.[vitalKey];
+      if (typeof v !== 'number') return null;
+      const u = vitalKey === 'RESTING_HR' ? 'bpm' : vitalKey === 'SPO2' ? '%' : vitalKey === 'TEMPERATURE' ? '°C' : vitalKey === 'HRV' ? 'ms' : '';
+      return `${v} ${u}`.trim();
+    };
+    const matched = dayRecs
+      .map(r => ({ ts: r.timestamp, display: getVal(r) }))
+      .filter(x => x.display !== null)
+      .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+    // Compute actual median time gap (cadence) in minutes
+    const diffs = [];
+    for (let i = 1; i < matched.length; i++) {
+      const dm = Math.round((new Date(matched[i].ts) - new Date(matched[i - 1].ts)) / 60000);
+      if (dm > 0 && dm <= 240) diffs.push(dm);
+    }
+    diffs.sort((a, b) => a - b);
+    const medGap = diffs.length ? diffs[Math.floor(diffs.length / 2)] : null;
+    const gapLabel = medGap !== null ? `Every ${medGap} min` : (vitalKey === 'RESTING_HR' ? 'Every 10 min' : 'Every 60 min');
+    const titleLabel = vitalKey === 'RESTING_HR' ? 'Heart Rate' : vitalKey === 'BP' ? 'BP (Sys/Dia)' : vitalKey;
+
+    drawer.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <strong style="font-size:0.8rem; color:#34d399;">${titleLabel} — ${targetDay || 'Latest'} (${matched.length} readings)</strong>
+        <span style="font-size:0.72rem; background:rgba(57,255,20,0.12); color:#39ff14; border:1px solid rgba(57,255,20,0.35); border-radius:999px; padding:2px 8px;">Time Gap: ${gapLabel}</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:110px; overflow-y:auto;">
+        ${matched.length === 0
+          ? `<span style="font-size:0.76rem; color:#94a3b8;">No ${titleLabel} readings recorded on ${targetDay || 'selected date'}.</span>`
+          : matched.slice().reverse().map(m => {
+              const t = new Date(m.ts).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+              return `<span style="background:#0f172a; border:1px solid #1e293b; border-radius:6px; padding:3px 8px; font-size:0.73rem; color:#e2e8f0;"><span style="color:#94a3b8;">${t}</span> → <strong style="color:#34d399;">${m.display}</strong></span>`;
+            }).join('')}
+      </div>
+    `;
+  }
+
+  _renderTrendCalendarPopover() {
+    const calPop = document.getElementById('seTrendCalendarPopover');
+    if (!calPop) return;
+    const meta = this._trendCalMeta || { firstDate: '', lastDate: '', activeDatesSet: new Set() };
+    const ym = this._trendCalMonth || new Date().toISOString().slice(0, 7);
+    const [yr, mo] = ym.split('-').map(Number);
+    const monthStart = new Date(yr, mo - 1, 1);
+    const daysInMonth = new Date(yr, mo, 0).getDate();
+    const startDow = monthStart.getDay();
+    const monthLabel = monthStart.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+
+    const shiftMonth = (delta) => {
+      const d = new Date(yr, mo - 1 + delta, 1);
+      this._trendCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      this._renderTrendCalendarPopover();
+    };
+
+    let cells = '';
+    for (let i = 0; i < startDow; i++) cells += '<div></div>';
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const isStart = dateStr === meta.firstDate;
+      const hasData = meta.activeDatesSet.has(dateStr);
+      const isSelected = dateStr === this._clinicalTrendDate;
+
+      let style = 'padding:5px 0; text-align:center; border-radius:6px; font-size:0.75rem; cursor:pointer; ';
+      if (isSelected) {
+        style += 'background:#0d9488; color:#ffffff; border:2px solid #0f766e; font-weight:800;';
+      } else if (isStart) {
+        style += 'background:#e0f2fe; color:#0369a1; border:2px solid #0284c7; font-weight:800;';
+      } else if (hasData) {
+        style += 'background:#ecfdf5; color:#065f46; border:1.5px solid #10b981; font-weight:700;';
+      } else {
+        style += 'background:transparent; color:#94a3b8; border:1px solid transparent;';
+      }
+      const title = isStart ? 'Watch data started on this date' : hasData ? 'Data available' : 'No cached data';
+      cells += `<button type="button" class="se-cal-day-btn" data-cal-date="${dateStr}" title="${title}" style="${style}">${day}</button>`;
+    }
+
+    calPop.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <button type="button" id="seCalPrevBtn" style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; padding:2px 8px; cursor:pointer;">‹</button>
+        <strong style="font-size:0.82rem; color:#0f172a;">${monthLabel}</strong>
+        <button type="button" id="seCalNextBtn" style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; padding:2px 8px; cursor:pointer;">›</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; font-size:0.68rem; color:#64748b; font-weight:700; margin-bottom:4px;">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px;">${cells}</div>
+      <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:6px; border-top:1px solid #e2e8f0; font-size:0.68rem; color:#475569;">
+        <span><span style="display:inline-block;width:10px;height:10px;background:#e0f2fe;border:1.5px solid #0284c7;border-radius:2px;vertical-align:middle;"></span> Start Date</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:2px;vertical-align:middle;"></span> Has Data</span>
+      </div>
+    `;
+
+    calPop.querySelector('#seCalPrevBtn')?.addEventListener('click', (e) => { e.stopPropagation(); shiftMonth(-1); });
+    calPop.querySelector('#seCalNextBtn')?.addEventListener('click', (e) => { e.stopPropagation(); shiftMonth(1); });
+    calPop.querySelectorAll('.se-cal-day-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const picked = btn.getAttribute('data-cal-date');
+        if (!picked) return;
+        this._clinicalTrendDate = picked;
+        this._clinicalTrendRange = 'date';
+        const dp = document.getElementById('seTrendDatePicker');
+        if (dp) dp.value = picked;
+        const lbl = document.getElementById('seTrendCalendarBtnLabel');
+        if (lbl) lbl.textContent = picked;
+        document.querySelectorAll('.se-trend-range-btn').forEach(b => b.classList.remove('active'));
+        calPop.classList.add('hidden');
+        const startIso = new Date(`${picked}T00:00:00`).toISOString();
+        const endIso = new Date(`${picked}T23:59:59.999`).toISOString();
+        if (this.selectedWatchId) await this._ensurePatientTelemetryLoaded(this.selectedWatchId, { from: startIso, to: endIso });
+        if (this._lastHubIntel) {
+          const sig = document.getElementById('seTrendMetricSelect')?.value || this._lastHubIntel.trendChart?.signalKey;
+          const chosen = this._lastHubIntel.trendChartsBySignal?.[sig] || this._lastHubIntel.trendChart;
+          this._renderClinicalHubCharts({ ...this._lastHubIntel, trendChart: chosen });
+        }
+      });
+    });
+  }
+
+  _renderClinicalHubCharts(intel) {
+    const trendCanvas = document.getElementById('seClinicalTrendChart');
+    if (trendCanvas) {
+      if (this._seClinicalTrendChart) this._seClinicalTrendChart.destroy();
+      let tc = intel.trendChart;
+      const range = this._clinicalTrendRange || '30d';
+      const pickedDate = this._clinicalTrendDate || '';
+      const isIntraday = (range === 'today' || range === 'date') && Boolean(pickedDate);
+      let fullTimestamps = [];
+
+      if (isIntraday) {
+        const toLocalKey = (val) => {
+          const d = new Date(val);
+          if (Number.isNaN(d.getTime())) return '';
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        const records = this.importedTelemetry?.patients?.[this.selectedWatchId]?.records || [];
+        const dayPts = records
+          .filter(r => toLocalKey(r.timestamp) === pickedDate && typeof r.signals?.[tc.signalKey] === 'number')
+          .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+        const lo = tc.baselineLower?.[0] ?? null;
+        const hi = tc.baselineUpper?.[0] ?? null;
+        fullTimestamps = dayPts.map(r => new Date(r.timestamp).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }));
+        tc = {
+          signalKey: tc.signalKey,
+          dates: dayPts.map(r => new Date(r.timestamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })),
+          baselineUpper: dayPts.map(() => hi),
+          baselineLower: dayPts.map(() => lo),
+          emaTrend: dayPts.map(r => r.signals[tc.signalKey]),
+          deviations: dayPts.map(r => {
+            const v = r.signals[tc.signalKey];
+            return (lo !== null && hi !== null && (v < lo || v > hi)) ? v : null;
+          }),
+          alerts: dayPts.map(() => null),
+          subtitleSuffix: ` (${pickedDate} · ${dayPts.length} readings up to ${dayPts.length ? new Date(dayPts[dayPts.length - 1].timestamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }) : '—'})`
+        };
+      } else {
+        const limit = range === '7d' ? 7 : 30;
+        if (tc.dates && tc.dates.length > limit) {
+          const s = tc.dates.length - limit;
+          tc = {
+            ...tc,
+            dates: tc.dates.slice(s),
+            baselineUpper: tc.baselineUpper.slice(s),
+            baselineLower: tc.baselineLower.slice(s),
+            emaTrend: tc.emaTrend.slice(s),
+            deviations: tc.deviations.slice(s),
+            alerts: tc.alerts.slice(s),
+            subtitleSuffix: ` (Last ${limit} days)`
+          };
+        } else {
+          tc = { ...tc, subtitleSuffix: ` (${range === '7d' ? 'Last 7 days' : 'Last 30 days'})` };
+        }
+      }
+
+      const titleEl = document.getElementById('seTrendChartTitle');
+      if (titleEl) titleEl.textContent = `${tc.signalKey.replace(/_/g, ' ')} — Personal Baseline & Trend Over Time${tc.subtitleSuffix || ''}`;
+
+      const unitMap = { RESTING_HR: 'bpm', DAILY_STEPS: 'steps', SPO2: '%', HRV: 'ms', TEMPERATURE: '°C' };
+      const unitStr = unitMap[tc.signalKey] || '';
+      const validTrendVals = (tc.emaTrend || []).filter(v => typeof v === 'number');
+      const latestVal = validTrendVals.length ? validTrendVals[validTrendVals.length - 1] : null;
+      const bandLow = (tc.baselineLower || []).find(v => typeof v === 'number') ?? null;
+      const bandHigh = (tc.baselineUpper || []).find(v => typeof v === 'number') ?? null;
+      const devCount = (tc.deviations || []).filter(v => typeof v === 'number').length;
+      const quickBar = document.getElementById('seTrendQuickBar');
+      if (quickBar) {
+        quickBar.innerHTML = `
+          <span class="se-trend-pill">Expected Band: <strong>${bandLow !== null && bandHigh !== null ? `${bandLow} – ${bandHigh} ${unitStr}` : 'Building...'}</strong></span>
+          <span class="se-trend-pill">Latest: <strong>${latestVal !== null ? `${latestVal} ${unitStr}` : '—'}</strong></span>
+          <span class="se-trend-pill" style="${devCount > 0 ? 'background:#fff7ed;border-color:#fdba74;color:#9a3412;' : 'background:#ecfdf5;border-color:#a7f3d0;color:#065f46;'}">Outside Band: <strong>${devCount} ${devCount === 1 ? 'point' : 'points'}</strong></span>
+        `;
+      }
+
+      this._seClinicalTrendChart = new Chart(trendCanvas, {
+        type: 'line',
+        data: {
+          labels: tc.dates,
+          datasets: [
+            {
+              label: 'Baseline Upper',
+              data: tc.baselineUpper,
+              borderColor: 'rgba(13, 148, 136, 0.35)',
+              borderDash: [4, 4],
+              borderWidth: 1,
+              backgroundColor: 'rgba(13, 148, 136, 0.16)',
+              fill: '+1',
+              pointRadius: 0
+            },
+            {
+              label: 'Baseline Lower',
+              data: tc.baselineLower,
+              borderColor: 'rgba(13, 148, 136, 0.35)',
+              borderDash: [4, 4],
+              borderWidth: 1,
+              fill: false,
+              pointRadius: 0
+            },
+            {
+              label: isIntraday ? 'Observed Reading' : 'EMA Trend',
+              data: tc.emaTrend,
+              borderColor: '#0d9488',
+              borderWidth: 2.6,
+              tension: isIntraday ? 0.2 : 0.32,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#0d9488',
+              pointBorderWidth: 2,
+              pointRadius: isIntraday ? 4.5 : 3.5,
+              pointHoverRadius: 7,
+              pointHitRadius: 10
+            },
+            {
+              label: 'Meaningful Deviation',
+              data: tc.deviations,
+              borderColor: '#f97316',
+              borderDash: [5, 4],
+              borderWidth: 2.2,
+              pointRadius: 5.5,
+              pointBackgroundColor: '#f97316',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5,
+              spanGaps: false
+            },
+            {
+              label: 'Alert',
+              data: tc.alerts,
+              borderColor: '#dc2626',
+              backgroundColor: '#dc2626',
+              pointStyle: 'triangle',
+              pointRadius: 7,
+              showLine: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                title: (items) => {
+                  const idx = items?.[0]?.dataIndex;
+                  if (isIntraday && idx !== undefined && fullTimestamps[idx]) return `Time: ${fullTimestamps[idx]}`;
+                  return items?.[0]?.label || '';
+                },
+                label: (ctx) => {
+                  const val = ctx.parsed?.y;
+                  if (val === null || val === undefined) return null;
+                  return ` ${ctx.dataset.label}: ${val} ${unitStr}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { autoSkip: true, maxTicksLimit: isIntraday ? 14 : 10, color: '#64748b', font: { size: 11 } }
+            },
+            y: {
+              beginAtZero: false,
+              grid: { color: 'rgba(148, 163, 184, 0.18)', borderDash: [3, 3] },
+              ticks: { color: '#64748b', font: { size: 11 } }
+            }
+          }
+        }
+      });
+      const recsForDrawer = this.importedTelemetry?.patients?.[this.selectedWatchId]?.records || [];
+      this._renderVitalReadingsDrawer(this._selectedVitalKey || 'RESTING_HR', recsForDrawer);
+    }
+
+    document.querySelectorAll('.se-act-range-btn').forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.se-act-range-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this._actChartRange = btn.getAttribute('data-act-range') || '1d';
+        if (this._lastHubIntel) this._renderClinicalHubCharts(this._lastHubIntel);
+      });
+    });
+
+    const actCanvas = document.getElementById('seCaregiverActivityChart');
+    if (actCanvas) {
+      if (this._seCaregiverActChart) this._seCaregiverActChart.destroy();
+      const actRange = this._actChartRange || '1d';
+      let actLabels = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+      let actData = intel.activitySummary.hourlySteps;
+      if (actRange === '7d' || actRange === '30d') {
+        const stepsChart = intel.trendChartsBySignal?.DAILY_STEPS;
+        if (stepsChart && stepsChart.dates?.length) {
+          const lim = actRange === '7d' ? 7 : 30;
+          actLabels = stepsChart.dates.slice(-lim);
+          actData = stepsChart.emaTrend.slice(-lim);
+        }
+      }
+      this._seCaregiverActChart = new Chart(actCanvas, {
+        type: 'bar',
+        data: {
+          labels: actLabels,
+          datasets: [{
+            label: 'Steps',
+            data: actData,
+            backgroundColor: '#10b981',
+            hoverBackgroundColor: '#39ff14',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 8 } },
+            y: { grid: { color: 'rgba(148, 163, 184, 0.14)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+          }
+        }
+      });
     }
   }
 }

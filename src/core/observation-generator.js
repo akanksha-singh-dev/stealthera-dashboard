@@ -307,7 +307,7 @@ export class ClinicalObservationGenerator {
     const patientName = patientInfo.name || 'Patient';
     const postOpDay = patientContext.postOpDay || patientInfo.postOpDay || null;
     const podStr = postOpDay ? `Post-Op Day ${postOpDay}` : 'Longitudinal Monitoring';
-    const condition = patientInfo.condition || 'Post-Acute Rehabilitation';
+    const condition = patientInfo.condition || 'Longitudinal Tele-Care Monitoring';
 
     const hrDev = normalizedDeviations['RESTING_HR'] || normalizedDeviations['HEART_RATE'];
     const tempDev = normalizedDeviations['TEMPERATURE'];
@@ -492,12 +492,25 @@ export class ClinicalObservationGenerator {
       differentials.push('Stable recovery trajectory within personalized baselines');
     }
 
-    // Build SBAR
+    // Build SBAR (strictly non-fabricated demographics & risk-appropriate recommendation)
+    const demoParts = [];
+    if (patientInfo.age) demoParts.push(`${patientInfo.age}yo`);
+    if (patientInfo.gender) demoParts.push(patientInfo.gender);
+    demoParts.push(podStr);
+
+    const recActionPrefix = (riskLevel === 'CRITICAL' || riskLevel === 'HIGH')
+      ? 'Request immediate provider bedside review.'
+      : riskLevel === 'MODERATE'
+        ? 'Continue close monitoring and verify patient context.'
+        : 'Continue routine monitoring; no acute escalation required.';
+
+    const checklistSummary = bedsideChecklist.map(c => c.task).slice(0, 3).join('; ');
+
     const sbarHandoff = {
-      situation: `${patientName} (${patientInfo.age || 65}yo ${patientInfo.gender || 'F'}, ${podStr}) is exhibiting a [${riskLevel}] alert for ${primaryDriver || 'physiological trajectory deviation'}. Composite Stability Score: ${stabilityScore}/100.`,
-      background: `Admitted for ${condition}. Active medications: ${(patientContext.medications || []).join(', ') || 'None specified'}. Comorbidities: ${(patientContext.comorbidities || []).join(', ') || 'None'}. Baseline HR: ${hrDev?.baselineMedian || 65} bpm, Baseline Temp: ${tempDev?.baselineMedian || 36.6}°C.`,
-      assessment: `Latest telemetry: HR ${hrDev?.observedValue || 'N/A'} bpm (${hrDev?.isDeviation ? '+' + (hrDev.deviationDelta || '') : 'stable'}), Temp ${tempDev?.observedValue || 'N/A'}°C (${tempDev?.isDeviation ? '+' + (tempDev.deviationDelta || '') : 'normal'}), HRV ${hrvDev?.observedValue || 'N/A'} ms. ${whatThisMeans}`,
-      recommendation: `Request immediate provider bedside review. Suggested orders: ${bedsideChecklist.map(c => c.task).slice(0, 3).join('; ')}.`
+      situation: `${patientName} (${demoParts.join(' ')}) — [${riskLevel}] status for ${primaryDriver || 'physiological stability'}. Composite Stability Score: ${stabilityScore}/100.`,
+      background: `Monitoring pathway: ${condition}. Active medications: ${(patientContext.medications || []).join(', ') || 'None specified'}. Comorbidities: ${(patientContext.comorbidities || []).join(', ') || 'None specified'}. Baseline HR: ${hrDev?.baselineMedian ?? 'N/A'} bpm, Baseline Temp: ${tempDev?.baselineMedian ?? 'N/A'}°C.`,
+      assessment: `Latest telemetry: HR ${hrDev?.observedValue ?? 'N/A'} bpm (${hrDev?.isDeviation ? '+' + (hrDev.deviationDelta ?? '') : 'stable'}), Temp ${tempDev?.observedValue ?? 'N/A'}°C (${tempDev?.isDeviation ? '+' + (tempDev.deviationDelta ?? '') : 'normal'}), HRV ${hrvDev?.observedValue ?? 'N/A'} ms. ${whatThisMeans}`,
+      recommendation: checklistSummary ? `${recActionPrefix} Suggested actions: ${checklistSummary}.` : recActionPrefix
     };
 
     // MatrixCare progress note format

@@ -37,6 +37,7 @@ export class DailyReportEngine {
     this.expectedMinutesPerDay = options.expectedMinutesPerDay || 1440;
     this.minUsableCoverageFraction = options.minUsableCoverageFraction || 0.8;
     this.madMultiplier = options.madMultiplier || 2.5;
+    this.cadenceMode = options.cadenceMode || 'minute'; // 'minute' | 'auto'
     this.baselineEngine = new BaselineEngine({ madMultiplier: this.madMultiplier });
     this.deviationDetector = new DeviationDetector({ minSustainedDays: 3 });
   }
@@ -61,22 +62,27 @@ export class DailyReportEngine {
       patientName = 'Anonymous Patient',
       date = formatIsoDate(new Date()),
       minuteRecords = [],
+      records = [],
       personalBaselines = {},
       historicalComparisonDays = [],
       patientContext = {},
-      timezone = 'Etc/UTC'
+      timezone = 'Etc/UTC',
+      cadenceMode = this.cadenceMode,
+      scheduledMinutesPerDay = null
     } = params;
 
+    const sourceRecords = minuteRecords.length > 0 ? minuteRecords : records;
+
     // 1. Filter minute records belonging to this local date
-    const dayRecords = minuteRecords.filter(r => {
+    const dayRecords = sourceRecords.filter(r => {
       if (!r.timestamp && !r.minute_start_utc) return false;
       const ts = r.timestamp || r.minute_start_utc;
       const recDate = ts.slice(0, 10);
       return recDate === date;
     });
 
-    // 2. Data Quality & Usability Audit
-    const qualityAudit = this._computeQualityAudit(dayRecords);
+    // 2. Data Quality & Usability Audit (supports sparse watch cadence when cadenceMode === 'auto')
+    const qualityAudit = this._computeQualityAudit(dayRecords, { cadenceMode, scheduledMinutesPerDay });
 
     // 3. Reconcile Daily Features Directly from Minute Streams
     const derivedFeatures = this._reconcileFeaturesFromMinutes(dayRecords);
@@ -130,9 +136,30 @@ export class DailyReportEngine {
    * Audits minute-level records for completeness, missingness, and artifact exclusions.
    * @private
    */
-  _computeQualityAudit(dayRecords) {
+  _computeQualityAudit(dayRecords, options = {}) {
     const receivedSlots = dayRecords.length;
-    const expectedSlots = this.expectedMinutesPerDay;
+    const baseWindowMinutes = options.scheduledMinutesPerDay || this.expectedMinutesPerDay;
+
+    let detectedCadenceMinutes = 1;
+    if (options.cadenceMode === 'auto' && dayRecords.length >= 3) {
+      const timestamps = dayRecords
+        .map(r => new Date(r.timestamp || r.minute_start_utc).getTime())
+        .filter(ms => Number.isFinite(ms))
+        .sort((a, b) => a - b);
+      const diffs = [];
+      for (let i = 1; i < timestamps.length; i++) {
+        const minDiff = Math.round((timestamps[i] - timestamps[i - 1]) / 60000);
+        if (minDiff >= 1 && minDiff <= 60) diffs.push(minDiff);
+      }
+      if (diffs.length > 0) {
+        diffs.sort((a, b) => a - b);
+        detectedCadenceMinutes = diffs[Math.floor(diffs.length / 2)] || 1;
+      }
+    }
+
+    const expectedSlots = options.cadenceMode === 'auto'
+      ? Math.max(receivedSlots, Math.round(baseWindowMinutes / detectedCadenceMinutes))
+      : this.expectedMinutesPerDay;
     const missingSlots = Math.max(0, expectedSlots - receivedSlots);
     const missingFraction = Number((missingSlots / expectedSlots).toFixed(3));
 
@@ -204,13 +231,21 @@ export class DailyReportEngine {
     let sleepMinutes = 0;
     let awakeInBedMinutes = 0;
 
+    let maxCumulativeSteps = 0;
+
     dayRecords.forEach(r => {
-      const hr = Number(r.heart_rate_bpm || r.hr || r.resting_hr || 0);
-      const hrv = Number(r.hrv_rmssd_ms || r.hrv || 0);
-      const spo2 = Number(r.spo2_pct || r.spo2 || 0);
-      const rr = Number(r.respiratory_rate_bpm || r.respiratory_rate || 0);
-      const temp = Number(r.wrist_skin_temperature_c || r.temperature || 0);
-      const steps = Number(r.steps_per_minute || r.steps || 0);
+      const sig = r.signals || {};
+      const hr = Number(sig.RESTING_HR ?? r.heart_rate_bpm ?? r.hr ?? r.resting_hr ?? 0);
+      const hrv = Number(sig.HRV ?? r.hrv_rmssd_ms ?? r.hrv ?? 0);
+      const spo2 = Number(sig.SPO2 ?? r.spo2_pct ?? r.spo2 ?? 0);
+      const rr = Number(sig.RESPIRATORY_RATE ?? r.respiratory_rate_bpm ?? r.respiratory_rate ?? 0);
+      const temp = Number(sig.TEMPERATURE ?? r.wrist_skin_temperature_c ?? r.temperature ?? 0);
+      const rawSteps = sig.STEPS ?? r.steps_per_minute ?? r.steps;
+      const hasStepRate = rawSteps !== undefined && rawSteps !== null;
+      const steps = hasStepRate ? Number(rawSteps) : 0;
+      const cumSteps = Number(sig.DAILY_STEPS ?? 0);
+      if (cumSteps > maxCumulativeSteps) maxCumulativeSteps = cumSteps;
+
       const state = (r.activity_state || r.state || '').toLowerCase();
       const sleepState = (r.sleep_state || '').toLowerCase();
 
@@ -223,8 +258,8 @@ export class DailyReportEngine {
       // HR filtering
       if (hr > 25 && hr < 220) {
         allHrValues.push(hr);
-        // Resting Gating: steps must be 0 and state must not be active
-        if (steps === 0 && state !== 'active' && state !== 'exercise' && state !== 'walking') {
+        // Resting Gating: steps must be 0 (or not reported in packet) and state must not be active
+        if ((!hasStepRate || steps === 0) && state !== 'active' && state !== 'exercise' && state !== 'walking') {
           restingHrValues.push(hr);
         }
       }
@@ -267,6 +302,10 @@ export class DailyReportEngine {
     // SpO2 Desaturation count (minutes < 90%)
     const desatMinutesUnder90 = spo2Values.filter(v => v < 90).length;
     const desatMinutesUnder95 = spo2Values.filter(v => v < 95).length;
+
+    if (totalSteps === 0 && maxCumulativeSteps > 0) {
+      totalSteps = maxCumulativeSteps;
+    }
 
     // Sleep Efficiency
     const inBedTotal = sleepMinutes + awakeInBedMinutes;

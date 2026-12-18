@@ -169,22 +169,6 @@
           </svg>
           <span>Device Details &amp; AI</span>
         </button>
-        <button class="nav-item" data-page="trends" id="navTrends">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-            <polyline points="17 6 23 6 23 12" />
-          </svg>
-          <span>Longitudinal Trends</span>
-        </button>
-        <button class="nav-item" data-page="observations" id="navObservations">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-          </svg>
-          <span>Clinical Observations</span>
-        </button>
         <button class="nav-item" data-page="reports" id="navReports">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
             <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
@@ -501,429 +485,184 @@
       <!-- ======= PAGE 2: DEVICE DETAILS & AI OVERVIEW (SLIDE 8 & SLIDES 5/6) ======= -->
       <div class="page-view" id="pageMonitoring">
 
-        <!-- Top Orange Warning Banner (Slide 8) -->
-        <div class="alert-banner-offline" id="deviceOfflineAlert">
-          <div class="banner-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-            <span id="offlineAlertText">No upload from this watch in over 24 hours — check that it is charged and has network coverage.</span>
+        <!-- Unified Dark-Emerald Patient Overview -->
+        <section id="patientClinicalHub" class="se-dark-hub">
+          <div class="se-dark-topbar">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="se-dark-btn" id="btnHubBackToFleet">← Back to patients</button>
+              <div>
+                <div style="font-size:1.1rem; font-weight:800; color:#ffffff;">Patient Health Overview</div>
+                <div style="font-size:0.75rem; color:#94a3b8;" id="seDateRangePill">📅 —</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="se-dark-pill-live" id="sePatientActiveBadge">● Live Monitoring</span>
+              <button type="button" class="se-dark-btn" id="btnHubExport">↓ Export</button>
+              <button type="button" class="se-dark-btn" id="btnHubPrint" onclick="window.print()">🖨 Print</button>
+            </div>
           </div>
-          <div class="banner-right">
-            <span>Battery: <strong id="alertBattery">100%</strong></span>
-            <span>Signal: <strong id="alertSignal">16 dBm</strong></span>
-          </div>
-        </div>
 
-        <!-- Time bar & Upload status (Slide 8) -->
-        <div class="detail-time-bar">
-          <div class="time-pill-group">
-            <button class="time-pill-btn active" data-period="today">Today</button>
-            <button class="time-pill-btn" data-period="7d">7d</button>
-            <button class="time-pill-btn" data-period="30d">30d</button>
-            <button class="time-pill-btn" data-period="custom">&lt; Pick a day &gt;</button>
-            <button class="time-pill-btn" style="color:#0F172A; font-weight:600;">GMT+5:30</button>
-          </div>
-          <div style="font-size:0.78rem; color:var(--text-secondary);">
-            <span id="detailUploadNotice">Uploaded 16 Oct, 08:49 · data through 16 Oct, 08:49</span>
-          </div>
-        </div>
-
-        <!-- Two-column: Left Device Profile Card (Slide 8) + Right Main Section -->
-        <div class="device-detail-wrapper">
-
-          <!-- LEFT DEVICE PROFILE SIDEBAR (Slide 8) -->
-          <aside class="device-sidebar-card">
-            <div class="device-avatar-header">
-              <div class="device-avatar-circle" id="devAvatarText">DR</div>
-              <div class="device-avatar-info">
-                <div class="device-nickname-row">
-                  <span id="devNickname">Dr prasun 1</span>
-                  <svg class="device-edit-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 20h9"/>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                  </svg>
-                </div>
-                <div class="device-status-pill device-status-offline" id="devStatusPill">
-                  <span>●</span> <span id="devStatusText">offline</span>
+          <!-- Top Hero Card: Patient Info + Black/Neon-Green Recovery Eyeball -->
+          <div class="se-dark-hero">
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+              <div id="sePatientAvatar" style="width:62px; height:62px; border-radius:14px; background:linear-gradient(135deg,#0f766e,#10b981); color:#04120c; font-weight:900; font-size:1.35rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;">IW</div>
+              <div>
+                <h2 id="sePatientName" style="margin:0; font-size:1.35rem; font-weight:800; color:#ffffff;">Select a patient</h2>
+                <div id="sePatientSubMeta" style="font-size:0.8rem; color:#94a3b8; margin-top:3px;">Patient ID: —</div>
+                <div style="display:flex; align-items:center; gap:14px; margin-top:6px; font-size:0.76rem; color:#cbd5e1; flex-wrap:wrap;">
+                  <span>Wearable: <strong style="color:#34d399;">● Connected</strong></span>
+                  <span>Last Sync: <strong id="seLastUpdate">—</strong></span>
+                  <span>Baseline: <strong id="seBaselineStatusBadge" style="color:#34d399;">✓ Within expected range</strong></span>
                 </div>
               </div>
             </div>
-
-            <div>
-              <span class="device-conn-link" id="btnCheckConn">🔄 Check connection</span>
-            </div>
-
-            <div class="device-imei-code" id="devImeiCode">
-              868132067168559
-            </div>
-
-            <div>
-              <div class="device-section-title">Emergency Contacts</div>
-              <div style="font-size:0.78rem; font-weight:600; color:#0F172A;" id="devEmergContact">
-                Arnav Jain - SOS &nbsp; 07827399863
-              </div>
-            </div>
-
-            <div>
-              <div class="device-section-title">Device Information</div>
-              <table class="device-spec-table">
-                <tbody>
-                  <tr><td class="device-spec-label">Model</td><td class="device-spec-val" id="specModel">BP100CH</td></tr>
-                  <tr><td class="device-spec-label">Firmware</td><td class="device-spec-val" id="specFirmware">78.1.100.34</td></tr>
-                  <tr><td class="device-spec-label">Network</td><td class="device-spec-val" id="specNetwork">LTE</td></tr>
-                  <tr><td class="device-spec-label">Operator</td><td class="device-spec-val" id="specOperator">404/10</td></tr>
-                  <tr><td class="device-spec-label">SIM ICCID</td><td class="device-spec-val" id="specIccid" style="font-size:0.68rem; font-family:monospace;">8991102506501662479F</td></tr>
-                  <tr><td class="device-spec-label">MAC</td><td class="device-spec-val" id="specMac" style="font-size:0.7rem; font-family:monospace;">50:c0:10:7e:10:15</td></tr>
-                  <tr><td class="device-spec-label">Battery</td><td class="device-spec-val" id="specBattery">100%</td></tr>
-                  <tr><td class="device-spec-label">Signal</td><td class="device-spec-val" id="specSignal">16 dBm</td></tr>
-                  <tr><td class="device-spec-label">Last Seen</td><td class="device-spec-val" id="specLastSeen">16 Oct, 08:49</td></tr>
-                  <tr><td class="device-spec-label">Last Upload</td><td class="device-spec-val" id="specLastUpload">16 Oct, 08:49</td></tr>
-                  <tr><td class="device-spec-label">Uploads (24h)</td><td class="device-spec-val" id="specUploads24">0</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border);">
-              <button class="btn-ghost btn-small" id="btnBackToFleet" style="width:100%; justify-content:center; gap:6px;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="15 18 9 12 15 6"/>
+            <!-- Black & Neon Green WHOOP-style Eyeball Recovery Gauge -->
+            <div id="seHeroRecoveryEyeball" style="display:flex; align-items:center; gap:16px; background:#05070a; border:1px solid rgba(57,255,20,0.3); border-radius:14px; padding:12px 16px;">
+              <div style="position:relative; width:104px; height:104px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                <svg width="104" height="104" viewBox="0 0 104 104" id="seEyeballSvg">
+                  <circle cx="52" cy="52" r="46" fill="#05070a" stroke="#1e293b" stroke-width="2" />
+                  <circle cx="52" cy="52" r="39" fill="none" stroke="#16202a" stroke-width="8" />
+                  <circle id="seEyeballArc" cx="52" cy="52" r="39" fill="none" stroke="#39ff14" stroke-width="8" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245" transform="rotate(-90 52 52)" />
+                  <circle cx="52" cy="52" r="27" fill="#090c10" stroke="rgba(57,255,20,0.35)" stroke-width="1.5" />
                 </svg>
-                Return to Health Data
-              </button>
+                <div style="position:absolute; text-align:center;">
+                  <div id="seEyeballPct" style="font-size:1.25rem; font-weight:900; color:#39ff14; line-height:1;">—</div>
+                  <div style="font-size:0.52rem; font-weight:800; color:#e2e8f0; letter-spacing:0.1em; margin-top:2px;">RECOVERY</div>
+                </div>
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em; color:#39ff14; font-weight:800;" id="seEyeballZone">Recovery</div>
+                <div id="seEyeballDesc" style="font-size:0.76rem; color:#cbd5e1; margin-top:4px; line-height:1.35;">HRV-driven autonomic recovery (0–100%).</div>
+              </div>
             </div>
-          </aside>
-
-          <!-- RIGHT MAIN SECTION (Vertical Nav + Content Panels - Slides 5, 6, 8) -->
-          <div class="device-main-layout">
-
-            <!-- Content Area (Active Tab) -->
-            <div class="device-tab-content-area">
-
-              <!-- ================= MODULE TAB 1: OVERVIEW (SLIDE 8 HERO) ================= -->
-              <div class="module-panel active" id="modPanelOverview">
-                <div class="overview-snapshot-hero">
-                  <div class="snapshot-title-row">
-                    <h2 class="snapshot-main-title" id="snapshotTitle">AI Health Snapshot — Dr prasun 1</h2>
-                    <span class="snapshot-tag" id="snapshotCategory">Senior Living</span>
-                    <span class="snapshot-date">Generated 17 Oct 2026</span>
-                    <button id="btnViewCurrentPatientReport" class="btn-primary-clinical btn-small" style="margin-left:auto; display:inline-flex; align-items:center; gap:6px;" title="Open Weekly Health Trend Report for this patient">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                        <line x1="16" y1="13" x2="8" y2="13"/>
-                        <line x1="16" y1="17" x2="8" y2="17"/>
-                      </svg>
-                      View Weekly Report
-                    </button>
-                  </div>
-
-                  <!-- 4-Cluster: Health Score Gauge + 3 Metric Badges (Slide 8) -->
-                  <div class="snapshot-metrics-cluster">
-                    
-                    <!-- Circular Gauge: 58 / 100 Needs Attention -->
-                    <div class="health-score-gauge-box">
-                      <div class="gauge-svg-container">
-                        <svg width="126" height="126" viewBox="0 0 100 100">
-                          <circle cx="50" cy="50" r="42" fill="none" stroke="#E2E8F0" stroke-width="9" />
-                          <circle id="snapshotGaugeRing" cx="50" cy="50" r="42" fill="none" stroke="#D97706" stroke-width="9"
-                            stroke-dasharray="264" stroke-dashoffset="110" stroke-linecap="round"
-                            transform="rotate(-90 50 50)" />
-                        </svg>
-                        <div class="gauge-score-display">
-                          <div style="display:flex; align-items:baseline; gap:2px;">
-                            <span class="gauge-big-num" id="snapshotScoreNum">58</span>
-                            <span class="gauge-denom">/100</span>
-                          </div>
-                          <span class="gauge-score-label">Health Score</span>
-                        </div>
-                      </div>
-                      <span class="gauge-status-sub" id="snapshotScoreStatus">Needs Attention</span>
-                    </div>
-
-                    <!-- Metric Card 1: Heart Rate -->
-                    <div class="snapshot-stat-card">
-                      <div class="stat-card-icon icon-hr">❤️</div>
-                      <div class="stat-card-body">
-                        <span class="stat-card-title">Heart Rate</span>
-                        <span class="stat-card-value" id="snapStatHr">88 bpm <span style="color:#DC2626; font-size:1rem;">↗</span></span>
-                      </div>
-                    </div>
-
-                    <!-- Metric Card 2: Safety Alerts -->
-                    <div class="snapshot-stat-card">
-                      <div class="stat-card-icon icon-safety">⚠️</div>
-                      <div class="stat-card-body">
-                        <span class="stat-card-title">Safety Alerts</span>
-                        <span class="stat-card-value" id="snapStatSafety">6 SOS / Falls</span>
-                      </div>
-                    </div>
-
-                    <!-- Metric Card 3: Device Status -->
-                    <div class="snapshot-stat-card">
-                      <div class="stat-card-icon icon-device">🔋</div>
-                      <div class="stat-card-body">
-                        <span class="stat-card-title">Device Status</span>
-                        <span class="stat-card-value" id="snapStatDevice" style="color:#DC2626; font-size:1.05rem;">Offline &gt;24h</span>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  <!-- Two-Column Clinical Cards (Slide 8) -->
-                  <div class="clinical-two-col-grid">
-                    
-                    <!-- Left Col: Key Concerns -->
-                    <div class="clinical-col-box">
-                      <h3 class="clinical-col-title">Key Concerns</h3>
-                      <div class="clinical-item-list">
-                        <div class="clinical-action-item">
-                          <span class="concern-icon">📋</span>
-                          <span><strong>Fall risk</strong> (Multiple SOS triggers detected)</span>
-                        </div>
-                        <div class="clinical-action-item">
-                          <span class="concern-icon">🫀</span>
-                          <span><strong>Elevated resting heart rate</strong> (Shifted to 88 bpm)</span>
-                        </div>
-                        <div class="clinical-action-item">
-                          <span class="concern-icon">⏱️</span>
-                          <span><strong>Data gaps</strong> (Device offline &gt;24 hours)</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Right Col: Recommended Actions -->
-                    <div class="clinical-col-box">
-                      <h3 class="clinical-col-title">Recommended Actions</h3>
-                      <div class="clinical-item-list">
-                        <div class="clinical-action-item">
-                          <span class="action-check-icon">✔️</span>
-                          <span>Contact resident or emergency contact (Arnav Jain)</span>
-                        </div>
-                        <div class="clinical-action-item">
-                          <span class="action-check-icon">✔️</span>
-                          <span>Verify device is charged and connected to LTE network</span>
-                        </div>
-                        <div class="clinical-action-item">
-                          <span class="action-check-icon">✔️</span>
-                          <span>Re-evaluate clinical status once fresh telemetry is received</span>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
-
-                <!-- Deep LLM Nurse Shift Interpretation (Apple Health / WHOOP / Oura style) -->
-                <div class="hero-callout-box hero-callout-main" style="margin-bottom:16px;">
-                  <div class="callout-header">
-                    <span class="callout-label">Floor Nurse Shift Translation &amp; Clinical Meaning</span>
-                    <span class="callout-pill" style="background:#E8F1EC; color:#2D5A43;">LLM Clinical Intelligence</span>
-                  </div>
-                  <p class="hero-prose-lg" id="llmOverviewProse">
-                    Dr. Prasun 1 has not transmitted live telemetry in over 24 hours following a critical cluster of 6 SOS button presses and fall impact vector detections on the morning of 16 Oct. Prior to connection drop, his baseline resting heart rate escalated from 68 bpm to 88 bpm. In senior tele-care, acute tachycardia followed by sudden device disconnection carries a high risk of unwitnessed fall, syncope, or uncharged hardware following an emergency event. Floor staff should conduct an immediate in-person welfare check.
-                  </p>
-                </div>
-              </div>
-
-              <!-- ================= MODULE TAB 2: PRESSURE VALUE / STRESS (SLIDE 5 & 6) ================= -->
-              <div class="module-panel" id="modPanelPressure" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;">Pressure Value 2026-10-15 (GMT+5:30)</h2>
-                    <span class="confidence-pill">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <polyline points="20 6 9 17 4 12"/>
-                      </svg>
-                      High confidence · 98%
-                    </span>
-                  </div>
-
-                  <div class="pressure-latest-card">
-                    <span class="pressure-big-val" id="pressureLatestNum">23</span>
-                    <div class="pressure-val-sub">
-                      <strong>Latest Stress Value</strong>
-                      <span>15 Oct, 18:02 · 2 d ago</span>
-                    </div>
-                  </div>
-
-                  <!-- 24h Stress Curve Canvas -->
-                  <div class="pressure-chart-wrapper">
-                    <canvas id="pressureChartCanvas" style="width:100%; height:100%;"></canvas>
-                  </div>
-
-                  <div class="pressure-bar-stats">
-                    <span class="pressure-avg-num" id="pressureAvgNum">31</span>
-                    <span style="font-size:0.8rem; color:#64748B;">Average Pressure</span>
-                    <span class="pressure-level-tag" id="pressureLevelTag">Normal</span>
-                    <span style="font-size:0.8rem; color:#64748B;">Stress Level</span>
-                  </div>
-
-                  <!-- Relax / Normal / Fair / High Gradient Bar -->
-                  <div class="stress-gradient-bar"></div>
-                  <div class="stress-gradient-labels">
-                    <span>Relax (0)</span>
-                    <span>Normal (30)</span>
-                    <span>Fair (60)</span>
-                    <span>High (100)</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- ================= MODULE TAB 3: HEART RATE ================= -->
-              <div class="module-panel" id="modPanelHeartRate" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;">Longitudinal Heart Rate (7-Day Telemetry)</h2>
-                    <span class="confidence-pill">Direct PPG Telemetry · dr_prasun1_vitals_7day.csv</span>
-                  </div>
-                  <div style="height:260px; margin-bottom:16px;">
-                    <canvas id="hrChartCanvas" style="width:100%; height:100%;"></canvas>
-                  </div>
-                  <div style="font-size:0.82rem; color:var(--text-secondary); background:#F8FAFC; padding:12px; border-radius:6px;">
-                    <strong>Physiological Baseline Note:</strong> Morning resting baseline is 68–72 bpm. Moderate elevation noted on 11 Oct (96 bpm peak), acute exertion/stress peak on 13 Oct (102 bpm), and pre-disconnection elevation to 88 bpm on 15–16 Oct.
-                  </div>
-                </div>
-              </div>
-
-              <!-- ================= MODULE TAB 4: BLOOD PRESSURE ================= -->
-              <div class="module-panel" id="modPanelBloodPressure" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;">Blood Pressure (Systolic / Diastolic)</h2>
-                    <span class="confidence-pill">Haemodynamic Monitoring</span>
-                  </div>
-                  <div style="height:260px; margin-bottom:16px;">
-                    <canvas id="bpChartCanvas" style="width:100%; height:100%;"></canvas>
-                  </div>
-                  <div style="font-size:0.82rem; color:var(--text-secondary); background:#F8FAFC; padding:12px; border-radius:6px;">
-                    <strong>Haemodynamic Assessment:</strong> Systolic ranges 118–150 mmHg; Diastolic ranges 76–94 mmHg. Coincides with elevated heart rate periods.
-                  </div>
-                </div>
-              </div>
-
-              <!-- ================= MODULE TAB 5: BLOOD OXYGEN (SPO2) ================= -->
-              <div class="module-panel" id="modPanelBloodOxygen" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;">Blood Oxygen Saturation (SpO₂)</h2>
-                    <span class="confidence-pill">Continuous Pulse Oximetry</span>
-                  </div>
-                  <div style="height:240px; margin-bottom:16px;">
-                    <canvas id="spo2ChartCanvas" style="width:100%; height:100%;"></canvas>
-                  </div>
-                </div>
-              </div>
-
-              <!-- ================= MODULE TAB 6: BODY TEMPERATURE ================= -->
-              <div class="module-panel" id="modPanelBodyTemperature" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;">Body Temperature (<span class="col-temp-unit">°F</span>)</h2>
-                    <span class="confidence-pill">Continuous Thermal Telemetry</span>
-                  </div>
-                  <div style="height:240px; margin-bottom:16px;">
-                    <canvas id="tempChartCanvas" style="width:100%; height:100%;"></canvas>
-                  </div>
-                </div>
-              </div>
-
-              <!-- ================= MODULE TAB 7: SOS & FALLS ================= -->
-              <div class="module-panel" id="modPanelSos" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;">SOS &amp; Fall Incidents Log (16 Oct 2026)</h2>
-                    <span class="confidence-pill" style="background:#FEE2E2; color:#B91C1C; border-color:#FCA5A5;">6 High-Priority Incidents</span>
-                  </div>
-                  <div style="display:flex; flex-direction:column; gap:8px;" id="sosEventList">
-                    <!-- Populated via JS -->
-                  </div>
-                </div>
-              </div>
-
-              <!-- ================= MODULE TAB 8: SLEEP ================= -->
-              <div class="module-panel" id="modPanelSleep" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;">Sleep Architecture &amp; Restorative Index</h2>
-                    <span class="confidence-pill" id="sleepConfidencePill">Restorative Score: 82 / 100</span>
-                  </div>
-                  <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px;">
-                    <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
-                      <span style="font-size:0.75rem; color:#64748B;">Total Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700;" id="sleepTotalVal">7h 12m</div>
-                    </div>
-                    <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
-                      <span style="font-size:0.75rem; color:#64748B;">Deep Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700; color:#1E40AF;" id="sleepDeepVal">1h 45m (24%)</div>
-                    </div>
-                    <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
-                      <span style="font-size:0.75rem; color:#64748B;">REM Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700; color:#7C3AED;" id="sleepRemVal">1h 50m (25%)</div>
-                    </div>
-                    <div style="background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid #E2E8F0;">
-                      <span style="font-size:0.75rem; color:#64748B;">Light Sleep</span>
-                      <div style="font-size:1.2rem; font-weight:700; color:#0D9488;" id="sleepLightVal">3h 37m (51%)</div>
-                    </div>
-                  </div>
-                  <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px; padding:16px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                      <div>
-                        <strong style="font-size:0.88rem; color:#1E293B;">7-Day Sleep Stage Architecture</strong>
-                        <div id="sleepStageSubtext" style="font-size:0.75rem; color:#64748B; margin-top:2px;">Nightly nocturnal rest cycle derived from wearable biometrics</div>
-                      </div>
-                      <span id="sleepEfficiencyTag" style="font-size:0.78rem; font-weight:600; color:#059669; background:#ECFDF5; padding:3px 8px; border-radius:4px; border:1px solid #A7F3D0;">Efficiency: 92%</span>
-                    </div>
-                    <div style="height:190px; position:relative;">
-                      <canvas id="sleepChartCanvas"></canvas>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- GENERIC PLACEHOLDER FOR OTHER MODULES -->
-              <div class="module-panel" id="modPanelGeneric" style="display:none;">
-                <div class="pressure-tab-container">
-                  <div class="pressure-header-row">
-                    <h2 style="font-size:1.15rem; font-weight:700;" id="genericModuleTitle">Module Telemetry</h2>
-                    <span class="confidence-pill">Active Sensor Integration</span>
-                  </div>
-                  <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:14px;" id="genericModuleDesc">
-                    Telemetry is recorded and validated for this watch.
-                  </p>
-                  <div style="background:#F8FAFC; padding:20px; border-radius:6px; border:1px dashed #CBD5E1; text-align:center; color:#64748B;">
-                    Live feed and longitudinal logs synchronized with withThem cloud services.
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            <!-- VERTICAL MODULE NAVIGATION RAIL (SLIDES 5 & 6) -->
-            <nav class="vertical-module-rail" id="verticalModuleRail" aria-label="Device telemetry modules">
-              <button class="vertical-mod-btn active" data-mod="Overview">Overview</button>
-              <button class="vertical-mod-btn" data-mod="Heart Rate">Heart Rate</button>
-              <button class="vertical-mod-btn" data-mod="Sleep">Sleep</button>
-              <button class="vertical-mod-btn" data-mod="Blood Pressure">Blood Pressure</button>
-              <button class="vertical-mod-btn" data-mod="Blood Oxygen">Blood Oxygen</button>
-              <button class="vertical-mod-btn" data-mod="Body Temperature">Body Temperature</button>
-              <button class="vertical-mod-btn" data-mod="Heart Health">Heart Health</button>
-              <button class="vertical-mod-btn" data-mod="ECG">ECG</button>
-              <button class="vertical-mod-btn" data-mod="Rhythm & SpO2">Rhythm &amp; SpO₂</button>
-              <button class="vertical-mod-btn" data-mod="Pressure Value">Pressure Value</button>
-              <button class="vertical-mod-btn" data-mod="Location Track">Location Track</button>
-              <button class="vertical-mod-btn" data-mod="Geofence">Geofence</button>
-              <button class="vertical-mod-btn" data-mod="SOS & Falls">SOS &amp; Falls</button>
-              <button class="vertical-mod-btn" data-mod="Blood Sugar">Blood Sugar</button>
-              <button class="vertical-mod-btn" data-mod="Blood Ketone">Blood Ketone</button>
-            </nav>
-
           </div>
 
-        </div>
+          <!-- 4 Circular KPI Cards -->
+          <div class="se-dark-kpi-grid">
+            <div class="se-dark-kpi-card">
+              <div id="seKpiRingRec"></div>
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8;">Recovery Score</div>
+                <div style="font-size:1.35rem; font-weight:800; color:#ffffff;" id="seKpiRecVal">—</div>
+                <div style="font-size:0.72rem; color:#34d399;" id="seKpiRecDelta">HRV-weighted</div>
+              </div>
+            </div>
+            <div class="se-dark-kpi-card">
+              <div id="seKpiRingMob"></div>
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8;">Mobility Score</div>
+                <div style="font-size:1.35rem; font-weight:800; color:#ffffff;" id="seKpiMobVal">—</div>
+                <div style="font-size:0.72rem; color:#34d399;" id="seKpiMobDelta">vs 14d baseline</div>
+              </div>
+            </div>
+            <div class="se-dark-kpi-card">
+              <div id="seKpiRingAdh"></div>
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8;">Adherence</div>
+                <div style="font-size:1.35rem; font-weight:800; color:#ffffff;" id="seKpiAdhVal">—</div>
+                <div style="font-size:0.72rem; color:#34d399;" id="seKpiAdhDelta">Worn coverage</div>
+              </div>
+            </div>
+            <div class="se-dark-kpi-card">
+              <div id="seKpiRingSteps"></div>
+              <div>
+                <div style="font-size:0.76rem; color:#94a3b8;">Daily Steps</div>
+                <div style="font-size:1.35rem; font-weight:800; color:#ffffff;" id="seCgStepsVal">—</div>
+                <div style="font-size:0.72rem; color:#34d399;" id="seCgActDate">Latest day</div>
+              </div>
+            </div>
+          </div>
 
+          <!-- Row 2: Vital Signs (Clickable with Time-Gap Drawer) + Activity Overview -->
+          <div class="se-dark-grid-2">
+            <div class="se-dark-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h3 style="margin:0; font-size:0.98rem; color:#ffffff;">Vital Signs</h3>
+                  <span style="font-size:0.72rem; color:#94a3b8;">Click any vital to inspect its time-gap &amp; all readings</span>
+                </div>
+                <span id="seVitalsAllBadge" class="se-dark-pill-live" style="font-size:0.7rem; padding:3px 9px;">Normal ✓</span>
+              </div>
+              <div class="se-vital-tiles" id="seVitalTilesGrid"></div>
+              <div id="seVitalReadingsDrawer" class="se-vital-readings-drawer">
+                <div style="font-size:0.78rem; color:#94a3b8;">Click any vital above (Heart Rate, SpO₂, Temp, BP, HRV) to view its arrival interval and readings.</div>
+              </div>
+            </div>
+
+            <div class="se-dark-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:0.98rem; color:#ffffff;">Activity Overview</h3>
+                <div class="se-dark-pill-group" role="group" aria-label="Activity range">
+                  <button type="button" class="se-dark-tab-btn se-act-range-btn active" data-act-range="1d">1D</button>
+                  <button type="button" class="se-dark-tab-btn se-act-range-btn" data-act-range="7d">7D</button>
+                  <button type="button" class="se-dark-tab-btn se-act-range-btn" data-act-range="30d">30D</button>
+                </div>
+              </div>
+              <div style="position:relative; height:210px;"><canvas id="seCaregiverActivityChart"></canvas></div>
+              <div id="seCgActMeta" style="font-size:0.74rem; color:#94a3b8; margin-top:8px;">Active Time: —</div>
+            </div>
+          </div>
+
+          <!-- Row 3: Health Trends (Large) + AI Insights (No Sleep Architecture) -->
+          <div class="se-dark-grid-trends">
+            <div class="se-dark-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <h3 id="seTrendChartTitle" style="margin:0; font-size:0.98rem; color:#ffffff;">Health Trends</h3>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <div class="se-dark-pill-group" role="group" aria-label="Trend time range">
+                    <button type="button" class="se-dark-tab-btn se-trend-range-btn" data-trend-range="today">Today</button>
+                    <button type="button" class="se-dark-tab-btn se-trend-range-btn" data-trend-range="7d">7 Days</button>
+                    <button type="button" class="se-dark-tab-btn se-trend-range-btn active" data-trend-range="30d">Monthly</button>
+                  </div>
+                  <div style="position:relative; display:inline-block;">
+                    <button type="button" id="seTrendCalendarBtn" class="se-dark-btn" title="Open visual calendar showing active data days">
+                      <span>📅</span><span id="seTrendCalendarBtnLabel">Calendar</span>
+                    </button>
+                    <input type="hidden" id="seTrendDatePicker" />
+                    <div id="seTrendCalendarPopover" class="hidden" style="position:absolute; right:0; top:calc(100% + 6px); z-index:60; background:#0b1628; border:1px solid #334155; border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,0.55); padding:10px; width:264px; color:#e2e8f0;"></div>
+                  </div>
+                  <span id="seTrendStartBadge" style="background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.35); border-radius:999px; padding:4px 9px; font-size:0.72rem; font-weight:600; white-space:nowrap;">● Started: —</span>
+                  <select id="seTrendMetricSelect" style="background:#060d18; color:#e2e8f0; border:1px solid #1e293b; border-radius:8px; padding:4px 10px; font-size:0.76rem;">
+                    <option value="RESTING_HR">Resting HR</option>
+                    <option value="DAILY_STEPS">Steps</option>
+                    <option value="SPO2">SpO₂</option>
+                    <option value="TEMPERATURE">Temperature</option>
+                    <option value="HRV">HRV</option>
+                  </select>
+                </div>
+              </div>
+              <div id="seTrendQuickBar" class="se-trend-quick-bar"></div>
+              <div class="se-chart-box"><canvas id="seClinicalTrendChart"></canvas></div>
+            </div>
+
+            <div class="se-dark-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <h3 style="margin:0; font-size:0.98rem; color:#ffffff;">✨ AI Insights</h3>
+                  <span style="background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.35); border-radius:6px; padding:2px 8px; font-size:0.7rem; font-weight:700;">Live</span>
+                </div>
+                <div id="seAiInsightsBox" style="font-size:0.82rem; color:#cbd5e1; line-height:1.5;"></div>
+              </div>
+              <button type="button" class="se-dark-btn" id="btnHubAllAlerts" style="margin-top:14px; width:100%; justify-content:center; border-color:rgba(16,185,129,0.4); color:#34d399;">View Detailed Report →</button>
+            </div>
+          </div>
+
+          <!-- Row 4: Clinical Alerts + Weekly Summary -->
+          <div class="se-dark-grid-bottom">
+            <div class="se-dark-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:0.98rem; color:#ffffff;">Clinical Alerts <span class="se-count-pill" id="seAttentionCount">0</span></h3>
+              </div>
+              <div id="seAttentionList" class="se-attention-list"></div>
+            </div>
+            <div class="se-dark-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; font-size:0.98rem; color:#ffffff;">Weekly Summary <span style="font-size:0.74rem; color:#94a3b8; font-weight:400;">(vs previous 7 days)</span></h3>
+              </div>
+              <div id="seWeeklySummaryList" class="se-weekly-list"></div>
+            </div>
+          </div>
+        </section>
       </div><!-- /pageMonitoring -->
 
 <!-- ======= PAGE: LONGITUDINAL TRENDS ======= -->
@@ -1263,8 +1002,25 @@
         </div>
         <div class="workspace-single">
           <section class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title">Data Quality Summary</h2>
+            <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h2 class="panel-title">Data Quality Summary</h2>
+                <span id="qualityWindowSubtitle" class="se-muted-sm">Last 30 days</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <div class="se-view-switcher" role="group" aria-label="Data quality time range" style="padding:2px;">
+                  <button type="button" class="se-switch-btn se-quality-range-btn" data-quality-range="today" style="padding:4px 8px; font-size:0.74rem;">Today</button>
+                  <button type="button" class="se-switch-btn se-quality-range-btn" data-quality-range="7d" style="padding:4px 8px; font-size:0.74rem;">7 Days</button>
+                  <button type="button" class="se-switch-btn se-quality-range-btn active" data-quality-range="30d" style="padding:4px 8px; font-size:0.74rem;">30 Days</button>
+                </div>
+                <div style="position:relative; display:inline-block;">
+                  <button type="button" id="seQualityCalendarBtn" class="patient-select-input" title="Open visual calendar showing active data days" style="font-size:0.76rem; padding:4px 10px; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                    <span>📅</span><span id="seQualityCalendarBtnLabel">Calendar</span>
+                  </button>
+                  <div id="seQualityCalendarPopover" class="hidden" style="position:absolute; right:0; top:calc(100% + 6px); z-index:60; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 10px 25px rgba(15,23,42,0.14); padding:10px; width:264px;"></div>
+                </div>
+                <span id="seQualityStartBadge" class="se-muted-sm" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; border-radius:999px; padding:3px 8px; font-size:0.72rem; font-weight:600; white-space:nowrap;">● Started: —</span>
+              </div>
             </div>
             <div class="quality-stats-row" id="qualityStatsRow"></div>
             <div class="table-scroll" style="margin-top:20px">

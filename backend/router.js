@@ -23,7 +23,7 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type,Authorization'
 };
 
-export function createBackendStore() {
+export function createBackendStore(options = {}) {
   const registry = buildInitialTelemetryRegistry();
   const streamingEngines = new Map();
   const safetyEventsByPatient = new Map();
@@ -34,6 +34,7 @@ export function createBackendStore() {
     registry,
     streamingEngines,
     safetyEventsByPatient,
+    mongoStore: options.mongoStore || null,
     intelligenceLayer: new LongitudinalHealthIntelligenceLayer()
   };
 }
@@ -116,18 +117,37 @@ export async function handleApiRequest(req, store = createBackendStore()) {
       ok: true,
       service: 'stealthera-clinical-api',
       version: API_SCHEMA_VERSION,
+      storage: store.mongoStore ? 'mongodb+fallback' : 'memory',
       timestampUtc: new Date().toISOString()
     });
   }
 
   // 2. GET /api/v1/patients
   if (method === 'GET' && path === '/api/v1/patients') {
+    if (store.mongoStore) {
+      try {
+        const mongoPatients = await store.mongoStore.listPatientsFromMongo();
+        if (mongoPatients.length > 0) {
+          return jsonResponse(200, {
+            schemaVersion: API_SCHEMA_VERSION,
+            source: 'mongodb',
+            count: mongoPatients.length,
+            patients: mongoPatients
+          });
+        }
+      } catch (err) {
+        store.mongoStore.lastError = err.message;
+      }
+    }
+
     const cohort = (query.cohort || 'all').toLowerCase();
     const filtered = cohort === 'all'
       ? store.patients
       : store.patients.filter(p => (p.category || '').toLowerCase().includes(cohort));
     return jsonResponse(200, {
       schemaVersion: API_SCHEMA_VERSION,
+      source: 'memory',
+      ...(store.mongoStore?.lastError ? { mongoNotice: store.mongoStore.lastError } : {}),
       count: filtered.length,
       patients: filtered
     });
@@ -144,6 +164,27 @@ export async function handleApiRequest(req, store = createBackendStore()) {
 
   // 3. GET /api/v1/patients/:patientId/telemetry
   if (method === 'GET' && action === 'telemetry') {
+    if (store.mongoStore) {
+      try {
+        const mongoRecords = await store.mongoStore.getPatientTelemetryFromMongo(patientId, {
+          from: query.from,
+          to: query.to
+        });
+        if (mongoRecords.length > 0) {
+          return jsonResponse(200, {
+            schemaVersion: API_SCHEMA_VERSION,
+            source: 'mongodb',
+            patientId,
+            recordCount: mongoRecords.length,
+            records: mongoRecords,
+            safetyEvents: store.safetyEventsByPatient.get(patientId) || []
+          });
+        }
+      } catch (err) {
+        store.mongoStore.lastError = err.message;
+      }
+    }
+
     const bucket = store.registry.patients?.[patientId]
       || (patientId === 'DR001' ? store.registry.patients?.['EHS-PT-9041'] : null);
     let records = bucket?.records ? [...bucket.records] : [];

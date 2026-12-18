@@ -250,3 +250,29 @@ test('RecoveryIntelligenceEngine — Tracks multi-domain trajectory toward basel
   assert.ok(comprehensive.domainReports.daily_steps);
 });
 
+test('DailyReportEngine — Reconciles sparse MongoDB-mapped records with cadenceMode auto', () => {
+  const engine = new DailyReportEngine({ cadenceMode: 'auto' });
+  const records = [];
+  // 144 readings at 10-minute intervals across 24 hours
+  for (let h = 0; h < 24; h++) {
+    for (let m = 0; m < 60; m += 10) {
+      records.push({
+        timestamp: `2026-11-18T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`,
+        signals: { RESTING_HR: 74, SPO2: 98, TEMPERATURE: 36.6, STEPS: 0, DAILY_STEPS: 3200 }
+      });
+    }
+  }
+
+  const report = engine.generateDailyReport({
+    patientId: '860132065690232',
+    date: '2026-11-18',
+    records
+  });
+
+  assert.equal(report.qualityAudit.coveragePercent, 100);
+  assert.equal(report.qualityAudit.isDayQualified, true);
+  assert.equal(report.derivedFeatures.restingHeartRate.sampleCount, 144);
+  assert.equal(report.derivedFeatures.restingHeartRate.dailyMedian, 74);
+  assert.equal(report.derivedFeatures.oxygenSaturation.dailyMedian, 98);
+});
+

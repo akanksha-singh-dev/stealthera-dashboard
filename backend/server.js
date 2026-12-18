@@ -7,9 +7,13 @@
 
 import http from 'node:http';
 import { createBackendStore, handleApiRequest } from './router.js';
+import { loadDotEnv, MongoTelemetryStore } from './mongo-store.js';
+
+loadDotEnv();
 
 const PORT = Number(process.env.PORT || 3001);
-const store = createBackendStore();
+const mongoStore = process.env.MONGODB_URI ? new MongoTelemetryStore() : null;
+const store = createBackendStore({ mongoStore });
 
 function readRequestBody(req) {
   return new Promise((resolve, reject) => {

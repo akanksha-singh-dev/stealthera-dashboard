@@ -24,6 +24,17 @@ export const TREND_THRESHOLDS = {
 };
 
 /**
+ * 2-tier Weekly Trend Reliability standard (INTERLIVE Consortium / JMIR):
+ * - Mathematical floor: >= 2 distinct days & >= 3 valid readings (df = n - 2 >= 1 for OLS)
+ * - Clinical reliability floor: >= 3 valid days in a 7-day window (INTERLIVE/JMIR 3-4 day standard)
+ */
+export const WEEKLY_TREND_RELIABILITY = {
+  minValidDaysForMathematicalTrend: 2,
+  minValidReadings: 3,
+  minValidDaysForReliableTrend: 3,
+};
+
+/**
  * Basic descriptive statistics over a numeric array.
  * @param {number[]} values
  * @param {number} [decimalPlaces=1]
@@ -501,8 +512,10 @@ export function generateWeeklyReport(params) {
       }
     });
 
-    // Need at least 2 distinct days AND at least 3 valid observations for a reliable trend
-    const isSufficient = representedDays.length >= 2 && validPoints.length >= 3;
+    // Need at least 2 distinct days AND at least 3 valid observations for a mathematical trend (df = n - 2 >= 1)
+    const isSufficient =
+      representedDays.length >= WEEKLY_TREND_RELIABILITY.minValidDaysForMathematicalTrend &&
+      validPoints.length >= WEEKLY_TREND_RELIABILITY.minValidReadings;
 
     if (!isSufficient) {
       weeklyTrends[sigKey] = {
@@ -510,6 +523,9 @@ export function generateWeeklyReport(params) {
         signalLabel: sigMeta.label,
         unit: sigMeta.unit,
         isSufficient: false,
+        reliabilityTier: 'INSUFFICIENT',
+        reliabilityLabel: 'Insufficient Data',
+        reliabilityReason: `Below minimum threshold (${validPoints.length} reading${validPoints.length === 1 ? '' : 's'} across ${representedDays.length} day${representedDays.length === 1 ? '' : 's'}; minimum 3 readings across 2 days required).`,
         insufficientReason: `Insufficient valid data for reliable weekly trend (${validPoints.length} reading${validPoints.length === 1 ? '' : 's'} across ${representedDays.length} day${representedDays.length === 1 ? '' : 's'}; minimum 3 readings across 2 days required).`,
         validObservationsCount: validPoints.length,
         uniqueDatesCount: representedDays.length,
@@ -526,6 +542,13 @@ export function generateWeeklyReport(params) {
       };
       return;
     }
+
+    const isReliable = representedDays.length >= WEEKLY_TREND_RELIABILITY.minValidDaysForReliableTrend;
+    const reliabilityTier = isReliable ? 'RELIABLE' : 'PRELIMINARY';
+    const reliabilityLabel = isReliable ? 'Reliable Weekly Trend' : 'Preliminary Trend (Low Coverage)';
+    const reliabilityReason = isReliable
+      ? `Meets INTERLIVE / JMIR 7-day free-living minimum (${representedDays.length} valid days >= 3).`
+      : `2 valid days (>= 3 readings): preliminary only, below INTERLIVE / JMIR 3–4 valid-day reliability floor.`;
 
     const firstDay = representedDays[0];
     const lastDay = representedDays[representedDays.length - 1];
@@ -554,6 +577,9 @@ export function generateWeeklyReport(params) {
       signalLabel: sigMeta.label,
       unit: sigMeta.unit,
       isSufficient: true,
+      reliabilityTier,
+      reliabilityLabel,
+      reliabilityReason,
       direction,
       numericalChange,
       percentageChange,
@@ -605,10 +631,14 @@ export function generateWeeklyReport(params) {
     let pctText = trend.percentageChange !== null ? ` (${sign}${trend.percentageChange}%)` : '';
     const slopeText = trend.slopePerDay !== 0 ? ` with a linear regression slope of ${trend.slopePerDay > 0 ? '+' : ''}${trend.slopePerDay} ${sigMeta.unit}/day` : '';
 
+    const reliabilityNote = trend.reliabilityTier === 'PRELIMINARY'
+      ? ` [Preliminary Trend (Low Coverage): ${trend.uniqueDatesCount} valid days, below INTERLIVE/JMIR 3–4 day reliability floor]`
+      : '';
+
     observations.push({
       category: 'PHYSIOLOGICAL_TREND',
       signalKey: sigKey,
-      text: `${sigMeta.label} daily mean ${dirText} by ${sign}${trend.numericalChange} ${sigMeta.unit}${pctText} between the first represented day (${trend.startDate}: ${trend.startValue} ${sigMeta.unit}) and the last represented day (${trend.endDate}: ${trend.endValue} ${sigMeta.unit})${slopeText}. Based on ${trend.validObservationsCount} valid measurements across ${trend.uniqueDatesCount} calendar days.`,
+      text: `${sigMeta.label} daily mean ${dirText} by ${sign}${trend.numericalChange} ${sigMeta.unit}${pctText} between the first represented day (${trend.startDate}: ${trend.startValue} ${sigMeta.unit}) and the last represented day (${trend.endDate}: ${trend.endValue} ${sigMeta.unit})${slopeText}. Based on ${trend.validObservationsCount} valid measurements across ${trend.uniqueDatesCount} calendar days.${reliabilityNote}`,
     });
 
     // Specific clinical insights for STRESS_SCORE and FATIGUE_SCORE

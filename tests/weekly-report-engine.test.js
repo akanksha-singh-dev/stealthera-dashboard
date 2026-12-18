@@ -415,3 +415,52 @@ test('Requirement 11: 30-Day Monthly Health Trend Report is generated accurately
   assert.equal(report.weeklyTrends['STRESS_SCORE'].direction, 'INCREASING');
 });
 
+// ── 12. INTERLIVE / JMIR 2-TIER WEEKLY TREND RELIABILITY ────────────────────
+test('Requirement 12: Enforces INTERLIVE/JMIR 2-tier weekly trend reliability (2 days = Preliminary, >=3 days = Reliable)', () => {
+  const parsed = parseTelemetryCsv(sampleCsvContent, { filename: 'dr_prasun1_vitals_7day.csv' });
+  const records = parsed.patients['DR001'].records;
+
+  // 1 day only -> INSUFFICIENT
+  const oneDayReport = generateWeeklyReport({
+    records,
+    patientId: 'DR001',
+    startDate: '2026-10-10',
+    endDate: '2026-10-10',
+  });
+  const oneDayHr = oneDayReport.weeklyTrends['RESTING_HR'];
+  assert.equal(oneDayHr.isSufficient, false);
+  assert.equal(oneDayHr.reliabilityTier, 'INSUFFICIENT');
+  assert.equal(oneDayHr.reliabilityLabel, 'Insufficient Data');
+
+  // 2 valid days (>= 3 readings) -> PRELIMINARY
+  const twoDayReport = generateWeeklyReport({
+    records,
+    patientId: 'DR001',
+    startDate: '2026-10-10',
+    endDate: '2026-10-11',
+  });
+  const twoDayHr = twoDayReport.weeklyTrends['RESTING_HR'];
+  assert.equal(twoDayHr.isSufficient, true);
+  assert.equal(twoDayHr.uniqueDatesCount, 2);
+  assert.ok(twoDayHr.validObservationsCount >= 3);
+  assert.equal(twoDayHr.reliabilityTier, 'PRELIMINARY');
+  assert.equal(twoDayHr.reliabilityLabel, 'Preliminary Trend (Low Coverage)');
+  const prelimObs = twoDayReport.observations.find(o => o.signalKey === 'RESTING_HR');
+  assert.ok(prelimObs?.text.includes('Preliminary Trend (Low Coverage)'));
+
+  // 3+ valid days -> RELIABLE (meets INTERLIVE/JMIR 3-4 day minimum)
+  const threeDayReport = generateWeeklyReport({
+    records,
+    patientId: 'DR001',
+    startDate: '2026-10-10',
+    endDate: '2026-10-12',
+  });
+  const threeDayHr = threeDayReport.weeklyTrends['RESTING_HR'];
+  assert.equal(threeDayHr.isSufficient, true);
+  assert.equal(threeDayHr.uniqueDatesCount, 3);
+  assert.equal(threeDayHr.reliabilityTier, 'RELIABLE');
+  assert.equal(threeDayHr.reliabilityLabel, 'Reliable Weekly Trend');
+  const reliableObs = threeDayReport.observations.find(o => o.signalKey === 'RESTING_HR');
+  assert.ok(!reliableObs?.text.includes('Preliminary Trend'));
+});
+

@@ -3,5 +3,6 @@ dist/
 .DS_Store
 scratch/
 *.log
-
+.env
+.env.local
 .vercel
