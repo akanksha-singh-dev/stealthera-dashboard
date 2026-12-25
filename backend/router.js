@@ -7,6 +7,12 @@
 import { LongitudinalHealthIntelligenceLayer } from '../src/core/health-intelligence-layer.js';
 import { StreamingBaselineEngine } from '../src/core/streaming-baseline.js';
 import {
+  BaselinePersistenceStore,
+  BaselineReconfigurationScheduler,
+  EVIDENCE_BACKED_RULES
+} from '../src/core/baseline-scheduler.js';
+import { MultiSignalAnomalyDetector } from '../src/core/ml-anomaly-detector.js';
+import {
   API_SCHEMA_VERSION,
   validateBaselineRequest,
   validateSbarRequest,
@@ -29,13 +35,18 @@ export function createBackendStore(options = {}) {
   const safetyEventsByPatient = new Map();
   const patients = [...BLANK_TEST_FLEET];
 
+  const baselineStore = new BaselinePersistenceStore({
+    mongoStore: options.mongoStore || null
+  });
+
   return {
     patients,
     registry,
     streamingEngines,
     safetyEventsByPatient,
     mongoStore: options.mongoStore || null,
-    intelligenceLayer: new LongitudinalHealthIntelligenceLayer()
+    intelligenceLayer: new LongitudinalHealthIntelligenceLayer(),
+    baselineScheduler: new BaselineReconfigurationScheduler({ store: baselineStore })
   };
 }
 
@@ -154,7 +165,7 @@ export async function handleApiRequest(req, store = createBackendStore()) {
   }
 
   // Match /api/v1/patients/:patientId/...
-  const patientMatch = path.match(/^\/api\/v1\/patients\/([^/]+)\/(telemetry|baseline\/evaluate|sbar\/generate|telemetry\/ingest)$/);
+  const patientMatch = path.match(/^\/api\/v1\/patients\/([^/]+)\/(telemetry|baseline\/evaluate|baseline\/reconfigure|baseline\/history|anomaly\/evaluate|sbar\/generate|telemetry\/ingest)$/);
   if (!patientMatch) {
     return jsonResponse(404, { error: 'NOT_FOUND', message: `Route not found: ${method} ${path}` });
   }
@@ -229,7 +240,69 @@ export async function handleApiRequest(req, store = createBackendStore()) {
     return jsonResponse(200, formatBaselineApiResponse(patientId, profile, lifecycle));
   }
 
-  // 5. POST /api/v1/patients/:patientId/sbar/generate
+  // 5. POST /api/v1/patients/:patientId/baseline/reconfigure
+  if (method === 'POST' && action === 'baseline/reconfigure') {
+    const signalKey = parsedBody?.signalKey || 'RESTING_HR';
+    let records = Array.isArray(parsedBody?.records) ? parsedBody.records : null;
+
+    if (!records && store.mongoStore?.uri) {
+      try {
+        records = await store.mongoStore.getPatientTelemetryFromMongo(patientId, { limit: 15000 });
+      } catch (_) { /* fall back to local registry */ }
+    }
+    if (!records) {
+      records = store.registry.patients[patientId]?.records || [];
+    }
+
+    const result = await store.baselineScheduler.reconfigurePatientSignal({
+      patientId,
+      signalKey,
+      records,
+      force: Boolean(parsedBody?.force),
+      expectedCadenceMinutes: parsedBody?.expectedCadenceMinutes || null,
+      context: parsedBody?.context || {}
+    });
+
+    return jsonResponse(200, {
+      apiVersion: API_SCHEMA_VERSION,
+      ...result
+    });
+  }
+
+  // 6. GET /api/v1/patients/:patientId/baseline/history
+  if (method === 'GET' && action === 'baseline/history') {
+    const signalKey = req.query?.signalKey || 'RESTING_HR';
+    const history = store.baselineScheduler.store.getHistory(patientId, signalKey);
+    const current = store.baselineScheduler.store.get(patientId, signalKey);
+    return jsonResponse(200, {
+      apiVersion: API_SCHEMA_VERSION,
+      patientId,
+      signalKey,
+      current,
+      history,
+      evidenceCitations: EVIDENCE_BACKED_RULES
+    });
+  }
+
+  // 7. POST /api/v1/patients/:patientId/anomaly/evaluate
+  if (method === 'POST' && action === 'anomaly/evaluate') {
+    const observation = parsedBody?.observation || {};
+    const baselines = parsedBody?.baselines || {};
+    const trainingRollups = Array.isArray(parsedBody?.trainingRollups) ? parsedBody.trainingRollups : [];
+    const detector = new MultiSignalAnomalyDetector();
+    if (trainingRollups.length >= 3) {
+      detector.fit(trainingRollups, baselines);
+    }
+    const evaluation = detector.evaluate(observation, baselines, parsedBody?.context || {});
+    return jsonResponse(200, {
+      apiVersion: API_SCHEMA_VERSION,
+      patientId,
+      evaluatedAtUtc: new Date().toISOString(),
+      ...evaluation
+    });
+  }
+
+  // 8. POST /api/v1/patients/:patientId/sbar/generate
   if (method === 'POST' && action === 'sbar/generate') {
     const payload = {
       ...(parsedBody || {}),

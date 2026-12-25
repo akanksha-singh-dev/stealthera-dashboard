@@ -5155,18 +5155,45 @@ class ClinicalDashboard {
     setText('seAttentionCount', String(intel.attentionCards.length));
     const attEl = document.getElementById('seAttentionList');
     if (attEl) {
+      const ackKey = `stealthera_alert_acks_${this.selectedWatchId || 'default'}`;
+      let acks = {};
+      try { acks = JSON.parse(localStorage.getItem(ackKey) || '{}'); } catch (_) { acks = {}; }
+
       attEl.innerHTML = intel.attentionCards.length === 0
         ? `<div class="se-row-item" style="background:#060d18; border-color:#1e293b; color:#cbd5e1;"><span>All monitored vitals and daytime activity are within personal baseline.</span><span class="se-pill-ok">Normal</span></div>`
-        : intel.attentionCards.map(c => `
+        : intel.attentionCards.map((c, idx) => {
+            const cid = `${c.title}_${c.timestamp || idx}`;
+            const ack = acks[cid];
+            return `
             <div class="se-att-item ${c.priority === 'MEDIUM' ? 'med' : ''}" style="background:#060d18; border-color:#334155; color:#e2e8f0;">
               <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
                 <strong>${c.title}</strong>
                 <span class="${c.priority === 'HIGH' ? 'se-pill-crit' : 'se-pill-warn'}">${c.priority}</span>
               </div>
               <div style="color:#cbd5e1; margin-bottom:4px;">${c.whatChanged}</div>
-              <div style="font-size:0.74rem; color:#94a3b8;">Suggested: ${c.suggestedFollowUp}</div>
+              <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">Suggested: ${c.suggestedFollowUp}</div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                ${ack
+                  ? `<span class="se-pill-ok">✓ ${this._escape(ack.label)} (${this._escape(ack.at)})</span>`
+                  : `
+                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-label="Patient: I am good" style="padding:3px 8px; font-size:0.7rem;">✓ I am good</button>
+                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-label="Different User Wearing" style="padding:3px 8px; font-size:0.7rem;">👤 Different User</button>
+                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-label="Nurse Acknowledged" style="padding:3px 8px; font-size:0.7rem;">🩺 Nurse Ack</button>
+                  `}
+              </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
+
+      attEl.querySelectorAll('.se-alert-ack-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-ack-id');
+          const label = btn.getAttribute('data-ack-label');
+          acks[id] = { label, at: new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }) };
+          try { localStorage.setItem(ackKey, JSON.stringify(acks)); } catch (_) {}
+          if (this._lastHubIntel) this._renderPatientClinicalHubData(this._lastHubIntel);
+        });
+      });
     }
 
     // Weekly Summary
@@ -5421,13 +5448,58 @@ class ClinicalDashboard {
       const bandLow = (tc.baselineLower || []).find(v => typeof v === 'number') ?? null;
       const bandHigh = (tc.baselineUpper || []).find(v => typeof v === 'number') ?? null;
       const devCount = (tc.deviations || []).filter(v => typeof v === 'number').length;
+      const medBtn = document.getElementById('btnAddMedMarker');
+      if (medBtn && !medBtn.dataset.bound) {
+        medBtn.dataset.bound = '1';
+        medBtn.addEventListener('click', () => {
+          const defDate = this._clinicalTrendDate || (tc.dates?.[tc.dates.length - 1] || new Date().toISOString().slice(0, 10));
+          const evDate = window.prompt('Enter event date (YYYY-MM-DD):', defDate);
+          if (!evDate) return;
+          const evLabel = window.prompt('Medication / Therapy change label (e.g., Started Beta-Blocker):', 'Medication Change');
+          if (!evLabel) return;
+          const key = `stealthera_med_events_${this.selectedWatchId || 'default'}`;
+          let arr = [];
+          try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { arr = []; }
+          arr.push({ date: evDate.trim(), label: evLabel.trim() });
+          try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+          if (this._lastHubIntel) this._renderClinicalHubCharts(this._lastHubIntel);
+        });
+      }
+
+      const medKey = `stealthera_med_events_${this.selectedWatchId || 'default'}`;
+      let medEvents = [];
+      try { medEvents = JSON.parse(localStorage.getItem(medKey) || '[]'); } catch (_) { medEvents = []; }
+      const medPillsHtml = medEvents.map((ev, eIdx) => {
+        const splitIdx = (tc.dates || []).findIndex(d => String(d).includes(ev.date) || String(d) >= ev.date);
+        let deltaText = ev.date;
+        if (splitIdx > 0 && splitIdx < (tc.emaTrend || []).length) {
+          const before = tc.emaTrend.slice(0, splitIdx).filter(v => typeof v === 'number');
+          const after = tc.emaTrend.slice(splitIdx).filter(v => typeof v === 'number');
+          if (before.length && after.length) {
+            const bMean = (before.reduce((a, b) => a + b, 0) / before.length).toFixed(1);
+            const aMean = (after.reduce((a, b) => a + b, 0) / after.length).toFixed(1);
+            deltaText = `${ev.date}: ${bMean} → ${aMean} ${unitStr}`;
+          }
+        }
+        return `<span class="se-trend-pill" style="background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.4);color:#7dd3fc;">💊 ${this._escape(ev.label)} (${this._escape(deltaText)}) <button type="button" class="se-remove-med-btn" data-med-idx="${eIdx}" style="background:none;border:none;color:#94a3b8;cursor:pointer;margin-left:4px;">×</button></span>`;
+      }).join('');
+
       const quickBar = document.getElementById('seTrendQuickBar');
       if (quickBar) {
         quickBar.innerHTML = `
           <span class="se-trend-pill">Expected Band: <strong>${bandLow !== null && bandHigh !== null ? `${bandLow} – ${bandHigh} ${unitStr}` : 'Building...'}</strong></span>
           <span class="se-trend-pill">Latest: <strong>${latestVal !== null ? `${latestVal} ${unitStr}` : '—'}</strong></span>
           <span class="se-trend-pill" style="${devCount > 0 ? 'background:#fff7ed;border-color:#fdba74;color:#9a3412;' : 'background:#ecfdf5;border-color:#a7f3d0;color:#065f46;'}">Outside Band: <strong>${devCount} ${devCount === 1 ? 'point' : 'points'}</strong></span>
+          ${medPillsHtml}
         `;
+        quickBar.querySelectorAll('.se-remove-med-btn').forEach(rm => {
+          rm.addEventListener('click', () => {
+            const idx = Number(rm.getAttribute('data-med-idx'));
+            medEvents.splice(idx, 1);
+            try { localStorage.setItem(medKey, JSON.stringify(medEvents)); } catch (_) {}
+            if (this._lastHubIntel) this._renderClinicalHubCharts(this._lastHubIntel);
+          });
+        });
       }
 
       this._seClinicalTrendChart = new Chart(trendCanvas, {
