@@ -5176,9 +5176,9 @@ class ClinicalDashboard {
                 ${ack
                   ? `<span class="se-pill-ok">✓ ${this._escape(ack.label)} (${this._escape(ack.at)})</span>`
                   : `
-                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-label="Patient: I am good" style="padding:3px 8px; font-size:0.7rem;">✓ I am good</button>
-                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-label="Different User Wearing" style="padding:3px 8px; font-size:0.7rem;">👤 Different User</button>
-                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-label="Nurse Acknowledged" style="padding:3px 8px; font-size:0.7rem;">🩺 Nurse Ack</button>
+                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-type="I_AM_GOOD" data-ack-label="Patient: I am good" style="padding:3px 8px; font-size:0.7rem;">✓ I am good</button>
+                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-type="DIFFERENT_USER" data-ack-label="Different User Wearing" style="padding:3px 8px; font-size:0.7rem;">👤 Different User</button>
+                    <button type="button" class="se-dark-btn se-alert-ack-btn" data-ack-id="${this._escape(cid)}" data-ack-type="NURSE_ACK" data-ack-label="Nurse Acknowledged" style="padding:3px 8px; font-size:0.7rem;">🩺 Nurse Ack</button>
                   `}
               </div>
             </div>
@@ -5188,9 +5188,18 @@ class ClinicalDashboard {
       attEl.querySelectorAll('.se-alert-ack-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-ack-id');
+          const responseType = btn.getAttribute('data-ack-type') || 'NURSE_ACK';
           const label = btn.getAttribute('data-ack-label');
           acks[id] = { label, at: new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }) };
           try { localStorage.setItem(ackKey, JSON.stringify(acks)); } catch (_) {}
+          const base = this.apiClient?.baseUrl || '';
+          if (base && this.selectedWatchId) {
+            fetch(`${base.replace(/\/+$/, '')}/api/v1/patients/${encodeURIComponent(this.selectedWatchId)}/alerts/respond`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ alertId: id, responseType })
+            }).catch(() => {});
+          }
           if (this._lastHubIntel) this._renderPatientClinicalHubData(this._lastHubIntel);
         });
       });

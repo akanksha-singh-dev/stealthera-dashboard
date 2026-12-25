@@ -90,3 +90,4 @@ test('MultiSignalAnomalyDetector passes Dictionary-Based Validation Suite across
   assert.equal(report.precision, 1);
   assert.equal(report.recall, 1);
 });
+

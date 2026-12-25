@@ -9,9 +9,13 @@ import { StreamingBaselineEngine } from '../src/core/streaming-baseline.js';
 import {
   BaselinePersistenceStore,
   BaselineReconfigurationScheduler,
-  EVIDENCE_BACKED_RULES
+  EVIDENCE_BACKED_RULES,
+  buildDailyRollups
 } from '../src/core/baseline-scheduler.js';
 import { MultiSignalAnomalyDetector } from '../src/core/ml-anomaly-detector.js';
+import { EscalationService } from '../src/core/escalation-service.js';
+import { computePatientViewIntelligence } from '../src/core/patient-view-intelligence.js';
+import { calculateWhoopStyleRecovery } from '../src/core/caregiver-intelligence.js';
 import {
   API_SCHEMA_VERSION,
   validateBaselineRequest,
@@ -46,7 +50,8 @@ export function createBackendStore(options = {}) {
     safetyEventsByPatient,
     mongoStore: options.mongoStore || null,
     intelligenceLayer: new LongitudinalHealthIntelligenceLayer(),
-    baselineScheduler: new BaselineReconfigurationScheduler({ store: baselineStore })
+    baselineScheduler: new BaselineReconfigurationScheduler({ store: baselineStore }),
+    escalationService: new EscalationService()
   };
 }
 
@@ -165,7 +170,7 @@ export async function handleApiRequest(req, store = createBackendStore()) {
   }
 
   // Match /api/v1/patients/:patientId/...
-  const patientMatch = path.match(/^\/api\/v1\/patients\/([^/]+)\/(telemetry|baseline\/evaluate|baseline\/reconfigure|baseline\/history|anomaly\/evaluate|sbar\/generate|telemetry\/ingest)$/);
+  const patientMatch = path.match(/^\/api\/v1\/patients\/([^/]+)\/(telemetry|intelligence|baseline\/evaluate|baseline\/reconfigure|baseline\/history|anomaly\/evaluate|alerts\/escalate|alerts\/respond|alerts\/feedback|sbar\/generate|telemetry\/ingest)$/);
   if (!patientMatch) {
     return jsonResponse(404, { error: 'NOT_FOUND', message: `Route not found: ${method} ${path}` });
   }
@@ -299,6 +304,109 @@ export async function handleApiRequest(req, store = createBackendStore()) {
       patientId,
       evaluatedAtUtc: new Date().toISOString(),
       ...evaluation
+    });
+  }
+
+  // 2b. GET /api/v1/patients/:patientId/intelligence (Unified Platform API)
+  if (method === 'GET' && action === 'intelligence') {
+    let records = null;
+    if (store.mongoStore?.uri) {
+      try {
+        records = await store.mongoStore.getPatientTelemetryFromMongo(patientId, {
+          from: query.from,
+          to: query.to,
+          limit: 15000
+        });
+      } catch (_) { /* fall back to local registry */ }
+    }
+    if (!records || records.length === 0) {
+      const bucket = store.registry.patients?.[patientId]
+        || (patientId === 'DR001' ? store.registry.patients?.['EHS-PT-9041'] : null);
+      records = bucket?.records ? [...bucket.records] : [];
+    }
+
+    const rollups = buildDailyRollups(records);
+    const baselineProfile = store.intelligenceLayer.baselineEngine.buildMetricBaselineProfile(
+      records.map(r => ({ timestamp: r.timestamp, value: r.signals?.RESTING_HR })).filter(x => typeof x.value === 'number'),
+      { signalName: 'RESTING_HR', unit: 'bpm' }
+    );
+    const overview = computePatientViewIntelligence({ patientId, records });
+    const recovery = calculateWhoopStyleRecovery({ records });
+
+    const latestRollup = rollups[rollups.length - 1] || {};
+    const histRollups = rollups.length >= 2 ? rollups.slice(0, -1) : rollups;
+    const calcMedStats = (arr, minSig) => {
+      const clean = arr.filter(v => typeof v === 'number' && !Number.isNaN(v)).sort((a, b) => a - b);
+      if (!clean.length) return null;
+      const mid = Math.floor(clean.length / 2);
+      const med = clean.length % 2 === 0 ? (clean[mid - 1] + clean[mid]) / 2 : clean[mid];
+      const devs = clean.map(v => Math.abs(v - med)).sort((a, b) => a - b);
+      const mMid = Math.floor(devs.length / 2);
+      const mad = devs.length % 2 === 0 ? (devs[mMid - 1] + devs[mMid]) / 2 : devs[mMid];
+      return { median: Number(med.toFixed(2)), robustSigma: Math.max(minSig, Number((1.4826 * mad).toFixed(2))) };
+    };
+    const detector = new MultiSignalAnomalyDetector();
+    const baselinesMap = {
+      RESTING_HR: baselineProfile.stats?.count ? baselineProfile.stats : calcMedStats(histRollups.map(d => d.restingHrMedian), 3.0),
+      HRV: calcMedStats(histRollups.map(d => d.hrvMedian), 5.0),
+      TEMPERATURE: calcMedStats(histRollups.map(d => d.tempMedian), 0.25),
+      DAILY_STEPS: calcMedStats(histRollups.map(d => d.dailyMaxSteps), 500),
+      SPO2: calcMedStats(histRollups.map(d => d.spo2Median), 1.0)
+    };
+    if (rollups.length >= 4) detector.fit(histRollups, baselinesMap);
+    const mlAnomaly = detector.evaluate(latestRollup, baselinesMap);
+
+    return jsonResponse(200, {
+      apiVersion: API_SCHEMA_VERSION,
+      patientId,
+      generatedAtUtc: new Date().toISOString(),
+      recordCount: records.length,
+      overview,
+      recovery,
+      baseline: baselineProfile,
+      latestDailyRollup: latestRollup,
+      mlAnomaly,
+      alerts: store.escalationService.getAlerts(patientId)
+    });
+  }
+
+  // 7b. POST /api/v1/patients/:patientId/alerts/escalate
+  if (method === 'POST' && action === 'alerts/escalate') {
+    const alert = await store.escalationService.triggerAlert({
+      patientId,
+      title: parsedBody?.title || 'Clinical Deviation Alert',
+      message: parsedBody?.message || 'Physiological deviation detected.',
+      priority: parsedBody?.priority || 'HIGH',
+      phone: parsedBody?.phone || null,
+      gps: parsedBody?.gps || null,
+      safeZone: parsedBody?.safeZone || null,
+      featuresSnapshot: parsedBody?.featuresSnapshot || null
+    });
+    return jsonResponse(200, { apiVersion: API_SCHEMA_VERSION, alert });
+  }
+
+  // 7c. POST /api/v1/patients/:patientId/alerts/respond
+  if (method === 'POST' && action === 'alerts/respond') {
+    const res = store.escalationService.recordResponse({
+      patientId,
+      alertId: parsedBody?.alertId || null,
+      responseType: parsedBody?.responseType || 'NURSE_ACK',
+      gps: parsedBody?.gps || null,
+      safeZone: parsedBody?.safeZone || null,
+      featuresSnapshot: parsedBody?.featuresSnapshot || null,
+      notes: parsedBody?.notes || ''
+    });
+    return jsonResponse(200, { apiVersion: API_SCHEMA_VERSION, ...res });
+  }
+
+  // 7d. GET /api/v1/patients/:patientId/alerts/feedback
+  if (method === 'GET' && action === 'alerts/feedback') {
+    const entries = store.escalationService.getFeedbackDataset(patientId);
+    return jsonResponse(200, {
+      apiVersion: API_SCHEMA_VERSION,
+      patientId,
+      count: entries.length,
+      entries
     });
   }
 
